@@ -165,6 +165,9 @@ export class AgentService {
         providerOptions: {
           anthropic: {
             effort: AGENT_EFFORT,
+            // Caches the history up to the last block, so each step of a turn
+            // (and a reply within five minutes) reads it at a tenth of the price.
+            cacheControl: { type: 'ephemeral' },
             // Saved thinking is bound to the prompt and tools it was written
             // under; after a change, unmatched blocks are left out, not rejected.
             thinking: {
