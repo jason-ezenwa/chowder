@@ -44,6 +44,10 @@
   --danger: #b3261e;
   --danger-soft: #f9dedc;
 
+  /* Chowdeck's own colours, for its mark only. */
+  --chowdeck-green: #0e5a35;
+  --chowdeck-gold: #f7c948;
+
   /* Ink at low alpha, for hover washes and the dialog scrim */
   --ink-wash: rgb(20 38 59 / 0.06);
   --ink-scrim: rgb(20 38 59 / 0.32);
@@ -110,6 +114,10 @@
   --input: var(--line);
   --ring: var(--brand-primary);
   --scrim: var(--ink-scrim);
+
+  /* A partner's mark and name, such as Chowdeck on the Connect screen. */
+  --chowdeck: var(--chowdeck-green);
+  --chowdeck-foreground: var(--chowdeck-gold);
 
   /* 16px everywhere, so iOS Safari doesn't zoom the page when a field is focused. */
   --t-field-size: 1rem;
@@ -179,6 +187,8 @@
   --color-input: var(--input);
   --color-ring: var(--ring);
   --color-scrim: var(--scrim);
+  --color-chowdeck: var(--chowdeck);
+  --color-chowdeck-foreground: var(--chowdeck-foreground);
 
   /* Radius: 16 tiles, 20 chips, 22 icon buttons, 26 buttons, 28 cards, 32 big cards. */
   --radius-xs: 4px;

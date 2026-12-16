@@ -16,3 +16,7 @@ coverage
 
 # scripts/local-mongo.sh
 .mongo-data/
+
+# Local Chowdeck MCP config and spike output, which hold account data.
+.mcp.json
+.chowdeck-spike/

@@ -56,10 +56,18 @@ jobs:
         env:
           VITE_API_URL: ${{ vars.VITE_API_URL }}
 
+      # Without it the deploy has no Chowdeck client metadata, so Connect fails.
+      - if: github.event_name != 'pull_request' && vars.CLOUDFLARE_PAGES_PROJECT != ''
+        run: test -n "$CHOWDER_PUBLIC_URL" || { echo "Set the CHOWDER_PUBLIC_URL repository variable"; exit 1; }
+        env:
+          CHOWDER_PUBLIC_URL: ${{ vars.CHOWDER_PUBLIC_URL }}
+
       # Vite inlines VITE_* values, so this is the build that gets deployed.
       - run: pnpm turbo run build --filter=web
         env:
           VITE_API_URL: ${{ vars.VITE_API_URL }}
+          # Writes the Chowdeck client metadata document for this origin.
+          CHOWDER_PUBLIC_URL: ${{ vars.CHOWDER_PUBLIC_URL }}
 
       - run: pnpm turbo run lint --filter=web --filter=@chowder/contracts
 

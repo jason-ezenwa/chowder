@@ -1,4 +1,5 @@
 import { createBrowserRouter, type RouteObject } from 'react-router'
+import { finishConnectLoader } from './features/chowdeck/connect/finish-connect-loader.ts'
 import { AppLayout } from './layouts/app-layout.tsx'
 import { RootErrorBoundary, RootHydrateFallback, RootLayout } from './layouts/root-layout.tsx'
 import { PATHS } from './lib/auth/auth.constants.ts'
@@ -9,13 +10,21 @@ import {
   requireSession,
   sequence,
 } from './lib/auth/session-loaders.ts'
+import { ChowdeckAddressPage } from './pages/connect/chowdeck/address/index.tsx'
+import { ChowdeckCallbackPage } from './pages/connect/chowdeck/callback/index.tsx'
+import { ConnectChowdeckPage } from './pages/connect/chowdeck/index.tsx'
 import { EmailVerifiedPage } from './pages/email-verified/index.tsx'
 import { ForgotPasswordPage } from './pages/forgot-password/index.tsx'
 import { HomePage } from './pages/home/index.tsx'
 import { LandingPage } from './pages/landing/index.tsx'
+import { OnboardingConnectPage } from './pages/onboarding/connect/index.tsx'
 import { OnboardingPage } from './pages/onboarding/index.tsx'
 import { OrdersPage } from './pages/orders/index.tsx'
 import { ProfilePage } from './pages/profile/index.tsx'
+import { ConfirmAddressPage } from './pages/profile/delivery-addresses/add/confirm/index.tsx'
+import { AddAddressPage } from './pages/profile/delivery-addresses/add/index.tsx'
+import { DeliveryAddressesPage } from './pages/profile/delivery-addresses/index.tsx'
+import { ConnectedAppsPage } from './pages/profile/connected-apps/index.tsx'
 import { PreferencesPage } from './pages/profile/preferences/index.tsx'
 import { ResetPasswordPage } from './pages/reset-password/index.tsx'
 import { SessionPage } from './pages/sessions/[sessionId]/index.tsx'
@@ -49,6 +58,8 @@ export const routes: RouteObject[] = [
           { path: PATHS.orders, Component: OrdersPage },
           { path: PATHS.profile, Component: ProfilePage },
           { path: PATHS.preferences, Component: PreferencesPage },
+          { path: PATHS.connectedApps, Component: ConnectedAppsPage },
+          { path: PATHS.deliveryAddresses, Component: DeliveryAddressesPage },
           { path: PATHS.sessions, Component: SessionsPage },
           { path: PATHS.session, Component: SessionPage },
         ],
@@ -56,6 +67,20 @@ export const routes: RouteObject[] = [
       // No loader, so the page shows even while the API wakes up.
       { path: PATHS.landing, Component: LandingPage },
       { path: PATHS.onboarding, loader: sequence(requireSession, requireNoProfile), Component: OnboardingPage },
+      // The connect flow and adding an address are full screens, without the bottom nav.
+      { path: PATHS.onboardingConnect, loader: sequence(requireSession, requireProfile), Component: OnboardingConnectPage },
+      { path: PATHS.connectChowdeck, loader: sequence(requireSession, requireProfile), Component: ConnectChowdeckPage },
+      {
+        path: PATHS.chowdeckCallback,
+        loader: async (args) => {
+          await sequence(requireSession, requireProfile)()
+          return finishConnectLoader(args)
+        },
+        Component: ChowdeckCallbackPage,
+      },
+      { path: PATHS.chowdeckAddress, loader: sequence(requireSession, requireProfile), Component: ChowdeckAddressPage },
+      { path: PATHS.addAddress, loader: sequence(requireSession, requireProfile), Component: AddAddressPage },
+      { path: PATHS.confirmAddress, loader: sequence(requireSession, requireProfile), Component: ConfirmAddressPage },
       { path: PATHS.signIn, loader: requireNoSession, Component: SignInPage },
       { path: PATHS.signUp, loader: requireNoSession, Component: SignUpPage },
       { path: PATHS.verifyEmail, Component: VerifyEmailPage },

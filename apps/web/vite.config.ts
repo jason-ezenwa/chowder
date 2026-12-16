@@ -2,8 +2,9 @@
 import tailwindcss from '@tailwindcss/vite'
 import basicSsl from '@vitejs/plugin-basic-ssl'
 import react from '@vitejs/plugin-react'
+import { CHOWDECK_CLIENT_PATHS, chowdeckClientMetadata } from '@chowder/contracts'
 import path from 'node:path'
-import { defineConfig, type ProxyOptions } from 'vite'
+import { defineConfig, type Plugin, type ProxyOptions } from 'vite'
 
 // Integration tests live in an `__integration__/` folder inside the module
 // they cover, matching the server's layout.
@@ -22,6 +23,48 @@ const apiProxy: ProxyOptions = {
   },
 }
 
+// `pnpm dev:tunnel`: the app on a Cloudflare quick tunnel, so Chowdeck can fetch our client
+// metadata and redirect back to it. The API is proxied through the tunnel too.
+const TUNNEL_DEV = process.env.CHOWDER_DEV_TUNNEL === '1'
+
+// The web app's public origin, which makes our Chowdeck client id.
+const PUBLIC_URL = process.env.CHOWDER_PUBLIC_URL
+
+// Serves the Chowdeck client metadata document (CIMD) in dev and writes it into the build.
+// It's served as JSON with no redirect, as Chowdeck fetches it by URL.
+function chowdeckClientMetadataPlugin(): Plugin {
+  const document = () => (PUBLIC_URL ? `${JSON.stringify(chowdeckClientMetadata(PUBLIC_URL), null, 2)}\n` : null)
+
+  return {
+    name: 'chowdeck-client-metadata',
+    configureServer(server) {
+      server.middlewares.use(CHOWDECK_CLIENT_PATHS.metadata, (_request, response, next) => {
+        const body = document()
+        if (!body) return next()
+
+        response.setHeader('Content-Type', 'application/json')
+        response.end(body)
+      })
+    },
+    generateBundle() {
+      const body = document()
+
+      // Without it Chowdeck can't fetch our client id. CI refuses to deploy such a build.
+      if (!body) {
+        this.warn('CHOWDER_PUBLIC_URL is not set, so the build has no Chowdeck client metadata')
+        return
+      }
+
+      this.emitFile({ type: 'asset', fileName: CHOWDECK_CLIENT_PATHS.metadata.slice(1), source: body })
+    },
+  }
+}
+
+const tunnelDev = {
+  define: { 'import.meta.env.VITE_API_URL': 'window.location.origin' },
+  server: { allowedHosts: ['.trycloudflare.com'], proxy: { '/api': apiProxy } },
+}
+
 const httpsDev = {
   plugins: [basicSsl()],
   define: { 'import.meta.env.VITE_API_URL': 'window.location.origin' },
@@ -30,8 +73,9 @@ const httpsDev = {
 
 // https://vite.dev/config/
 export default defineConfig({
-  plugins: [react(), tailwindcss(), ...(HTTPS_DEV ? httpsDev.plugins : [])],
+  plugins: [react(), tailwindcss(), chowdeckClientMetadataPlugin(), ...(HTTPS_DEV ? httpsDev.plugins : [])],
   ...(HTTPS_DEV && { define: httpsDev.define, server: httpsDev.server }),
+  ...(TUNNEL_DEV && { define: tunnelDev.define, server: tunnelDev.server }),
   resolve: {
     alias: { '@': path.resolve(import.meta.dirname, 'src') },
   },
