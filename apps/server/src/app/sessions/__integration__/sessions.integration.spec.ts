@@ -441,9 +441,7 @@ describe('Sessions (integration)', () => {
 
       const usage = await api('get', '/usage', cookie);
 
-      expect(usage.body).toEqual({
-        messages: { used: 300, limit: 300, resetsAt },
-      });
+      expect(usage.body).toEqual({ used: 300, limit: 300, resetsAt });
     });
   });
 

@@ -94,7 +94,7 @@ export class SessionsService {
   }
 
   async usage(userId: string): Promise<UsageResponse> {
-    return { messages: await this.usageCount(await this.findChat(userId)) };
+    return this.usageCount(await this.findChat(userId));
   }
 
   // One atomic update takes the lock, so only one of two overlapping turns

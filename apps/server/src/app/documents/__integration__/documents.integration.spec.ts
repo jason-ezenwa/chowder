@@ -140,10 +140,7 @@ describe('Documents (integration)', () => {
         },
       });
 
-      const response = await get(
-        `/sessions/${sessionId}/documents/note/${noteId}`,
-        cookie,
-      );
+      const response = await get(`/chat/documents/note/${noteId}`, cookie);
 
       expect(response.status).toBe(200);
 
@@ -217,29 +214,25 @@ describe('Documents (integration)', () => {
       const sessionId = await startSession(cookie);
       const noteId = await saveNote(cookie, sessionId);
 
-      const response = await get(
-        `/sessions/${sessionId}/documents/essay/${noteId}`,
-        cookie,
-      );
+      const response = await get(`/chat/documents/essay/${noteId}`, cookie);
 
       expect(response.status).toBe(400);
     });
 
-    it('returns 404 for a document from another session or user, or an id that is not one', async () => {
+    it("returns 404 for another user's document, or an id that is not one", async () => {
       const { cookie } = await onboardedUser();
       const sessionId = await startSession(cookie);
       const noteId = await saveNote(cookie, sessionId);
 
       const stranger = await onboardedUser('bola@example.com');
-      const otherSessionId = await startSession(stranger.cookie);
+      await startSession(stranger.cookie);
 
       const statuses = await Promise.all(
         [
-          [`/sessions/${otherSessionId}/documents/note/${noteId}`, cookie],
-          [`/sessions/${sessionId}/documents/note/${noteId}`, stranger.cookie],
-          [`/sessions/${sessionId}/documents/note/not-an-id`, cookie],
+          [`/chat/documents/note/${noteId}`, stranger.cookie],
+          [`/chat/documents/note/not-an-id`, cookie],
           [
-            `/sessions/${sessionId}/documents/note/${new Types.ObjectId().toHexString()}`,
+            `/chat/documents/note/${new Types.ObjectId().toHexString()}`,
             cookie,
           ],
         ].map(
@@ -248,14 +241,14 @@ describe('Documents (integration)', () => {
         ),
       );
 
-      expect(statuses).toEqual([404, 404, 404, 404]);
+      expect(statuses).toEqual([404, 404, 404]);
     });
 
     it('needs a profile', async () => {
       const { cookie } = await signUp(app);
 
       const response = await get(
-        `/sessions/${new Types.ObjectId().toHexString()}/documents/note/${new Types.ObjectId().toHexString()}`,
+        `/chat/documents/note/${new Types.ObjectId().toHexString()}`,
         cookie,
       );
 

@@ -64,7 +64,6 @@ export function ChatView({ stored, fresh }: { stored: ChatResponse; fresh: boole
   const draft = chat.unsent ?? prefill
 
   const panelProps = {
-    sessionId: stored.id,
     tab: outputs.tab,
     documents: outputs.documents,
     onTabChange: outputs.changeTab,

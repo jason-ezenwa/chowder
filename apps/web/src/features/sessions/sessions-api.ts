@@ -1,5 +1,5 @@
 import type { ChatMessagesPage, ChatResponse, DocumentKind, DocumentResponse } from '@chowder/contracts'
-import { queryOptions, skipToken } from '@tanstack/react-query'
+import { queryOptions } from '@tanstack/react-query'
 import { apiFetch } from '@/lib/api/api-fetch'
 import { API_BASE_URL } from '@/lib/api/base-url'
 import { SESSION_QUERY_KEYS, TURN_POLL_INTERVAL_MS } from './sessions.constants'
@@ -23,18 +23,12 @@ export function fetchEarlierMessages(messageId: string): Promise<ChatMessagesPag
   return apiFetch<ChatMessagesPage>(`/api/chat/messages?${new URLSearchParams({ before: messageId }).toString()}`)
 }
 
-function documentUrl(sessionId: string, kind: DocumentKind, documentId: string): string {
-  return `/api/sessions/${encodeURIComponent(sessionId)}/documents/${kind}/${encodeURIComponent(documentId)}`
-}
-
-// A saved document never changes, so it is fetched once.
-// Waits for the chat's id, which the first message creates.
-export function documentQueryOptions<Kind extends DocumentKind>(sessionId: string | null, kind: Kind, documentId: string) {
+// A saved document in the chat. It never changes, so it is fetched once.
+export function documentQueryOptions<Kind extends DocumentKind>(kind: Kind, documentId: string) {
   return queryOptions({
-    queryKey: SESSION_QUERY_KEYS.document(sessionId, kind, documentId),
-    queryFn: sessionId
-      ? () => apiFetch<Extract<DocumentResponse, { kind: Kind }>>(documentUrl(sessionId, kind, documentId))
-      : skipToken,
+    queryKey: SESSION_QUERY_KEYS.document(kind, documentId),
+    queryFn: () =>
+      apiFetch<Extract<DocumentResponse, { kind: Kind }>>(`/api/chat/documents/${kind}/${encodeURIComponent(documentId)}`),
     staleTime: Infinity,
   })
 }

@@ -185,7 +185,7 @@ export function serveChat(
 
       return uiStream(turnChunks, holdFinish)
     }),
-    http.get(apiUrl(`/api/sessions/${SESSION_ID}/documents/:kind/:documentId`), ({ params }) => {
+    http.get(apiUrl('/api/chat/documents/:kind/:documentId'), ({ params }) => {
       const id = String(params.documentId)
       recorded.documentReads.push(id)
 

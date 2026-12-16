@@ -24,8 +24,7 @@ export const TURN_POLL_INTERVAL_MS = 3000
 export const SESSION_QUERY_KEYS = {
   chat: ['chat'] as const,
   // Outside the chat's own key, so refreshing the chat leaves open documents alone.
-  document: (sessionId: string | null, kind: DocumentKind, documentId: string) =>
-    ['documents', sessionId, kind, documentId] as const,
+  document: (kind: DocumentKind, documentId: string) => ['documents', kind, documentId] as const,
 }
 
 export const RUNNING_STATES: ReadonlySet<string> = new Set(['input-streaming', 'input-available'])

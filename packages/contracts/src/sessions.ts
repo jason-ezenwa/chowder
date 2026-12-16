@@ -35,9 +35,8 @@ export type SessionMessage = {
 
 export type UsageCount = { used: number; limit: number; resetsAt: string };
 
-export type UsageResponse = {
-  messages: UsageCount;
-};
+// GET /usage: the same count GET /chat carries.
+export type UsageResponse = UsageCount;
 
 // GET /chat: the user's one chat and its latest page, oldest first. `id` is
 // null until the first message creates the chat.

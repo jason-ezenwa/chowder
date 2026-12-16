@@ -24,13 +24,13 @@ export class DocumentsService {
     private readonly noteModel: Model<NoteDocument>,
   ) {}
 
-  // Any kind, as the user sees it. 404 unless it's in this session.
+  // Any kind, as the user sees it. 404 unless this user saved it.
   async getDocument(
-    owner: SessionContext,
+    userId: string,
     _kind: DocumentKind,
     documentId: string,
   ): Promise<DocumentResponse> {
-    const owned = ownedDocumentFilter(owner, documentId);
+    const owned = ownedDocumentFilter(userId, documentId);
     const note = owned && (await this.noteModel.findOne(owned));
 
     if (!note) throw documentNotFound();
