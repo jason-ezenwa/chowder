@@ -1,5 +1,6 @@
 import type {
   ChowdeckErrorCode,
+  MealPlanDay,
   ToolDisplayMetadata,
 } from '@chowder/contracts';
 import type { AllowedChowdeckTool } from './agent-tools.types';
@@ -88,4 +89,14 @@ export const CHOWDECK_TOOL_FAILURES: Record<
       'Chowdeck signed the user out. Offer to reconnect with the reconnect card.',
     note: 'Chowdeck signed you out',
   },
+};
+
+export const DAY_NAMES: Record<MealPlanDay, string> = {
+  mon: 'monday',
+  tue: 'tuesday',
+  wed: 'wednesday',
+  thu: 'thursday',
+  fri: 'friday',
+  sat: 'saturday',
+  sun: 'sunday',
 };

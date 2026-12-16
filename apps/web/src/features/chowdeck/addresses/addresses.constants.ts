@@ -1,3 +1,6 @@
+import { PATHS } from '@/lib/auth/auth.constants'
+import type { AddFlowState } from './addresses.types'
+
 export const NO_SAVED_ADDRESSES_MESSAGE = 'There are no addresses on your Chowdeck account yet. Add one to carry on.'
 
 export const SEARCH_DEBOUNCE_MS = 300
@@ -20,3 +23,9 @@ export const CONNECT_FIRST = {
     action: 'Reconnect Chowdeck',
   },
 } as const
+
+export const ADD_FLOW: AddFlowState = {
+  back: PATHS.deliveryAddresses,
+  returnTo: PATHS.deliveryAddresses,
+  setAsDefault: true,
+}

@@ -1,9 +1,6 @@
 import { createCipheriv, createDecipheriv, randomBytes } from 'node:crypto';
+import { ALGORITHM, IV_BYTES, KEY_BYTES } from './chowdeck.constants';
 import type { EncryptedTokens } from './chowdeck.types';
-
-const ALGORITHM = 'aes-256-gcm';
-const KEY_BYTES = 32;
-const IV_BYTES = 12;
 
 // The key is CHOWDECK_TOKEN_KEY: 32 random bytes, base64.
 export function parseTokenKey(base64Key: string): Buffer {

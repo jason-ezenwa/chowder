@@ -1,4 +1,3 @@
-import type { ChowdeckConnectReason } from '@chowder/contracts'
 import { useId } from 'react'
 import { Link } from 'react-router'
 import { Button } from '@/components/ui/button'
@@ -6,10 +5,11 @@ import { ChowdeckMark } from '@/features/chowdeck/components/chowdeck-mark'
 import { connectPath, rememberChatPrefill } from '@/features/chowdeck/chowdeck.utils'
 import { PATHS } from '@/lib/auth/auth.constants'
 import { CHOWDECK_CONNECT_CARD, CHOWDECK_NAME } from '../chat.constants'
+import type { ChowdeckConnectCardProps, ChowdeckTitleProps } from '../chat.types'
 
 // "Chowdeck" in its own colour, wherever the title names it. Splitting on a capture group puts
 // the matches at the odd indexes.
-function ChowdeckTitle({ title }: { title: string }) {
+function ChowdeckTitle({ title }: ChowdeckTitleProps) {
   return title.split(CHOWDECK_NAME).map((piece, index) =>
     index % 2 === 1 ? (
       <span key={index} className="text-chowdeck">
@@ -23,7 +23,7 @@ function ChowdeckTitle({ title }: { title: string }) {
 
 // Asks the user to connect Chowdeck, or sign in again. The flow comes back to the chat with
 // `answering`, the message this card answered, in the composer to send again.
-export function ChowdeckConnectCard({ reason, answering }: { reason: ChowdeckConnectReason; answering: string | undefined }) {
+export function ChowdeckConnectCard({ reason, answering }: ChowdeckConnectCardProps) {
   const titleId = useId()
   const { title, line, button } = CHOWDECK_CONNECT_CARD[reason]
 

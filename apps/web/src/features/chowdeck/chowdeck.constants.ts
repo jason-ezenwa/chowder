@@ -1,4 +1,5 @@
 import type { ChowdeckConnectionStatus } from '@chowder/contracts'
+import { cva } from 'class-variance-authority'
 
 export const CHOWDECK_QUERY_KEYS = {
   connection: ['chowdeck', 'connection'] as const,
@@ -33,3 +34,18 @@ export const CHOWDECK_ERROR_MESSAGES = {
 } as const
 
 export const SOMETHING_WENT_WRONG_MESSAGE = 'Something went wrong. Try again.'
+
+// Chowdeck's initials in its own colours. lg leads the Connect screen, md the Connected apps card, sm the chat's connect card.
+export const chowdeckMarkVariants = cva(
+  'flex shrink-0 items-center justify-center rounded-full bg-chowdeck tracking-[0.02em] text-chowdeck-foreground',
+  {
+    variants: {
+      size: {
+        sm: 'size-10 text-caption font-bold',
+        md: 'size-12 text-tile font-bold',
+        lg: 'size-14 text-doc-title font-bold',
+      },
+    },
+    defaultVariants: { size: 'md' },
+  },
+)

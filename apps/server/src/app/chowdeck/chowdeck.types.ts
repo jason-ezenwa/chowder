@@ -1,6 +1,7 @@
 import type { OAuthAuthorizationServerInformation } from '@ai-sdk/mcp';
 import type {
   ChowdeckConnectionStatus,
+  ChowdeckErrorCode,
   DefaultAddress,
 } from '@chowder/contracts';
 import type {
@@ -39,3 +40,5 @@ export type ChowdeckTurnState = {
   generation: number;
   defaultAddress: DefaultAddress | null;
 };
+
+export type FailureCode = Exclude<ChowdeckErrorCode, 'chowdeck-not-connected'>;

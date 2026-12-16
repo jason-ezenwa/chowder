@@ -86,3 +86,10 @@ export type AgentAddress = {
   state: string | null;
   country: string | null;
 };
+
+export type JsonObjectSchema = {
+  properties?: Record<string, unknown>;
+  required?: string[];
+};
+
+export type Raw = Record<string, unknown>;

@@ -1,4 +1,4 @@
-import type { ChowdeckConnectReason, Meal, SavedDocumentRef } from '@chowder/contracts'
+import type { ChatResponse, ChowdeckConnectReason, Meal, SavedDocumentRef } from '@chowder/contracts'
 import type { UIMessage } from 'ai'
 import type { IconComponent } from '@/components/session/session.types'
 
@@ -34,3 +34,5 @@ export type MessageBlock =
 
 export type Part = UIMessage['parts'][number]
 export type ToolPart = Extract<Part, { toolCallId: string }>
+
+export type ChatViewProps = { stored: ChatResponse; fresh: boolean }

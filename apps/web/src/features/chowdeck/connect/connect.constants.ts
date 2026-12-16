@@ -44,3 +44,5 @@ export const CALLBACK_FAILURES: Record<CallbackFailure, { title: string; descrip
   unavailable: { title: "Chowdeck isn't responding", description: 'Try again in a moment.' },
   failed: { title: 'Something went wrong', description: "We couldn't finish connecting Chowdeck. Try again." },
 }
+
+export const HTTP_BAD_REQUEST = 400

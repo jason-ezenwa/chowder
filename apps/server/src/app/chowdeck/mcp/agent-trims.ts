@@ -3,28 +3,18 @@ import {
   MEAL_PLAN_DAYS,
   type MealPlanDay,
 } from '@chowder/contracts';
+import { DAY_NAMES } from './agent-tools.constants';
 import type {
   AgentAddOnGroup,
   AgentAddress,
   AgentDish,
   AgentRestaurant,
   AgentTrim,
+  Raw,
 } from './agent-tools.types';
 
 // Keep-list trims, checked against the production spike: each builds a new
 // object from named fields, so fields Chowdeck adds later stay out.
-
-type Raw = Record<string, unknown>;
-
-const DAY_NAMES: Record<MealPlanDay, string> = {
-  mon: 'monday',
-  tue: 'tuesday',
-  wed: 'wednesday',
-  thu: 'thursday',
-  fri: 'friday',
-  sat: 'saturday',
-  sun: 'sunday',
-};
 
 function isRecord(value: unknown): value is Raw {
   return typeof value === 'object' && value !== null && !Array.isArray(value);

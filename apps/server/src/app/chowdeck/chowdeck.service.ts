@@ -34,10 +34,8 @@ import {
   timeoutSetting,
 } from './chowdeck.utils';
 import { trackedFetch } from './mcp/chowdeck-fetch';
-import {
-  MongoOAuthProvider,
-  type OAuthProviderDeps,
-} from './oauth/mongo-oauth-provider';
+import { MongoOAuthProvider } from './oauth/mongo-oauth-provider';
+import type { OAuthProviderDeps } from './oauth/oauth.types';
 import { parseTokenKey } from './token-cipher';
 
 // Owns the connection: its status (from our database alone), signing in

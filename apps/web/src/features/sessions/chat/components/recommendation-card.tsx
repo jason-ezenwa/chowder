@@ -1,11 +1,12 @@
-import { isChowdeckImage, type Meal } from '@chowder/contracts'
+import { isChowdeckImage } from '@chowder/contracts'
 import { BowlFoodIcon } from '@phosphor-icons/react/dist/csr/BowlFood'
 import { useState } from 'react'
 import { List, ListRow, ListRowContent, ListRowDescription, ListRowIcon, ListRowTitle, ListRowValue } from '@/components/ui/list'
 import { formatKobo } from '@/lib/format-kobo'
+import type { MealThumbProps, RecommendationCardProps } from '../chat.types'
 
 // The dish's photo when Chowdeck serves it, else the grey bowl, as also when the photo fails to load.
-function MealThumb({ image }: { image: string | undefined }) {
+function MealThumb({ image }: MealThumbProps) {
   const [failed, setFailed] = useState(false)
 
   return (
@@ -20,7 +21,7 @@ function MealThumb({ image }: { image: string | undefined }) {
 }
 
 // The dishes the agent recommends, as Chowdeck lists them. Nothing is ordered from here.
-export function RecommendationCard({ meals }: { meals: Meal[] }) {
+export function RecommendationCard({ meals }: RecommendationCardProps) {
   return (
     <List role="list" aria-label="Recommended dishes" className="md:max-w-110">
       {meals.map((meal, index) => (

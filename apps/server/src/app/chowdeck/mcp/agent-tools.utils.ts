@@ -1,10 +1,6 @@
 import type { ListToolsResult } from '@ai-sdk/mcp';
 import { ALLOWED_CHOWDECK_TOOLS } from './agent-tools.constants';
-
-type JsonObjectSchema = {
-  properties?: Record<string, unknown>;
-  required?: string[];
-};
+import type { JsonObjectSchema } from './agent-tools.types';
 
 // Only the allowlisted tools, each without the arguments we fix, so the
 // model can neither see nor set them.

@@ -1,10 +1,10 @@
-import type { MealPlanEntry } from '@chowder/contracts'
 import { List, ListRow, ListRowContent, ListRowDescription, ListRowTitle, ListRowValue } from '@/components/ui/list'
 import { formatKobo } from '@/lib/format-kobo'
 import { DAY_LABELS } from '../meal-plan.constants'
+import type { PlanRowsProps } from '../meal-plan.types'
 
 // One plain row a day: the day, the dish and its restaurant, then the price. No photos here.
-export function PlanRows({ days }: { days: MealPlanEntry[] }) {
+export function PlanRows({ days }: PlanRowsProps) {
   return (
     <List role="list" aria-label="Lunches">
       {days.map(({ day, meal }) => (

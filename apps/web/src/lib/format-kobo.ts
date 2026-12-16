@@ -1,4 +1,4 @@
-const KOBO_PER_NAIRA = 100
+import { KOBO_PER_NAIRA } from './format-kobo.constants'
 
 // A price in kobo, as naira: 450000 → ₦4,500, and 450050 → ₦4,500.50.
 export function formatKobo(kobo: number): string {

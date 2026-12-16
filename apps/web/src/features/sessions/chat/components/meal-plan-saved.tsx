@@ -4,10 +4,10 @@ import { List, ListRow, ListRowCaret, ListRowContent, ListRowDescription, ListRo
 import { weekOfLabel } from '@/features/meal-plan/meal-plan.utils'
 import { PATHS } from '@/lib/auth/auth.constants'
 import { formatKobo } from '@/lib/format-kobo'
-import type { SavedMealPlan } from '../../sessions.types'
+import type { MealPlanSavedProps } from '../chat.types'
 
 // After "Saved your meal plan": the way to the plan in Profile.
-export function MealPlanSaved({ plan }: { plan: SavedMealPlan }) {
+export function MealPlanSaved({ plan }: MealPlanSavedProps) {
   return (
     <List className="md:max-w-90">
       <ListRow asChild>

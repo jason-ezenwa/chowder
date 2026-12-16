@@ -1,12 +1,11 @@
 import type {
   AddressSuggestion,
-  AddressTag,
   ResolvedAddress,
   SavedAddress,
   SaveAddressRequest,
 } from '@chowder/contracts';
-
-type Raw = Record<string, unknown>;
+import { CHOWDECK_TAGS } from './addresses.constants';
+import type { Raw } from './addresses.types';
 
 function isRecord(value: unknown): value is Raw {
   return typeof value === 'object' && value !== null && !Array.isArray(value);
@@ -128,12 +127,6 @@ export function toResolvedAddress(data: unknown): ResolvedAddress | null {
 
   return { street, prettyName, city, state, country, latitude, longitude };
 }
-
-const CHOWDECK_TAGS: Record<AddressTag, string> = {
-  home: 'Home',
-  work: 'Work',
-  other: 'Other',
-};
 
 // save_address's arguments. confirmed: true because the user has just
 // confirmed the address on our screen.

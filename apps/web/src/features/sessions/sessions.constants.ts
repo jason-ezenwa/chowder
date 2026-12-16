@@ -9,6 +9,7 @@ import { PencilSimpleIcon } from '@phosphor-icons/react/dist/csr/PencilSimple'
 import { PlugIcon } from '@phosphor-icons/react/dist/csr/Plug'
 import { StorefrontIcon } from '@phosphor-icons/react/dist/csr/Storefront'
 import type { IconComponent } from '@/components/session/session.types'
+import { API_BASE_URL } from '@/lib/api/base-url'
 
 // The only icon list the web app keeps, one per icon a tool may name. A stored
 // part naming an icon not listed here falls back to the gear.
@@ -45,3 +46,6 @@ export const CARD_TOOL_PARTS = {
 } as const
 
 export const RUNNING_STATES: ReadonlySet<string> = new Set(['input-streaming', 'input-available'])
+
+// Absolute: the chat transport calls fetch itself, without apiFetch's base URL.
+export const TURNS_URL = `${API_BASE_URL}/api/chat/turns`

@@ -24,15 +24,13 @@ import {
   nothingToAnswerError,
   turnRunningError,
 } from './session-errors';
-import type { ClaimedLock, ClaimedTurn } from './sessions.types';
+import { NEWEST_FIRST, OLDEST_FIRST } from './sessions.constants';
+import type {
+  ClaimedLock,
+  ClaimedTurn,
+  MessagePosition,
+} from './sessions.types';
 import { monthlyPeriod, statusOf, toSessionMessage } from './sessions.utils';
-
-// Messages ordered by when they were stored; ties fall back to the id, so
-// pages never skip or repeat a message.
-const OLDEST_FIRST = { createdAt: 1, _id: 1 } as const;
-const NEWEST_FIRST = { createdAt: -1, _id: -1 } as const;
-
-type MessagePosition = Pick<MessageDocument, '_id' | 'createdAt'>;
 
 // Each user has one chat, created by their first message.
 @Injectable()

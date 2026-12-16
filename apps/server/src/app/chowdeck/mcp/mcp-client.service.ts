@@ -21,20 +21,13 @@ import {
 import type { AllowedChowdeckTool, ChowdeckTurn } from './agent-tools.types';
 import { allowedDefinitions } from './agent-tools.utils';
 import { AGENT_TRIMS, toAgentAddresses } from './agent-trims';
-import { trackedFetch, type TrackedFetch } from './chowdeck-fetch';
+import { trackedFetch } from './chowdeck-fetch';
+import type {
+  CachedDefinitions,
+  ToolCallOutcome,
+  TrackedFetch,
+} from './mcp.types';
 import { isFailedResult, toolResultData } from './mcp.utils';
-
-// What a call's log line carries: sizes on success, the mapped code on failure.
-type ToolCallOutcome = { sessionId?: string } & (
-  | { ok: true; bytes: number; trimmedBytes?: number }
-  | { ok: false; code: string; error: string }
-);
-
-type CachedDefinitions = {
-  generation: number;
-  expiresAt: number;
-  definitions: ListToolsResult;
-};
 
 // Calls Chowdeck's MCP tools for one user, through a client that signs in
 // with their stored grant and refreshes it on a 401.

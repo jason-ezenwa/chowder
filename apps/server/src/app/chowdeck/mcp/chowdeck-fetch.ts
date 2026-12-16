@@ -1,19 +1,5 @@
 import { isTransientStatus } from '../chowdeck.utils';
-
-// What the requests to Chowdeck saw, beyond the error the SDK raised.
-export type FetchFailures = {
-  // A failure that trying again may fix.
-  transient: boolean;
-  // A 403 whose WWW-Authenticate names insufficient_scope.
-  insufficientScope: boolean;
-};
-
-export type TrackedFetch = {
-  fetch: typeof globalThis.fetch;
-  failures: () => FetchFailures;
-  // Forgets what earlier calls saw, so one turn's calls are judged apart.
-  reset: () => void;
-};
+import type { FetchFailures, TrackedFetch } from './mcp.types';
 
 // Every request to Chowdeck gets a timeout, and failures are remembered so a
 // refresh that failed on a 5xx isn't taken for a refused one.
