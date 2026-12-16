@@ -3,7 +3,7 @@
   "tasks": {
     "build": {
       "dependsOn": ["^build"],
-      "env": ["CHOWDER_PUBLIC_URL"],
+      "env": ["CHOWDER_DEV_TUNNEL", "CHOWDER_PUBLIC_URL"],
       "outputs": ["dist/**", ".next/**", "build/**"]
     },
     "dev": {

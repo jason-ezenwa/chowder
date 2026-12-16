@@ -18,6 +18,12 @@ development the app must be reachable from the internet.
 4. Open the printed URL, sign in to Chowder and connect Chowdeck from
    onboarding or Profile › Connected apps.
 
+The Vite dev server sends hundreds of small files, and each one crosses the
+tunnel, so pages (the Chowdeck callback included) load slowly on a phone.
+`pnpm dev:tunnel --preview` builds the web app for the tunnel's URL and serves
+the build instead, which loads much faster. It has no hot reload, so rerun it
+after changing web code. The API still runs in watch mode.
+
 Each run gets a new random URL, which Chowdeck sees as a new client, so you
 sign in to Chowdeck (and consent) again on every run. A named tunnel would keep
 one URL, but needs the domain's nameservers on Cloudflare.

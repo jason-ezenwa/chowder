@@ -37,7 +37,7 @@ See [AGENTS.md](AGENTS.md).
 | Command | What it does |
 | --- | --- |
 | `pnpm dev` | Pending migrations, then server and web app in watch mode |
-| `pnpm dev:tunnel` | The same, behind a Cloudflare quick tunnel, so you can connect Chowdeck. See [docs/chowdeck-dev.md](docs/chowdeck-dev.md) |
+| `pnpm dev:tunnel` | The same, behind a Cloudflare quick tunnel, so you can connect Chowdeck. Add `--preview` to serve a build, which loads faster on a phone. See [docs/chowdeck-dev.md](docs/chowdeck-dev.md) |
 | `pnpm dev:https` | The same, with the web app on HTTPS across your network and the API proxied through it, to test on a phone (Safari only allows dictation on HTTPS). Open the Network address and accept the certificate warning once |
 | `pnpm build` | Build every workspace |
 | `pnpm lint` | oxlint in every workspace |
