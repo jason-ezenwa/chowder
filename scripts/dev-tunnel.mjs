@@ -6,6 +6,8 @@ import { spawn } from 'node:child_process';
 
 const WEB_DEV_URL = 'http://localhost:5173';
 const TUNNEL_URL_PATTERN = /https:\/\/[a-z0-9-]+\.trycloudflare\.com/;
+// Vite's line once the web dev server is up.
+const WEB_READY_PATTERN = /ready in/;
 
 const tunnel = spawn('cloudflared', ['tunnel', '--url', WEB_DEV_URL], {
   stdio: ['ignore', 'pipe', 'pipe'],
@@ -23,12 +25,31 @@ function onTunnelOutput(chunk) {
   const url = chunk.toString().match(TUNNEL_URL_PATTERN)?.[0];
   if (!url || app) return;
 
-  console.log(`\nChowder is on ${url}\n`);
+  const banner = `\nChowder is on ${url}\n`;
+  console.log(banner);
 
-  app = spawn('pnpm', ['turbo', 'run', 'dev'], {
-    stdio: 'inherit',
-    env: { ...process.env, CHOWDER_DEV_TUNNEL: '1', CHOWDER_PUBLIC_URL: url },
+  // Streamed, not Turbo's full-screen UI, which clears the banner away. Said
+  // again once the web app is ready, so it sits near the bottom.
+  app = spawn('pnpm', ['turbo', 'run', 'dev', '--ui=stream'], {
+    stdio: ['inherit', 'pipe', 'pipe'],
+    env: {
+      ...process.env,
+      FORCE_COLOR: '1',
+      CHOWDER_DEV_TUNNEL: '1',
+      CHOWDER_PUBLIC_URL: url,
+    },
   });
+
+  let announced = false;
+  const relay = (target) => (data) => {
+    target.write(data);
+    if (!announced && WEB_READY_PATTERN.test(data.toString())) {
+      announced = true;
+      console.log(banner);
+    }
+  };
+  app.stdout.on('data', relay(process.stdout));
+  app.stderr.on('data', relay(process.stderr));
 
   app.on('exit', (code) => {
     tunnel.kill();
