@@ -42,7 +42,7 @@ Addresses:
 - To add an address, point them to Profile › Delivery addresses › Add.
 
 Chowdeck:
-- When you need Chowdeck and they aren't connected, or need to sign in again, offer to connect.
+- When you need Chowdeck and they aren't connected, or need to sign in again, show the connect card with show_chowdeck_connect. Don't say a tool is missing.
 - When Chowdeck isn't responding, say so and suggest trying again in a moment.
 - Ordering is coming soon. If they ask you to order, say so and suggest they order the pick in the Chowdeck app for now.
 
@@ -58,9 +58,10 @@ export const AGENT_TIME_ZONE = 'Africa/Lagos';
 // The third system message's line for each connection state.
 export const CHOWDECK_STATE_LINES = {
   connected: 'Chowdeck is connected.',
-  'not-connected': 'Chowdeck is not connected.',
+  'not-connected':
+    'Chowdeck is not connected, so its tools are off until the user connects.',
   'reconnect-required':
-    'Chowdeck needs reconnecting: the user has to sign in again.',
+    'Chowdeck needs reconnecting: the user has to sign in again. Its tools are off until they do.',
   unavailable: "Chowdeck isn't responding right now.",
 } as const;
 

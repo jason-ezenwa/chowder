@@ -540,7 +540,7 @@ describe('Sessions (integration)', () => {
       expect(sent.output_config?.effort).toBe('medium');
       expect(sent.system).toHaveLength(3);
       expect(sent.system?.[1].text).toContain('"Diet":["Halal"]');
-      expect(sent.system?.[2].text).toContain('Chowdeck is not connected.');
+      expect(sent.system?.[2].text).toContain('Chowdeck is not connected');
 
       // The connection can change between turns, so only the first two are cached.
       for (const block of sent.system?.slice(0, 2) ?? []) {
