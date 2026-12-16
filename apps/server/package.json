@@ -9,7 +9,7 @@
   "scripts": {
     "build": "nest build",
     "format": "prettier --write \"src/**/*.ts\" \"test/**/*.{ts,mts}\" \"scripts/**/*.ts\"",
-    "dev": "pnpm migrate:up && nest start --watch",
+    "dev": "pnpm migrate:up && nest start --watch --preserveWatchOutput",
     "start": "nest start",
     "start:debug": "nest start --debug --watch",
     "start:prod": "node dist/main",
