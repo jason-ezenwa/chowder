@@ -281,6 +281,8 @@ export class FakeChowdeck {
     const winnerTokenUsed = new Promise<void>((resolve) => {
       this.winnerTokenUsed = resolve;
     });
+    // Only these two race; the loser's retry refreshes as usual.
+    this.raceRefreshes = false;
     this.releaseWinner();
     await winnerTokenUsed;
 
