@@ -62,7 +62,7 @@ function chowdeckClientMetadataPlugin(): Plugin {
 
 const tunnelDev = {
   define: { 'import.meta.env.VITE_API_URL': 'window.location.origin' },
-  server: { allowedHosts: ['.trycloudflare.com'], proxy: { '/api': apiProxy } },
+  server: { host: '127.0.0.1', allowedHosts: ['.trycloudflare.com'], proxy: { '/api': apiProxy } },
 }
 
 const httpsDev = {

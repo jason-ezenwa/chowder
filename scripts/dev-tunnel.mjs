@@ -4,7 +4,9 @@
 // Needs `cloudflared` installed (brew install cloudflared).
 import { spawn } from 'node:child_process';
 
-const WEB_DEV_URL = 'http://localhost:5173';
+// An IPv4 address, not localhost: macOS can resolve localhost to ::1 for one side
+// and 127.0.0.1 for the other, which shows as a 502 through the tunnel.
+const WEB_DEV_URL = 'http://127.0.0.1:5173';
 const TUNNEL_URL_PATTERN = /https:\/\/[a-z0-9-]+\.trycloudflare\.com/;
 // Vite's line once the web dev server is up.
 const WEB_READY_PATTERN = /ready in/;
