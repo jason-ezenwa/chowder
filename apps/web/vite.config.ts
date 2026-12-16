@@ -60,9 +60,13 @@ function chowdeckClientMetadataPlugin(): Plugin {
   }
 }
 
+// `pnpm dev:tunnel --preview` serves a build with `vite preview` on the same port instead.
+const tunnelServer = { host: '127.0.0.1', allowedHosts: ['.trycloudflare.com'], proxy: { '/api': apiProxy } }
+
 const tunnelDev = {
   define: { 'import.meta.env.VITE_API_URL': 'window.location.origin' },
-  server: { host: '127.0.0.1', allowedHosts: ['.trycloudflare.com'], proxy: { '/api': apiProxy } },
+  server: tunnelServer,
+  preview: { ...tunnelServer, port: 5173, strictPort: true },
 }
 
 const httpsDev = {
@@ -75,7 +79,7 @@ const httpsDev = {
 export default defineConfig({
   plugins: [react(), tailwindcss(), chowdeckClientMetadataPlugin(), ...(HTTPS_DEV ? httpsDev.plugins : [])],
   ...(HTTPS_DEV && { define: httpsDev.define, server: httpsDev.server }),
-  ...(TUNNEL_DEV && { define: tunnelDev.define, server: tunnelDev.server }),
+  ...(TUNNEL_DEV && tunnelDev),
   resolve: {
     alias: { '@': path.resolve(import.meta.dirname, 'src') },
   },
