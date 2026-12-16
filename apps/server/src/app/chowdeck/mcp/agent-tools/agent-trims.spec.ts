@@ -2,7 +2,7 @@ import { describe, expect, it } from 'vitest';
 import {
   RAW_ADDRESS,
   SPIKE,
-} from '../../../../test/fixtures/chowdeck/agent-results';
+} from '../../../../../test/fixtures/chowdeck/agent-results';
 import type { AgentDish, AgentRestaurant } from './agent-tools.types';
 import { AGENT_TRIMS, toAgentAddress, toAgentHours } from './agent-trims';
 
@@ -19,6 +19,7 @@ describe('restaurants trim', () => {
 
   it('keeps only the named fields of a real search result', () => {
     expect(restaurants).toHaveLength(3);
+
     expect(restaurants[0]).toEqual({
       id: 174948,
       name: 'Rice & Co. -  Lekki',
@@ -71,6 +72,7 @@ describe('menu trim', () => {
     const { dishes } = AGENT_TRIMS.menu(SPIKE.restaurantMenu) as Menu;
 
     expect(dishes).toHaveLength(6);
+
     expect(dishes[0]).toEqual({
       id: 5943241,
       name: 'Suya Rice',
@@ -83,6 +85,7 @@ describe('menu trim', () => {
         'https://files.chowdeck.com/images/2026/2026-10-20/0rvb952NfH5L7Lises0ee.PNG',
       addOns: [],
     });
+
     // discount_price repeats the price when there's no discount.
     expect(dishes[0]).not.toHaveProperty('discountPrice');
   });
@@ -107,6 +110,7 @@ describe('menu trim', () => {
     const trimmed = AGENT_TRIMS.menu(SPIKE.restaurantMenu);
 
     expect(size(trimmed)).toBeLessThan(size(SPIKE.restaurantMenu) * 0.3);
+
     expect(JSON.stringify(trimmed)).not.toMatch(
       /cost_price|commission|mark_up|reference/,
     );
@@ -134,6 +138,7 @@ describe('menu trim', () => {
         meta: { has_more: true, next_cursor: 20 },
       }),
     ).toEqual({ dishes: [], nextCursor: 20 });
+
     expect(AGENT_TRIMS.menu(SPIKE.vendorCatalog)).not.toHaveProperty(
       'nextCursor',
     );
@@ -148,11 +153,13 @@ describe('products trim', () => {
 
     expect(restaurants).toHaveLength(5);
     expect(restaurants[0].dishes.length).toBeGreaterThan(0);
+
     expect(restaurants[0].dishes[0]).toMatchObject({
       price: expect.any(Number),
       // search_products sends only the category's id.
       category: null,
     });
+
     expect(restaurants.at(-1)?.dishes).toEqual([]);
     expect(size(restaurants)).toBeLessThan(size(SPIKE.searchProducts) * 0.3);
   });
@@ -166,6 +173,7 @@ describe('addresses trim', () => {
         data: [{ ...RAW_ADDRESS, latitude: 6.4 }],
       }),
     ).toEqual({ addresses: [toAgentAddress(RAW_ADDRESS)] });
+
     expect(toAgentAddress(RAW_ADDRESS)).toEqual({
       id: 501,
       prettyName: '12 Admiralty Way, Lekki Phase 1',

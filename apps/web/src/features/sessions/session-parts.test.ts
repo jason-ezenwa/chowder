@@ -1,6 +1,6 @@
 import type { UIMessage } from 'ai'
 import { describe, expect, it } from 'vitest'
-import { answeredText, latestDocuments, messageBlocks, replyIsThinking, toolStepFor, withLatestPage } from './session-parts'
+import { answeredTexts, latestDocuments, messageBlocks, replyIsThinking, toolStepFor, withLatestPage } from './session-parts'
 
 type ToolPart = Parameters<typeof toolStepFor>[0]
 
@@ -178,16 +178,17 @@ describe('messageBlocks cards', () => {
   })
 })
 
-describe('answeredText', () => {
+describe('answeredTexts', () => {
   const user = (id: string, text: string): UIMessage => ({ id, role: 'user', parts: [{ type: 'text', text }] })
 
-  it('is the text of the last user message before the reply', () => {
+  it('is the text of the last user message before each reply', () => {
     const messages = [user('a', 'Hi'), assistant('b', []), user('c', 'Lunch under 5k'), assistant('d', [])]
 
-    expect(answeredText(messages, 3)).toBe('Lunch under 5k')
+    expect(answeredTexts(messages)[1]).toBe('Hi')
+    expect(answeredTexts(messages)[3]).toBe('Lunch under 5k')
   })
 
   it('is undefined when no user message comes before it', () => {
-    expect(answeredText([assistant('a', [])], 0)).toBeUndefined()
+    expect(answeredTexts([assistant('a', [])])[0]).toBeUndefined()
   })
 })

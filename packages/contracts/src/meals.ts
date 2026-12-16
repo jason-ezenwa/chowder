@@ -1,3 +1,4 @@
+import { isMonday, isValid, parseISO } from "date-fns";
 import { z } from "zod";
 
 // Chowdeck serves every dish photo from here; the app loads no other host.
@@ -8,6 +9,7 @@ export function isChowdeckImage(url: string | undefined | null): boolean {
 
   try {
     const parsed = new URL(url);
+
     return (
       parsed.protocol === "https:" &&
       parsed.origin === CHOWDECK_IMAGE_ORIGIN &&
@@ -40,13 +42,9 @@ export const MEAL_LIMITS = {
 export function isMondayDate(value: string): boolean {
   if (!/^\d{4}-\d{2}-\d{2}$/.test(value)) return false;
 
-  const date = new Date(`${value}T00:00:00Z`);
+  const date = parseISO(value);
 
-  return (
-    !Number.isNaN(date.getTime()) &&
-    date.toISOString().slice(0, 10) === value &&
-    date.getUTCDay() === 1
-  );
+  return isValid(date) && isMonday(date);
 }
 
 const mealText = z.string().trim().min(1).max(MEAL_LIMITS.textMaxLength);

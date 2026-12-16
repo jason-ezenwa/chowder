@@ -38,5 +38,6 @@ export class ChowdeckOAuthState {
 }
 
 export type ChowdeckOAuthStateDocument = HydratedDocument<ChowdeckOAuthState>;
+
 export const ChowdeckOAuthStateSchema =
   SchemaFactory.createForClass(ChowdeckOAuthState);

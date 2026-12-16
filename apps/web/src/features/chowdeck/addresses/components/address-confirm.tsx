@@ -13,14 +13,17 @@ import { AddressesError } from './addresses-error'
 export function AddressConfirm({ confirm }: AddressConfirmProps) {
   const id = useId()
   const { address } = confirm
+
   const [houseNumber, setHouseNumber] = useState('')
   const [floor, setFloor] = useState('')
   const [direction, setDirection] = useState('')
   const [tag, setTag] = useState<AddressTag>('home')
+
   const { mutate: save, isPending, error } = useSaveAddress(confirm)
 
   function onSubmit(event: FormEvent<HTMLFormElement>) {
     event.preventDefault()
+
     save({
       ...address,
       houseNumber: optionalText(houseNumber),

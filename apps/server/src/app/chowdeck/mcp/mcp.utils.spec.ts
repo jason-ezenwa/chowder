@@ -21,6 +21,7 @@ describe('toolResultData', () => {
     expect(
       toolResultData({ content: [{ type: 'text', text: 'Done' }] }),
     ).toBeNull();
+
     expect(toolResultData({ content: [] })).toBeNull();
   });
 });

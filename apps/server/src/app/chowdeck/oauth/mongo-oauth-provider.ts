@@ -7,35 +7,14 @@ import type {
   OAuthClientProvider,
   OAuthTokens,
 } from '@ai-sdk/mcp';
-import type { chowdeckClientMetadata } from '@chowder/contracts';
-import type { Model, QueryFilter, Types } from 'mongoose';
+import type { QueryFilter, Types } from 'mongoose';
 import { chowdeckError } from '../chowdeck-errors';
 import type { ChowdeckConnection } from '../chowdeck-connection.schema';
 import { GRANT_LIFETIME_MS } from '../chowdeck.constants';
-import type { ChowdeckEnvironment, StartedSignIn } from '../chowdeck.types';
+import type { StartedSignIn } from '../chowdeck.types';
 import { decryptJson, encryptJson } from '../token-cipher';
-
-// Chowdeck access tokens last an hour; used when a response leaves expires_in out.
-const DEFAULT_ACCESS_LIFETIME_S = 3600;
-
-export type OAuthProviderDeps = {
-  connections: Model<ChowdeckConnection>;
-  tokenKey: Buffer;
-  environment: ChowdeckEnvironment;
-  clientMetadata: ReturnType<typeof chowdeckClientMetadata>;
-};
-
-type PendingSignIn = Pick<
-  StartedSignIn,
-  'state' | 'codeVerifier' | 'authorizationServer'
->;
-
-// sign-in starts a fresh consent, callback finishes it, and use reads and
-// refreshes the stored grant during a call to Chowdeck.
-type Mode =
-  | { kind: 'sign-in' }
-  | { kind: 'callback'; pending: PendingSignIn }
-  | { kind: 'use' };
+import { DEFAULT_ACCESS_LIFETIME_S } from './oauth.constants';
+import type { Mode, OAuthProviderDeps, PendingSignIn } from './oauth.types';
 
 // The AI SDK's OAuthClientProvider for one user, over Mongo. The SDK does
 // discovery, PKCE, the code exchange and refresh; this only stores what it hands over.
@@ -163,6 +142,7 @@ export class MongoOAuthProvider implements OAuthClientProvider {
 
   async saveTokens(tokens: OAuthTokens): Promise<void> {
     const now = new Date();
+
     const stored = {
       tokens: encryptJson(this.deps.tokenKey, tokens),
       accessExpiresAt: new Date(

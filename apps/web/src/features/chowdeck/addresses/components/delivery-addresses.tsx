@@ -5,24 +5,19 @@ import { Skeleton } from '@/components/ui/skeleton'
 import { PATHS } from '@/lib/auth/auth.constants'
 import { connectPath } from '../../chowdeck.utils'
 import { useConnection } from '../../hooks/use-connection'
-import { CONNECT_FIRST } from '../addresses.constants'
-import type { AddFlowState, SavedAddressListProps } from '../addresses.types'
+import { ADD_FLOW, CONNECT_FIRST } from '../addresses.constants'
+import type { SavedAddressListProps } from '../addresses.types'
 import { useSavedAddresses } from '../hooks/use-saved-addresses'
 import { useSetDefaultAddress } from '../hooks/use-set-default-address'
 import { AddressesError } from './addresses-error'
 import { SavedAddressOptions } from './saved-address-options'
-
-const ADD_FLOW: AddFlowState = {
-  back: PATHS.deliveryAddresses,
-  returnTo: PATHS.deliveryAddresses,
-  setAsDefault: true,
-}
 
 // Profile › Delivery addresses: picking one makes it the default at once.
 export function DeliveryAddresses() {
   const { data: connection } = useConnection()
 
   if (!connection) return <Skeleton className="h-40 w-full rounded-3xl" />
+
   if (connection.status !== 'connected') {
     const { message, action } = CONNECT_FIRST[connection.status]
 

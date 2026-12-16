@@ -20,6 +20,7 @@ describe('Connected apps (integration)', () => {
     signInAs()
     serveConnection(connection('connected'))
     let deleted = false
+
     server.use(
       http.delete(apiUrl('/api/chowdeck/connection'), () => {
         deleted = true

@@ -98,6 +98,7 @@ export class FakeChowdeck {
   private readonly codes = new Map<string, IssuedCode>();
   private readonly accessTokens = new Set<string>();
   private readonly refreshTokens = new Set<string>();
+
   private releaseWinner: (() => void) | null = null;
   private winnerTokenUsed: (() => void) | null = null;
   private lastAccessToken: string | null = null;
@@ -193,6 +194,7 @@ export class FakeChowdeck {
     this.lastAuthorizationUrl = url;
 
     const code = `code-${randomUUID()}`;
+
     this.codes.set(code, {
       challenge: url.searchParams.get('code_challenge') ?? '',
       clientId: url.searchParams.get('client_id') ?? '',
@@ -224,6 +226,7 @@ export class FakeChowdeck {
     this.releaseWinner = null;
     this.winnerTokenUsed = null;
     this.lastAccessToken = null;
+
     this.tools = {
       get_saved_addresses: () =>
         json({ status: 'success', data: SAVED_ADDRESSES }),
@@ -265,6 +268,7 @@ export class FakeChowdeck {
   private async fail(failure: Failure | null): Promise<Response | null> {
     if (!failure) return null;
     if (failure === 'network') return HttpResponse.error();
+
     if (failure === 'hang') {
       await delay('infinite');
       return null;
@@ -286,12 +290,14 @@ export class FakeChowdeck {
       await new Promise<void>((resolve) => {
         this.releaseWinner = resolve;
       });
+
       return this.token(params);
     }
 
     const winnerTokenUsed = new Promise<void>((resolve) => {
       this.winnerTokenUsed = resolve;
     });
+
     // Only these two race; the loser's retry refreshes as usual.
     this.raceRefreshes = false;
     this.releaseWinner();
@@ -307,6 +313,7 @@ export class FakeChowdeck {
       this.codes.delete(code);
 
       const verifier = params.get('code_verifier') ?? '';
+
       const challenge = createHash('sha256')
         .update(verifier)
         .digest('base64url');
@@ -388,10 +395,12 @@ export class FakeChowdeck {
         });
       case 'tools/call': {
         const name = message.params?.name as string;
+
         const args = (message.params?.arguments ?? {}) as Record<
           string,
           unknown
         >;
+
         this.toolCalls.push({ name, args });
 
         const handler = this.tools[name];

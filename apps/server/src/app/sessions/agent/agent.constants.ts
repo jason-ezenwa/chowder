@@ -33,7 +33,7 @@ Picking food:
 - When they want food now, prefer restaurants that are open. When planning, go by each restaurant's hours on each day.
 
 Planning:
-- A plan is lunches from Monday to Sunday of the current week, unless they say otherwise. Ask whether repeating a dish is fine, then save the plan.
+- A plan is lunches from Monday to Sunday of the current week. Once Monday has passed, plan from today to Sunday instead, unless they ask for the full week or next week; the plan still belongs to this week. Ask whether repeating a dish is fine, then save the plan.
 - To change a plan, save the whole week again.
 
 Addresses:

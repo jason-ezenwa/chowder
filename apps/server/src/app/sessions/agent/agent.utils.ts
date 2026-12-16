@@ -1,6 +1,8 @@
 import { dietLabel, leaveOutLabel, usualSpendLabel } from '@chowder/contracts';
-import type { ProviderMetadata } from 'ai';
-import type { ChowdeckTurn } from '../../chowdeck/mcp/agent-tools.types';
+import { TZDate } from '@date-fns/tz';
+import { format, startOfWeek } from 'date-fns';
+import type { ProviderMetadata, StopCondition, ToolSet } from 'ai';
+import type { ChowdeckTurn } from '../../chowdeck/mcp/agent-tools/agent-tools.types';
 import { AGENT_TIME_ZONE, CHOWDECK_STATE_LINES } from './agent.constants';
 import type { Profile } from '../../profile/profile.schema';
 
@@ -61,21 +63,16 @@ function chowdeckLines(chowdeck: ChowdeckTurn): string {
 
 // "Wednesday, 2026-12-16. This week's Monday is 2026-12-14.", in Lagos time.
 export function todayLine(now: Date): string {
-  const parts = Object.fromEntries(
-    new Intl.DateTimeFormat('en-GB', {
-      timeZone: AGENT_TIME_ZONE,
-      weekday: 'long',
-      year: 'numeric',
-      month: '2-digit',
-      day: '2-digit',
-    })
-      .formatToParts(now)
-      .map(({ type, value }) => [type, value]),
-  );
-  const today = `${parts.year}-${parts.month}-${parts.day}`;
-  const date = new Date(`${today}T00:00:00Z`);
-  // Days since Monday, with Sunday as the seventh day.
-  date.setUTCDate(date.getUTCDate() - ((date.getUTCDay() + 6) % 7));
+  const today = new TZDate(now, AGENT_TIME_ZONE);
+  const monday = startOfWeek(today, { weekStartsOn: 1 });
 
-  return `Today is ${parts.weekday}, ${today}. This week's Monday is ${date.toISOString().slice(0, 10)}.`;
+  return `Today is ${format(today, 'EEEE, yyyy-MM-dd')}. This week's Monday is ${format(monday, 'yyyy-MM-dd')}.`;
 }
+
+// Nothing follows the recommendation card. A failed call doesn't end the turn,
+// so the model can still fix its input.
+export const recommendationShown: StopCondition<ToolSet> = ({ steps }) =>
+  steps
+    .at(-1)
+    ?.toolResults.some((result) => result.toolName === 'recommend_meals') ??
+  false;

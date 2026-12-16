@@ -51,3 +51,7 @@ export const CHOWDECK_ERRORS: Record<
     message: "Chowdeck couldn't do that",
   },
 };
+
+export const ALGORITHM = 'aes-256-gcm';
+export const KEY_BYTES = 32;
+export const IV_BYTES = 12;

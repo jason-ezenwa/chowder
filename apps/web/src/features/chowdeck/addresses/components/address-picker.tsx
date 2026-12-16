@@ -18,18 +18,22 @@ import { SavedAddressOptions } from './saved-address-options'
 export function AddressPicker({ returnTo }: AddressPickerProps) {
   const navigate = useNavigate()
   const location = useLocation()
+
   const { data: connection } = useConnection()
   const savedAddresses = useSavedAddresses()
   const { mutate: saveDefault, isPending: saving, error: saveError } = useSetDefaultAddress()
+
   const [picked, setPicked] = useState<number | null>(null)
 
   const addresses = savedAddresses.data?.addresses ?? []
+
   const selected =
     picked ??
     initialSelection(addresses, {
       addedId: addedAddressIdFrom(location.state),
       defaultId: connection?.defaultAddress?.id,
     })
+
   const next = afterAddressPicked(returnTo)
   const addFlow: AddFlowState = { back: addressPickerPath(returnTo), returnTo }
 

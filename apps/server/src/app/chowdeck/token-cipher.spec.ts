@@ -15,6 +15,7 @@ describe('token cipher', () => {
 
   it('refuses data that was changed', () => {
     const encrypted = encryptJson(key, tokens);
+
     const changed = {
       ...encrypted,
       data: Buffer.from('tampered').toString('base64'),

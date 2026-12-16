@@ -2,10 +2,11 @@ import { useState } from 'react'
 import { Button } from '@/components/ui/button'
 import { useFirstName } from '@/hooks/use-first-name'
 import { CHAT_SUGGESTIONS } from '../empty.constants'
+import type { ChatEmptyProps } from '../empty.types'
 import { greeting } from '../empty.utils'
 
 // The chat before its first message: a greeting and a few things to ask, above the composer.
-export function ChatEmpty({ disabled, onSend }: { disabled: boolean; onSend: (message: string) => void }) {
+export function ChatEmpty({ disabled, onSend }: ChatEmptyProps) {
   const firstName = useFirstName()
   // The time the screen opened, which picks the greeting.
   const [openedAt] = useState(() => new Date())

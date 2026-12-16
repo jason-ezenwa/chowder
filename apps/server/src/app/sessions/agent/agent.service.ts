@@ -23,7 +23,7 @@ import {
 import type { ServerResponse } from 'node:http';
 import { ANTHROPIC } from '../../ai/ai.constants';
 import { McpClientService } from '../../chowdeck/mcp/mcp-client.service';
-import type { ChowdeckTurn } from '../../chowdeck/mcp/agent-tools.types';
+import type { ChowdeckTurn } from '../../chowdeck/mcp/agent-tools/agent-tools.types';
 import { errorName } from '../../common/error-name';
 import { ProfileService } from '../../profile/profile.service';
 import { MessageUsage } from '../message.schema';
@@ -45,6 +45,7 @@ import type { RunningTurn, TurnFailure, TurnResult } from './agent.types';
 import {
   droppedThinking,
   profileSystemMessage,
+  recommendationShown,
   turnSystemMessage,
 } from './agent.utils';
 
@@ -122,10 +123,12 @@ export class AgentService {
       this.logger.log('Agent turn started', context);
 
       opening = this.mcpClientService.toolsFor(context);
+
       const [history, chowdeck] = await Promise.all([
         this.sessionsService.turnHistory(turn),
         opening,
       ]);
+
       const tools = this.agentToolsFactory.build(
         context,
         turn.messageId,
@@ -140,7 +143,7 @@ export class AgentService {
         messages: await convertToModelMessages(history, { tools }),
         tools,
         toolChoice: 'auto',
-        stopWhen: isStepCount(AGENT_MAX_STEPS),
+        stopWhen: [isStepCount(AGENT_MAX_STEPS), recommendationShown],
         abortSignal: stop.signal,
         // Evens out the model's bursts into a steady word-by-word stream.
         experimental_transform: smoothStream(),

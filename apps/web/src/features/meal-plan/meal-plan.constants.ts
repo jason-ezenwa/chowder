@@ -16,6 +16,9 @@ export const DAY_LABELS: Record<MealPlanDay, string> = {
 }
 
 // A plan holds one lunch a day, so at most seven.
+// Plan weeks are counted in Lagos time, as the agent counts them.
+export const PLAN_TIME_ZONE = 'Africa/Lagos'
+
 export const LUNCH_COUNT_WORDS = ['No', 'One', 'Two', 'Three', 'Four', 'Five', 'Six', 'Seven'] as const
 
 // The pencil opens the chat with this in the composer; changes go through the agent.

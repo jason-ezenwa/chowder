@@ -1,11 +1,7 @@
 import type { ChatMessagesPage, ChatResponse, DocumentKind, DocumentResponse } from '@chowder/contracts'
 import { queryOptions } from '@tanstack/react-query'
 import { apiFetch } from '@/lib/api/api-fetch'
-import { API_BASE_URL } from '@/lib/api/base-url'
 import { SESSION_QUERY_KEYS, TURN_POLL_INTERVAL_MS } from './sessions.constants'
-
-// Absolute: the chat transport calls fetch itself, without apiFetch's base URL.
-export const TURNS_URL = `${API_BASE_URL}/api/chat/turns`
 
 // The chat and its latest page. `pollWhileWorking` keeps asking while a turn started elsewhere
 // runs, so the reply shows once it lands.

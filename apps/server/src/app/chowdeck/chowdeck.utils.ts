@@ -3,17 +3,12 @@ import {
   MCPClientOAuthError,
   UnauthorizedError,
 } from '@ai-sdk/mcp';
-import type {
-  ChowdeckConnectionStatus,
-  ChowdeckErrorCode,
-} from '@chowder/contracts';
+import type { ChowdeckConnectionStatus } from '@chowder/contracts';
 import type { ChowdeckConnection } from './chowdeck-connection.schema';
 import { chowdeckErrorCode } from './chowdeck-errors';
 import { CHOWDECK_TIMEOUT_MS } from './chowdeck.constants';
-import type { ChowdeckEnvironment } from './chowdeck.types';
-import type { FetchFailures } from './mcp/chowdeck-fetch';
-
-type FailureCode = Exclude<ChowdeckErrorCode, 'chowdeck-not-connected'>;
+import type { ChowdeckEnvironment, FailureCode } from './chowdeck.types';
+import type { FetchFailures } from './mcp/mcp.types';
 
 // Whether Chowdeck's answer is one that trying again may fix: a 429 or a 5xx.
 // Network errors and timeouts are caught in trackedFetch.

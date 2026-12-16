@@ -8,25 +8,30 @@ import { fakeAnthropicApi } from './fake-anthropic-api';
 export type ToolCall = { name: string; input: object };
 
 // One turn in the user's chat where Claude calls the given tools, then says a
-// line.
+// line, unless the tools end the turn.
 export async function runTools(
   app: INestApplication,
   cookie: string[],
   calls: ToolCall[],
+  { endsTurn = false }: { endsTurn?: boolean } = {},
 ): Promise<void> {
-  fakeAnthropicApi.reply(
-    {
+  fakeAnthropicApi.reply({
+    kind: 'stream',
+    blocks: calls.map(({ name, input }, index) => ({
+      type: 'tool_use',
+      id: `toolu_${index}`,
+      name,
+      input,
+    })),
+    stopReason: 'tool_use',
+  });
+
+  if (!endsTurn) {
+    fakeAnthropicApi.reply({
       kind: 'stream',
-      blocks: calls.map(({ name, input }, index) => ({
-        type: 'tool_use',
-        id: `toolu_${index}`,
-        name,
-        input,
-      })),
-      stopReason: 'tool_use',
-    },
-    { kind: 'stream', blocks: [{ type: 'text', text: 'Done.' }] },
-  );
+      blocks: [{ type: 'text', text: 'Done.' }],
+    });
+  }
 
   const response = await request(app.getHttpServer())
     .post('/api/chat/turns')

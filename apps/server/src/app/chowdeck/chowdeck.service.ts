@@ -34,10 +34,8 @@ import {
   timeoutSetting,
 } from './chowdeck.utils';
 import { trackedFetch } from './mcp/chowdeck-fetch';
-import {
-  MongoOAuthProvider,
-  type OAuthProviderDeps,
-} from './oauth/mongo-oauth-provider';
+import { MongoOAuthProvider } from './oauth/mongo-oauth-provider';
+import type { OAuthProviderDeps } from './oauth/oauth.types';
 import { parseTokenKey } from './token-cipher';
 
 // Owns the connection: its status (from our database alone), signing in
@@ -107,6 +105,7 @@ export class ChowdeckService {
 
     if (status === 'not-connected')
       throw chowdeckError('chowdeck-not-connected');
+
     if (status === 'reconnect-required') {
       throw chowdeckError('chowdeck-reconnect-required');
     }
@@ -116,6 +115,7 @@ export class ChowdeckService {
   // the cached tool definitions) and the default address.
   async turnState(userId: string): Promise<ChowdeckTurnState> {
     const connection = await this.findConnection(userId);
+
     const status = connectionStatus(
       connection,
       this.config.environment,
@@ -137,6 +137,7 @@ export class ChowdeckService {
 
   async connection(userId: string): Promise<ChowdeckConnectionResponse> {
     const connection = await this.findConnection(userId);
+
     const status = connectionStatus(
       connection,
       this.config.environment,
@@ -181,6 +182,7 @@ export class ChowdeckService {
         error: errorName(error),
         transient: failures().transient,
       });
+
       throw chowdeckError('chowdeck-unavailable');
     }
 
@@ -212,6 +214,7 @@ export class ChowdeckService {
     { code, state, iss }: ChowdeckCallbackRequest,
   ): Promise<ChowdeckCallbackResponse> {
     const user = new Types.ObjectId(userId);
+
     const pending = await this.oauthStateModel
       .findOneAndDelete({ user, state })
       .lean();
@@ -225,6 +228,7 @@ export class ChowdeckService {
       codeVerifier: pending.codeVerifier,
       authorizationServer: pending.authorizationServer,
     });
+
     const { fetch, failures } = trackedFetch(this.config.timeoutMs);
 
     try {
@@ -245,6 +249,7 @@ export class ChowdeckService {
         error: errorName(error),
         code: failure,
       });
+
       throw chowdeckError(failure);
     }
 

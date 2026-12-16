@@ -22,12 +22,14 @@ describe('chowdeckFailureCode', () => {
     expect(chowdeckFailureCode(new UnauthorizedError(), settled)).toBe(
       'chowdeck-reconnect-required',
     );
+
     expect(
       chowdeckFailureCode(
         new MCPClientError({ message: 'x', statusCode: 403 }),
         missingScope,
       ),
     ).toBe('chowdeck-reconnect-required');
+
     expect(
       chowdeckFailureCode(
         new MCPClientError({ message: 'x', statusCode: 401 }),
@@ -64,6 +66,7 @@ describe('chowdeckFailureCode', () => {
     expect(chowdeckFailureCode(new TypeError('fetch failed'), transient)).toBe(
       'chowdeck-unavailable',
     );
+
     expect(
       chowdeckFailureCode(
         new DOMException('timed out', 'TimeoutError'),
@@ -95,9 +98,11 @@ describe('codeExchangeFailureCode', () => {
     expect(codeExchangeFailureCode(refused, settled)).toBe(
       'chowdeck-request-failed',
     );
+
     expect(codeExchangeFailureCode(refused, transient)).toBe(
       'chowdeck-unavailable',
     );
+
     expect(
       codeExchangeFailureCode(new TypeError('fetch failed'), transient),
     ).toBe('chowdeck-unavailable');
@@ -106,6 +111,7 @@ describe('codeExchangeFailureCode', () => {
 
 describe('connectionStatus', () => {
   const now = new Date('2026-12-16T12:00:00Z');
+
   const connection = {
     environment: 'production' as const,
     status: 'connected' as const,
@@ -124,6 +130,7 @@ describe('connectionStatus', () => {
         now,
       ),
     ).toBe('reconnect-required');
+
     expect(
       connectionStatus(
         { ...connection, status: 'reconnect-required' },
@@ -144,6 +151,7 @@ describe('chowdeckEnvironment', () => {
     expect(chowdeckEnvironment('https://api.chowdeck.com/mcp')).toBe(
       'production',
     );
+
     expect(chowdeckEnvironment('https://sandbox.api.chowdeck.com/mcp')).toBe(
       'sandbox',
     );

@@ -41,6 +41,7 @@ describe('todayLine', () => {
     expect(todayLine(new Date('2026-12-20T23:30:00Z'))).toBe(
       "Today is Monday, 2026-12-21. This week's Monday is 2026-12-21.",
     );
+
     expect(todayLine(new Date('2026-12-20T12:00:00Z'))).toBe(
       "Today is Sunday, 2026-12-20. This week's Monday is 2026-12-14.",
     );

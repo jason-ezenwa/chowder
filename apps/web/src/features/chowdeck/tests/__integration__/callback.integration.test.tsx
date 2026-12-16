@@ -33,9 +33,11 @@ function recordCallbacks(returnTo: string) {
 async function returnFromChowdeck(connectPath: string, callback: string) {
   const user = userEvent.setup()
   const redirects = captureExternalRedirects()
+
   server.use(
     http.post(apiUrl('/api/chowdeck/connect'), () => HttpResponse.json({ authorizationUrl: 'https://chowdeck.test/authorize' })),
   )
+
   signInAs()
   const router = renderRoute(connectPath)
 
@@ -74,6 +76,7 @@ describe('Chowdeck callback (integration)', () => {
   it('says the sign-in was cancelled and offers to try again from where it started', async () => {
     const user = userEvent.setup()
     const callbacks = recordCallbacks('/profile/connected-apps')
+
     const router = await returnFromChowdeck(
       '/connect/chowdeck?returnTo=/profile/connected-apps',
       '/connect/chowdeck/callback?error=access_denied',

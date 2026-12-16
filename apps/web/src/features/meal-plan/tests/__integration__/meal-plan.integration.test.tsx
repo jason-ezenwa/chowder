@@ -2,7 +2,7 @@ import type { MealPlan, MealPlanResponse } from '@chowder/contracts'
 import { screen, waitFor, within } from '@testing-library/react'
 import userEvent from '@testing-library/user-event'
 import { http, HttpResponse } from 'msw'
-import { describe, expect, it } from 'vitest'
+import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest'
 import { meal } from '@/features/sessions/tests/__integration__/session-fixtures'
 import { apiUrl } from '@/test/integration/handlers'
 import { renderRoute, signInAs } from '@/test/integration/render-route'
@@ -25,6 +25,15 @@ function servePlan(response: MealPlanResponse) {
 }
 
 describe('Meal plan (integration)', () => {
+  // Wednesday of the plan's week, in Lagos.
+  beforeEach(() => {
+    vi.useFakeTimers({ toFake: ['Date'], now: new Date('2026-12-16T12:00:00Z') })
+  })
+
+  afterEach(() => {
+    vi.useRealTimers()
+  })
+
   it("shows this week's estimated total, then a plain row a day", async () => {
     signInAs()
     servePlan({ plan: PLAN })
@@ -36,11 +45,13 @@ describe('Meal plan (integration)', () => {
 
     const list = screen.getByRole('list', { name: 'Lunches' })
     const rows = within(list).getAllByRole('listitem')
+
     expect(rows.map((row) => row.textContent)).toEqual([
       'MonGrilled chicken jollof bowlEmber & Leaf₦4,200',
       'TueBeef suya saladKilo Grill₦5,000',
       'WedOfada rice with ayamaseMama Tee’s Kitchen₦4,800',
     ])
+
     expect(list.querySelector('img')).toBeNull()
   })
 
@@ -76,12 +87,14 @@ describe('Meal plan (integration)', () => {
     const user = userEvent.setup()
     signInAs()
     servePlan({ plan: PLAN })
+
     // The first read fails; MSW checks the newest handler first.
     server.use(
       http.get(apiUrl('/api/meal-plans/current'), () => HttpResponse.json({ statusCode: 400, message: 'Bad' }, { status: 400 }), {
         once: true,
       }),
     )
+
     renderRoute('/profile/meal-plan')
 
     expect(await screen.findByText("We couldn't load your meal plan. Try again.")).toBeInTheDocument()

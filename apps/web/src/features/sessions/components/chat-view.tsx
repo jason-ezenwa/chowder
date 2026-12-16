@@ -1,4 +1,4 @@
-import { APP_CONFIG, type ChatResponse } from '@chowder/contracts'
+import { APP_CONFIG } from '@chowder/contracts'
 import { useState } from 'react'
 import { OutputPanelClose, OutputPanelOpen } from '@/components/session/output-panel'
 import { SessionChat, SessionChatActions, SessionChatEarlier, SessionChatFooter } from '@/components/session/session-chat'
@@ -22,7 +22,7 @@ import type { SessionChatState, SessionComposerState } from '../chat/chat.types'
 import { DocumentPanel, DocumentTabs, DocumentTabsFullWidth } from '../documents/components/document-panel'
 import { useOpenDocuments } from '../documents/hooks/use-open-documents'
 import { ChatEmpty } from '../empty/components/chat-empty'
-import type { DocumentAnnouncement } from '../sessions.types'
+import type { ChatViewProps, DocumentAnnouncement } from '../sessions.types'
 
 function composerState(chat: SessionChatState): SessionComposerState {
   if (chat.limit) return 'limit'
@@ -32,15 +32,17 @@ function composerState(chat: SessionChatState): SessionComposerState {
 }
 
 // The user's one chat: ChatEmpty until the first message, then the conversation with the documents it saved.
-export function ChatView({ stored, fresh }: { stored: ChatResponse; fresh: boolean }) {
+export function ChatView({ stored, fresh }: ChatViewProps) {
   const chat = useSessionChat(stored, fresh)
   const [prefill, clearPrefill] = usePrefill()
+
   const wide = useMediaQuery(WIDE_SCREEN_QUERY)
   const outputs = useOpenDocuments(chat.messages)
 
   // Open by default beside the chat on wide screens; elsewhere a card or the floating button opens it over the page.
   const [panelOpen, setPanelOpen] = useState(true)
   const [sheetOpen, setSheetOpen] = useState(false)
+
   const showing = wide ? panelOpen : sheetOpen
   const empty = chat.messages.length === 0
 

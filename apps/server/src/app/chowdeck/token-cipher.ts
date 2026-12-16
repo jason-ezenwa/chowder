@@ -1,9 +1,6 @@
 import { createCipheriv, createDecipheriv, randomBytes } from 'node:crypto';
+import { ALGORITHM, IV_BYTES, KEY_BYTES } from './chowdeck.constants';
 import type { EncryptedTokens } from './chowdeck.types';
-
-const ALGORITHM = 'aes-256-gcm';
-const KEY_BYTES = 32;
-const IV_BYTES = 12;
 
 // The key is CHOWDECK_TOKEN_KEY: 32 random bytes, base64.
 export function parseTokenKey(base64Key: string): Buffer {
@@ -19,6 +16,7 @@ export function parseTokenKey(base64Key: string): Buffer {
 export function encryptJson(key: Buffer, value: unknown): EncryptedTokens {
   const iv = randomBytes(IV_BYTES);
   const cipher = createCipheriv(ALGORITHM, key, iv);
+
   const data = Buffer.concat([
     cipher.update(JSON.stringify(value), 'utf8'),
     cipher.final(),
@@ -38,6 +36,7 @@ export function decryptJson<T>(key: Buffer, encrypted: EncryptedTokens): T {
     key,
     Buffer.from(encrypted.iv, 'base64'),
   );
+
   decipher.setAuthTag(Buffer.from(encrypted.tag, 'base64'));
 
   const text = Buffer.concat([

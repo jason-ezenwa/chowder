@@ -1,7 +1,7 @@
-import type { SessionErrorCode, UsageCount } from '@chowder/contracts'
+import type { ChowdeckConnectReason, Meal, SessionErrorCode, UsageCount } from '@chowder/contracts'
 import type { UIMessage } from 'ai'
 import type { ComposerStatus } from '@/components/session/session.types'
-import type { DocumentAnnouncement } from '../sessions.types'
+import type { DocumentAnnouncement, SavedMealPlan } from '../sessions.types'
 import type { CHAT_ERRORS } from './chat.constants'
 
 // The server's codes, plus `failed` for anything else.
@@ -44,3 +44,15 @@ export type SessionChatState = {
   // Older messages than the first loaded one.
   earlier: { available: boolean; loading: boolean; load: () => void }
 }
+
+export type Prefill = { text: string; key: string }
+
+export type ChowdeckTitleProps = { title: string }
+
+export type ChowdeckConnectCardProps = { reason: ChowdeckConnectReason; answering: string | undefined }
+
+export type MealPlanSavedProps = { plan: SavedMealPlan }
+
+export type MealThumbProps = { image: string | undefined }
+
+export type RecommendationCardProps = { meals: Meal[] }

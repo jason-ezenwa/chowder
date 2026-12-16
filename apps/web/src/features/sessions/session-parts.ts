@@ -174,10 +174,16 @@ export function messageText(message: UIMessage): string {
     .join('')
 }
 
-// The text of the user's message a reply answers: the last one before it.
-export function answeredText(messages: UIMessage[], replyIndex: number): string | undefined {
-  const asked = messages.slice(0, replyIndex).findLast((message) => message.role === 'user')
-  return asked ? messageText(asked) : undefined
+// For each message, the text of the user's message it answers: the last one before it. One pass, since
+// the thread re-renders on every streamed chunk.
+export function answeredTexts(messages: UIMessage[]): (string | undefined)[] {
+  let asked: string | undefined
+
+  return messages.map((message) => {
+    const answering = asked
+    if (message.role === 'user') asked = messageText(message)
+    return answering
+  })
 }
 
 // What's shown before the latest page's first message, then the page; the page alone if it starts past

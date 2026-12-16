@@ -154,6 +154,7 @@ describe('Sessions (integration)', () => {
       });
 
       fakeAnthropicApi.reply(textReply('Hello.'));
+
       const first = await turn(cookie, {
         message: { id: 'msg-1', text: `  ${FIRST_MESSAGE}  ` },
       });
@@ -258,6 +259,7 @@ describe('Sessions (integration)', () => {
       const { cookie } = await signUp(app);
 
       expect((await api('get', '/chat', cookie)).status).toBe(403);
+
       expect(
         (await turn(cookie, { message: { id: 'msg-1', text: 'Hi' } })).status,
       ).toBe(403);
@@ -268,9 +270,11 @@ describe('Sessions (integration)', () => {
     const seeded = async (count: number) => {
       const user = await onboardedUser();
       const id = await start(user.userId);
+
       await getTestDatabase()
         .collection('messages')
         .deleteMany({ session: new Types.ObjectId(id) });
+
       await seedMessages(id, count, new Date('2026-12-01T00:00:00Z'));
 
       return user;
@@ -312,9 +316,11 @@ describe('Sessions (integration)', () => {
     it('breaks ties on the stored time without skipping or repeating', async () => {
       const { cookie, userId } = await onboardedUser();
       const id = await start(userId);
+
       await getTestDatabase()
         .collection('messages')
         .deleteMany({ session: new Types.ObjectId(id) });
+
       const at = new Date('2026-12-01T00:00:00Z');
 
       await getTestDatabase()
@@ -383,9 +389,11 @@ describe('Sessions (integration)', () => {
     it('refuses the 301st user message of the month with a 429', async () => {
       const { cookie, userId } = await onboardedUser();
       const id = await start(userId);
+
       await getTestDatabase()
         .collection('messages')
         .deleteMany({ session: new Types.ObjectId(id) });
+
       const resetsAt = '2026-12-01T00:00:00.000Z';
 
       // Seconds into a new UTC month, so the boundary is what's tested.
@@ -416,6 +424,7 @@ describe('Sessions (integration)', () => {
         );
 
       fakeAnthropicApi.reply(textReply('Hello.'));
+
       const last = await turn(cookie, {
         message: { id: 'msg-300', text: 'One more' },
       });
@@ -537,6 +546,7 @@ describe('Sessions (integration)', () => {
       for (const block of sent.system?.slice(0, 2) ?? []) {
         expect(block.cache_control).toEqual({ type: 'ephemeral' });
       }
+
       expect(sent.system?.[2].cache_control).toBeUndefined();
 
       expect(sent.tools?.map(({ name }) => name).sort()).toEqual([
@@ -826,6 +836,7 @@ describe('Sessions (integration)', () => {
       await turn(cookie);
 
       fakeAnthropicApi.reply(declined);
+
       const response = await turn(cookie, {
         message: { id: 'msg-declined', text: 'Something declined' },
       });
@@ -840,6 +851,7 @@ describe('Sessions (integration)', () => {
       expect((await findSession(id))?.turnStartedAt).toBeNull();
 
       fakeAnthropicApi.reply(textReply('Sure.'));
+
       const next = await turn(cookie, {
         message: { id: 'msg-next', text: 'Thanks' },
       });
@@ -873,6 +885,7 @@ describe('Sessions (integration)', () => {
 
       const [toolStep] = noteReplies();
       fakeAnthropicApi.reply(toolStep, declined);
+
       const response = await turn(cookie, {
         message: { id: 'msg-note', text: 'Save my plan' },
       });

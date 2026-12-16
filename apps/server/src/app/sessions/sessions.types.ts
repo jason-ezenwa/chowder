@@ -1,4 +1,5 @@
 import type { SessionContext } from '../common/common.types';
+import type { MessageDocument } from './message.schema';
 import type { MESSAGE_ROLES } from './sessions.constants';
 
 export type MonthlyPeriod = {
@@ -17,3 +18,5 @@ export type ClaimedTurn = SessionContext & {
 export type ClaimedLock = Pick<ClaimedTurn, 'sessionId' | 'startedAt'>;
 
 export type MessageRole = (typeof MESSAGE_ROLES)[number];
+
+export type MessagePosition = Pick<MessageDocument, '_id' | 'createdAt'>;

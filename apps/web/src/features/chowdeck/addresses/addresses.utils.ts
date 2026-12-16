@@ -40,6 +40,7 @@ export function addFlowStateFrom(state: unknown, fallback: ChowdeckReturnPath): 
   if (!isRecord(state) || typeof state.back !== 'string' || !state.back.startsWith('/')) {
     return { back: fallback, returnTo: fallback }
   }
+
   const returnTo = isOneOf(CHOWDECK_RETURN_PATHS, state.returnTo) ? state.returnTo : fallback
   return { back: state.back, returnTo, setAsDefault: state.setAsDefault === true }
 }

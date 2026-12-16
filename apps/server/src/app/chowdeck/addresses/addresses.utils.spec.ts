@@ -40,6 +40,7 @@ describe('toSavedAddresses', () => {
 
     expect(toSavedAddresses([rawAddress])).toEqual(expected);
     expect(toSavedAddresses({ addresses: [rawAddress] })).toEqual(expected);
+
     expect(toSavedAddresses({ data: { addresses: [rawAddress] } })).toEqual(
       expected,
     );
@@ -86,6 +87,7 @@ describe('toResolvedAddress', () => {
       latitude: 6.4474,
       longitude: 3.4723,
     });
+
     expect(toResolvedAddress({ ...raw, latitude: null })).toBeNull();
   });
 });
@@ -126,6 +128,7 @@ describe('defaultAddressLabel', () => {
     expect(defaultAddressLabel(address)).toBe(
       '12 Admiralty Way, Lekki Phase 1',
     );
+
     expect(defaultAddressLabel({ ...address, prettyName: null })).toBe('Home');
   });
 });

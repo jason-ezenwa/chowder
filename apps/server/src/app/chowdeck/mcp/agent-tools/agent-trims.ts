@@ -3,28 +3,18 @@ import {
   MEAL_PLAN_DAYS,
   type MealPlanDay,
 } from '@chowder/contracts';
+import { DAY_NAMES } from './agent-tools.constants';
 import type {
   AgentAddOnGroup,
   AgentAddress,
   AgentDish,
   AgentRestaurant,
   AgentTrim,
+  Raw,
 } from './agent-tools.types';
 
 // Keep-list trims, checked against the production spike: each builds a new
 // object from named fields, so fields Chowdeck adds later stay out.
-
-type Raw = Record<string, unknown>;
-
-const DAY_NAMES: Record<MealPlanDay, string> = {
-  mon: 'monday',
-  tue: 'tuesday',
-  wed: 'wednesday',
-  thu: 'thursday',
-  fri: 'friday',
-  sat: 'saturday',
-  sun: 'sunday',
-};
 
 function isRecord(value: unknown): value is Raw {
   return typeof value === 'object' && value !== null && !Array.isArray(value);
@@ -39,10 +29,12 @@ function toText(value: unknown): string | null {
 // Chowdeck sends some numbers as strings, such as average_rating "4.58".
 function toNumber(value: unknown): number | null {
   if (typeof value === 'number' && Number.isFinite(value)) return value;
+
   if (typeof value === 'string' && value.trim() !== '') {
     const parsed = Number(value);
     return Number.isFinite(parsed) ? parsed : null;
   }
+
   return null;
 }
 
@@ -63,6 +55,7 @@ function dataList(result: unknown): Raw[] {
 function clockTime(value: unknown): string | null {
   const digits =
     typeof value === 'number' ? String(value) : (toText(value) ?? '');
+
   if (!/^\d{3,4}$/.test(digits)) return null;
 
   const padded = digits.padStart(4, '0');

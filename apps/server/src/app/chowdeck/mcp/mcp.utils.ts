@@ -9,6 +9,7 @@ export function toolResultData(result: CallToolResult): unknown {
 
   const content: unknown[] =
     'content' in result && Array.isArray(result.content) ? result.content : [];
+
   const text = content.find(isTextBlock)?.text;
 
   if (typeof text !== 'string') return null;

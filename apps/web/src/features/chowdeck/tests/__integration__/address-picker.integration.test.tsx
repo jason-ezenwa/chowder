@@ -93,6 +93,7 @@ describe('Address picker (integration)', () => {
 
     expect(await screen.findByRole('searchbox', { name: 'Search for an address' })).toBeInTheDocument()
     expect(router.state.location.pathname).toBe('/profile/delivery-addresses/add')
+
     expect(screen.getByRole('link', { name: 'Back' })).toHaveAttribute(
       'href',
       '/connect/chowdeck/address?returnTo=%2Fprofile%2Fconnected-apps',
@@ -102,9 +103,11 @@ describe('Address picker (integration)', () => {
   it('connects again for where the flow started when Chowdeck signs the user out while adding', async () => {
     const user = userEvent.setup()
     serveSavedAddresses([HOME_ADDRESS])
+
     server.use(
       http.get(apiUrl('/api/chowdeck/addresses/search'), () => chowdeckError('chowdeck-reconnect-required', 409)),
     )
+
     const router = await openPicker('/connect/chowdeck/address?returnTo=/chat')
 
     await user.click(await screen.findByRole('button', { name: 'Add an address' }))

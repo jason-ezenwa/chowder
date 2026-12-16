@@ -17,24 +17,21 @@ import {
   ALLOWED_CHOWDECK_TOOLS,
   CHOWDECK_TOOL_FAILURES,
   TOOL_DEFINITIONS_TTL_MS,
-} from './agent-tools.constants';
-import type { AllowedChowdeckTool, ChowdeckTurn } from './agent-tools.types';
-import { allowedDefinitions } from './agent-tools.utils';
-import { AGENT_TRIMS, toAgentAddresses } from './agent-trims';
-import { trackedFetch, type TrackedFetch } from './chowdeck-fetch';
+} from './agent-tools/agent-tools.constants';
+import type {
+  AllowedChowdeckTool,
+  ChowdeckTurn,
+} from './agent-tools/agent-tools.types';
+import { allowedDefinitions } from './agent-tools/agent-tools.utils';
+import { AGENT_TRIMS, toAgentAddresses } from './agent-tools/agent-trims';
+import { trackedFetch } from './chowdeck-fetch';
+import type {
+  AgentToolCallContext,
+  CachedDefinitions,
+  ToolCallOutcome,
+  TrackedFetch,
+} from './mcp.types';
 import { isFailedResult, toolResultData } from './mcp.utils';
-
-// What a call's log line carries: sizes on success, the mapped code on failure.
-type ToolCallOutcome = { sessionId?: string } & (
-  | { ok: true; bytes: number; trimmedBytes?: number }
-  | { ok: false; code: string; error: string }
-);
-
-type CachedDefinitions = {
-  generation: number;
-  expiresAt: number;
-  definitions: ListToolsResult;
-};
 
 // Calls Chowdeck's MCP tools for one user, through a client that signs in
 // with their stored grant and refreshes it on a 401.
@@ -102,11 +99,13 @@ export class McpClientService {
 
     try {
       client = await this.openClient(tracked, authProvider);
+
       const definitions = await this.definitions(
         userId,
         state.generation,
         client,
       );
+
       const open = client;
 
       return {
@@ -232,6 +231,7 @@ export class McpClientService {
               abortSignal,
             }),
           );
+
           queue = call.catch(() => undefined);
           return call;
         },
@@ -247,15 +247,7 @@ export class McpClientService {
     name: string,
     allowed: AllowedChowdeckTool,
     args: Record<string, unknown>,
-    {
-      tracked,
-      authProvider,
-      abortSignal,
-    }: {
-      tracked: TrackedFetch;
-      authProvider: MongoOAuthProvider;
-      abortSignal: AbortSignal | undefined;
-    },
+    { tracked, authProvider, abortSignal }: AgentToolCallContext,
   ) {
     const startedAt = Date.now();
     tracked.reset();
@@ -268,6 +260,7 @@ export class McpClientService {
           options: { signal: abortSignal },
         }),
       );
+
       const trimmed = AGENT_TRIMS[allowed.trim](data);
 
       if (allowed.trim === 'addresses') {
