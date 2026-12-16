@@ -1,5 +1,5 @@
 import { INestApplication } from '@nestjs/common';
-import { SESSION_LIMITS } from '@chowder/contracts';
+import { SESSION_LIMITS, type SessionMessage } from '@chowder/contracts';
 import { Types } from 'mongoose';
 import request from 'supertest';
 import {
@@ -31,7 +31,9 @@ import {
   findMessages,
   findSession,
   seedOnboarded,
-  seedSessions,
+  seedChat,
+  seedMessages,
+  findChat,
   setSession,
 } from '../../../../test/integration/session-fixtures';
 
@@ -123,74 +125,267 @@ describe('Sessions (integration)', () => {
     return user;
   };
 
-  const start = async (cookie: string[], message = FIRST_MESSAGE) => {
-    const created = await api('post', '/sessions', cookie).send({ message });
+  // The user's chat holding the unanswered first message.
+  const start = (userId: string, message = FIRST_MESSAGE) =>
+    seedChat(userId, message);
 
-    return created.body.id as string;
-  };
+  const turn = (cookie: string[], body: object = {}) =>
+    api('post', '/chat/turns', cookie).send(body);
 
-  describe('POST /sessions', () => {
-    it('starts a session named after its first message, with the message stored', async () => {
-      const { cookie } = await onboardedUser();
+  const userMessageCount = async (id: string) =>
+    (await findMessages(id)).filter(({ role }) => role === 'user').length;
 
-      const created = await api('post', '/sessions', cookie).send({
-        message: `  ${FIRST_MESSAGE}  `,
-      });
+  describe('one chat per user', () => {
+    it('creates the chat on the first message and keeps using it', async () => {
+      const { cookie, userId } = await onboardedUser();
 
-      expect(created.status).toBe(201);
-      expect(created.body).toEqual({ id: expect.any(String) });
+      const empty = await api('get', '/chat', cookie);
 
-      const session = await api('get', `/sessions/${created.body.id}`, cookie);
-
-      expect(session.body).toEqual({
-        id: created.body.id,
-        title: FIRST_MESSAGE,
+      expect(empty.body).toEqual({
+        id: null,
         status: 'ready',
-        archivedAt: null,
-        userMessageCount: 1,
-        messageLimit: SESSION_LIMITS.userMessagesPerSession,
-        messages: [
-          {
-            id: expect.any(String),
-            role: 'user',
-            parts: [{ type: 'text', text: FIRST_MESSAGE }],
-          },
-        ],
+        messages: [],
+        hasEarlier: false,
+        usage: {
+          used: 0,
+          limit: SESSION_LIMITS.userMessagesPerMonth,
+          resetsAt: expect.any(String),
+        },
       });
+
+      fakeAnthropicApi.reply(textReply('Hello.'));
+      const first = await turn(cookie, {
+        message: { id: 'msg-1', text: `  ${FIRST_MESSAGE}  ` },
+      });
+
+      expect(first.status).toBe(200);
+
+      fakeAnthropicApi.reply(textReply('Sure.'));
+      await turn(cookie, { message: { id: 'msg-2', text: 'Thanks' } });
+
+      const chats = await findChat(userId);
+      expect(chats).toHaveLength(1);
+
+      const chat = await api('get', '/chat', cookie);
+
+      expect(chat.body).toMatchObject({
+        id: chats[0]._id.toHexString(),
+        status: 'ready',
+        hasEarlier: false,
+        usage: { used: 2 },
+      });
+
+      expect(
+        chat.body.messages.map(({ id, role }: SessionMessage) => [role, id]),
+      ).toEqual([
+        ['user', 'msg-1'],
+        ['assistant', expect.any(String)],
+        ['user', 'msg-2'],
+        ['assistant', expect.any(String)],
+      ]);
+
+      expect(chat.body.messages[0].parts).toEqual([
+        { type: 'text', text: FIRST_MESSAGE },
+      ]);
     });
 
-    it('cuts a long first message at a word for the title', async () => {
-      const { cookie } = await onboardedUser();
-      const message = `${'word '.repeat(30)}end`;
+    it('keeps two first messages sent at once to one chat', async () => {
+      const { cookie, userId } = await onboardedUser();
+      const gate = deferred();
+      onTestFinished(() => gate.resolve());
 
-      const id = await start(cookie, message);
-      const title = String((await findSession(id))?.title);
+      // The winner's reply is held, so the other message always meets it.
+      fakeAnthropicApi.reply({
+        kind: 'stream',
+        blocks: [
+          { type: 'text', text: 'First half. ' },
+          { type: 'text', text: 'Second half.' },
+        ],
+        pauseAfterFirstBlock: gate.promise,
+      });
 
-      expect(title.length).toBeLessThanOrEqual(SESSION_LIMITS.titleMaxLength);
-      expect(title).toMatch(/^word( word)*…$/);
+      const sent = ['msg-a', 'msg-b'].map((id) =>
+        turn(cookie, { message: { id, text: 'Hi' } }).then(
+          (response) => response,
+        ),
+      );
 
-      const [stored] = await findMessages(id);
-      expect(stored.parts).toEqual([{ type: 'text', text: message }]);
+      const refused = await Promise.race(sent);
+      expect(refused.status).toBe(409);
+      expect(refused.body.code).toBe('turn-running');
+
+      gate.resolve();
+      const statuses = (await Promise.all(sent)).map(({ status }) => status);
+
+      expect(statuses.sort()).toEqual([200, 409]);
+      expect(await findChat(userId)).toHaveLength(1);
+    });
+
+    it('refuses a second chat for the same user at the database', async () => {
+      const { userId } = await onboardedUser();
+      await start(userId);
+
+      await expect(start(userId)).rejects.toThrow(/duplicate key/);
     });
 
     it.each([
-      ['no message', {}],
-      ['an empty message', { message: '   ' }],
+      ['an empty message', { message: { id: 'msg-1', text: '   ' } }],
       [
         'a message over the cap',
-        { message: 'x'.repeat(SESSION_LIMITS.turnMessageMaxLength + 1) },
+        {
+          message: {
+            id: 'msg-1',
+            text: 'x'.repeat(SESSION_LIMITS.turnMessageMaxLength + 1),
+          },
+        },
       ],
     ])('refuses %s with a 400', async (_case, body) => {
       const { cookie } = await onboardedUser();
 
-      expect((await api('post', '/sessions', cookie).send(body)).status).toBe(
-        400,
+      expect((await turn(cookie, body)).status).toBe(400);
+    });
+
+    it('refuses a turn without a message before the chat exists', async () => {
+      const { cookie } = await onboardedUser();
+
+      const refused = await turn(cookie);
+
+      expect(refused.status).toBe(400);
+      expect(refused.body.code).toBe('nothing-to-answer');
+    });
+
+    it('needs a profile', async () => {
+      const { cookie } = await signUp(app);
+
+      expect((await api('get', '/chat', cookie)).status).toBe(403);
+      expect(
+        (await turn(cookie, { message: { id: 'msg-1', text: 'Hi' } })).status,
+      ).toBe(403);
+    });
+  });
+
+  describe('paging', () => {
+    const seeded = async (count: number) => {
+      const user = await onboardedUser();
+      const id = await start(user.userId);
+      await getTestDatabase()
+        .collection('messages')
+        .deleteMany({ session: new Types.ObjectId(id) });
+      await seedMessages(id, count, new Date('2026-12-01T00:00:00Z'));
+
+      return user;
+    };
+
+    const ids = (messages: SessionMessage[]) => messages.map(({ id }) => id);
+
+    const range = (from: number, to: number) =>
+      Array.from({ length: to - from }, (_, index) => `msg-${from + index}`);
+
+    it('returns the latest 30 messages, oldest first, with hasEarlier', async () => {
+      const { cookie } = await seeded(35);
+
+      const chat = await api('get', '/chat', cookie);
+
+      expect(ids(chat.body.messages)).toEqual(range(5, 35));
+      expect(chat.body.hasEarlier).toBe(true);
+    });
+
+    it('pages back from the oldest message shown until there are no more', async () => {
+      const { cookie } = await seeded(35);
+
+      const older = await api('get', '/chat/messages?before=msg-5', cookie);
+
+      expect(older.status).toBe(200);
+      expect(ids(older.body.messages)).toEqual(range(0, 5));
+      expect(older.body.hasEarlier).toBe(false);
+
+      const sized = await api(
+        'get',
+        '/chat/messages?before=msg-5&limit=2',
+        cookie,
+      );
+
+      expect(ids(sized.body.messages)).toEqual(['msg-3', 'msg-4']);
+      expect(sized.body.hasEarlier).toBe(true);
+    });
+
+    it('breaks ties on the stored time without skipping or repeating', async () => {
+      const { cookie, userId } = await onboardedUser();
+      const id = await start(userId);
+      await getTestDatabase()
+        .collection('messages')
+        .deleteMany({ session: new Types.ObjectId(id) });
+      const at = new Date('2026-12-01T00:00:00Z');
+
+      await getTestDatabase()
+        .collection('messages')
+        .insertMany(
+          range(0, 4).map((uiId) => ({
+            session: new Types.ObjectId(id),
+            uiId,
+            role: 'user',
+            parts: [{ type: 'text', text: uiId }],
+            usage: null,
+            createdAt: at,
+          })),
+        );
+
+      const page = await api(
+        'get',
+        '/chat/messages?before=msg-2&limit=10',
+        cookie,
+      );
+
+      expect(ids(page.body.messages)).toEqual(['msg-0', 'msg-1']);
+    });
+
+    it.each([
+      ['an unknown message', 'before=msg-404', 400],
+      ['a limit over 100', 'before=msg-5&limit=101', 400],
+      ['a missing before', 'limit=5', 400],
+    ])('refuses %s', async (_case, query, status) => {
+      const { cookie } = await seeded(10);
+
+      expect((await api('get', `/chat/messages?${query}`, cookie)).status).toBe(
+        status,
       );
     });
 
-    it('allows 10 sessions a calendar month, archived ones included', async () => {
+    it("never pages from another user's message", async () => {
+      await seeded(10);
+      const other = await onboardedUser('other@example.com');
+      await start(other.userId);
+
+      expect(
+        (await api('get', '/chat/messages?before=msg-5', other.cookie)).status,
+      ).toBe(400);
+
+      // The user's own chat still pages from its own message.
+      const own = await api(
+        'get',
+        '/chat/messages?before=msg-first',
+        other.cookie,
+      );
+
+      expect(own.body).toEqual({ messages: [], hasEarlier: false });
+    });
+
+    it('returns 404 before the chat exists', async () => {
+      const { cookie } = await onboardedUser();
+
+      expect(
+        (await api('get', '/chat/messages?before=msg-5', cookie)).status,
+      ).toBe(404);
+    });
+  });
+
+  describe('the monthly message limit', () => {
+    it('refuses the 301st user message of the month with a 429', async () => {
       const { cookie, userId } = await onboardedUser();
-      const monthStart = new Date('2026-11-01T00:00:00.000Z');
+      const id = await start(userId);
+      await getTestDatabase()
+        .collection('messages')
+        .deleteMany({ session: new Types.ObjectId(id) });
       const resetsAt = '2026-12-01T00:00:00.000Z';
 
       // Seconds into a new UTC month, so the boundary is what's tested.
@@ -203,212 +398,68 @@ describe('Sessions (integration)', () => {
         vi.useRealTimers();
       });
 
-      // One from the last moment of the previous month, which doesn't count.
-      await seedSessions(userId, [new Date('2026-10-31T23:59:59.999Z')]);
-      await seedSessions(userId, Array(8).fill(monthStart));
-      await seedSessions(userId, [monthStart], { archivedAt: monthStart });
+      // A user message and reply from the last seconds of the previous month,
+      // which don't count, then 299 user messages this month.
+      await seedMessages(id, 2, new Date('2026-10-31T23:59:58Z'));
 
-      const tenth = await api('post', '/sessions', cookie).send({
-        message: FIRST_MESSAGE,
+      await getTestDatabase()
+        .collection('messages')
+        .insertMany(
+          Array.from({ length: 299 }, (_, index) => ({
+            session: new Types.ObjectId(id),
+            uiId: `msg-month-${index}`,
+            role: 'user',
+            parts: [{ type: 'text', text: 'Hi' }],
+            usage: null,
+            createdAt: new Date('2026-11-01T00:00:00Z'),
+          })),
+        );
+
+      fakeAnthropicApi.reply(textReply('Hello.'));
+      const last = await turn(cookie, {
+        message: { id: 'msg-300', text: 'One more' },
       });
 
-      expect(tenth.status).toBe(201);
+      expect(last.status).toBe(200);
 
-      const eleventh = await api('post', '/sessions', cookie).send({
-        message: FIRST_MESSAGE,
+      const refused = await turn(cookie, {
+        message: { id: 'msg-301', text: 'And another' },
       });
 
-      expect(eleventh.status).toBe(429);
+      expect(refused.status).toBe(429);
 
-      expect(eleventh.body).toMatchObject({
-        code: 'monthly-session-limit',
-        used: 10,
-        limit: 10,
+      expect(refused.body).toMatchObject({
+        code: 'monthly-message-limit',
+        used: 300,
+        limit: 300,
         resetsAt,
       });
+
+      expect(fakeAnthropicApi.requests).toHaveLength(1);
+      expect((await findSession(id))?.turnStartedAt).toBeNull();
+      expect(await userMessageCount(id)).toBe(301);
 
       const usage = await api('get', '/usage', cookie);
 
       expect(usage.body).toEqual({
-        sessions: { used: 10, limit: 10, resetsAt },
+        messages: { used: 300, limit: 300, resetsAt },
       });
-    });
-
-    it('needs a profile', async () => {
-      const { cookie } = await signUp(app);
-
-      expect(
-        (
-          await api('post', '/sessions', cookie).send({
-            message: FIRST_MESSAGE,
-          })
-        ).status,
-      ).toBe(403);
-    });
-  });
-
-  describe('listing and archiving', () => {
-    it('lists active sessions newest first and moves archived ones to their own list', async () => {
-      const { cookie } = await onboardedUser();
-
-      const first = await start(cookie, 'First session');
-      const second = await start(cookie, 'Second session');
-
-      const active = await api('get', '/sessions', cookie);
-
-      expect(active.body.nextCursor).toBeNull();
-
-      expect(active.body.items).toEqual([
-        {
-          id: second,
-          title: 'Second session',
-          status: 'ready',
-          archivedAt: null,
-          createdAt: expect.any(String),
-        },
-        expect.objectContaining({ id: first, title: 'First session' }),
-      ]);
-
-      const archived = await api('patch', `/sessions/${first}`, cookie).send({
-        archived: true,
-      });
-
-      expect(archived.status).toBe(200);
-      expect(archived.body.archivedAt).toEqual(expect.any(String));
-
-      const activeAfter = await api('get', '/sessions?archived=false', cookie);
-      const archivedList = await api('get', '/sessions?archived=true', cookie);
-
-      expect(
-        activeAfter.body.items.map(({ id }: { id: string }) => id),
-      ).toEqual([second]);
-
-      expect(
-        archivedList.body.items.map(({ id }: { id: string }) => id),
-      ).toEqual([first]);
-
-      await api('patch', `/sessions/${first}`, cookie).send({
-        archived: false,
-      });
-
-      expect((await api('get', '/sessions', cookie)).body.items).toHaveLength(
-        2,
-      );
-    });
-
-    it('pages through sessions newest first with a cursor', async () => {
-      const { cookie, userId } = await onboardedUser();
-      const createdAt = new Date('2026-11-10T12:00:00Z');
-
-      // Five sessions, two sharing a timestamp, so ties are paged by id.
-      await seedSessions(userId, [
-        new Date('2026-11-01T00:00:00Z'),
-        createdAt,
-        createdAt,
-        new Date('2026-11-15T00:00:00Z'),
-        new Date('2026-11-20T00:00:00Z'),
-      ]);
-
-      const pages: string[][] = [];
-      let cursor: string | null = null;
-
-      do {
-        const query: string = cursor ? `&cursor=${cursor}` : '';
-        const page = await api('get', `/sessions?limit=2${query}`, cookie);
-
-        expect(page.status).toBe(200);
-        pages.push(page.body.items.map(({ id }: { id: string }) => id));
-        cursor = page.body.nextCursor;
-      } while (cursor);
-
-      const all = await api('get', '/sessions', cookie);
-      const ids = all.body.items.map(({ id }: { id: string }) => id);
-
-      expect(all.body.nextCursor).toBeNull();
-      expect(ids).toHaveLength(5);
-      expect(pages.map((page) => page.length)).toEqual([2, 2, 1]);
-      expect(pages.flat()).toEqual(ids);
-
-      expect(
-        all.body.items.map(({ createdAt }: { createdAt: string }) => createdAt),
-      ).toEqual([
-        '2026-11-20T00:00:00.000Z',
-        '2026-11-15T00:00:00.000Z',
-        '2026-11-10T12:00:00.000Z',
-        '2026-11-10T12:00:00.000Z',
-        '2026-11-01T00:00:00.000Z',
-      ]);
-    });
-
-    it("refuses a cursor that isn't one of the user's sessions", async () => {
-      const owner = await onboardedUser();
-      const other = await onboardedUser('bola@example.com');
-      const id = await start(owner.cookie);
-
-      const foreign = await api('get', `/sessions?cursor=${id}`, other.cookie);
-
-      const malformed = await api(
-        'get',
-        '/sessions?cursor=not-an-id',
-        owner.cookie,
-      );
-
-      const tooMany = await api(
-        'get',
-        `/sessions?limit=${SESSION_LIMITS.sessionsPageMaxSize + 1}`,
-        owner.cookie,
-      );
-
-      expect([foreign.status, malformed.status, tooMany.status]).toEqual([
-        400, 400, 400,
-      ]);
-    });
-
-    it("returns 404 for another user's session", async () => {
-      const owner = await onboardedUser();
-      const other = await onboardedUser('bola@example.com');
-      const id = await start(owner.cookie);
-
-      expect((await api('get', `/sessions/${id}`, other.cookie)).status).toBe(
-        404,
-      );
-
-      expect(
-        (
-          await api('patch', `/sessions/${id}`, other.cookie).send({
-            archived: true,
-          })
-        ).status,
-      ).toBe(404);
-
-      expect(
-        (await api('post', `/sessions/${id}/turns`, other.cookie).send({}))
-          .status,
-      ).toBe(404);
-
-      expect(
-        (await api('get', '/sessions/not-an-id', other.cookie)).status,
-      ).toBe(404);
     });
   });
 
   describe('turns', () => {
-    const turn = (cookie: string[], id: string, body: object = {}) =>
-      api('post', `/sessions/${id}/turns`, cookie).send(body);
-
     it('streams the first turn, saves the note with its display metadata and records usage', async () => {
-      const { cookie } = await onboardedUser();
-      const id = await start(cookie);
+      const { cookie, userId } = await onboardedUser();
+      const id = await start(userId);
       fakeAnthropicApi.reply(...noteReplies());
 
-      const response = await turn(cookie, id);
+      const response = await turn(cookie);
 
       expect(response.status).toBe(200);
       expect(response.headers['content-type']).toContain('text/event-stream');
       expect(streamedText(response.text)).toContain('I saved your plan.');
 
       expect(await findSession(id)).toMatchObject({
-        title: FIRST_MESSAGE,
         turnStartedAt: null,
       });
 
@@ -470,11 +521,11 @@ describe('Sessions (integration)', () => {
     });
 
     it('asks Sonnet with medium effort, cached system messages, the tools and compaction at 100k', async () => {
-      const { cookie } = await onboardedUser();
-      const id = await start(cookie);
+      const { cookie, userId } = await onboardedUser();
+      await start(userId);
       fakeAnthropicApi.reply(textReply('Hello.'));
 
-      await turn(cookie, id);
+      await turn(cookie);
 
       const [sent] = fakeAnthropicApi.requests;
 
@@ -511,14 +562,14 @@ describe('Sessions (integration)', () => {
     });
 
     it('resends the stored history unchanged on the next turn', async () => {
-      const { cookie } = await onboardedUser();
-      const id = await start(cookie);
+      const { cookie, userId } = await onboardedUser();
+      const id = await start(userId);
       fakeAnthropicApi.reply(...noteReplies());
-      await turn(cookie, id);
+      await turn(cookie);
 
       fakeAnthropicApi.reply(textReply('Sure.'));
 
-      const next = await turn(cookie, id, {
+      const next = await turn(cookie, {
         message: { id: 'msg-user-2', text: 'Thanks' },
       });
 
@@ -573,53 +624,81 @@ describe('Sessions (integration)', () => {
         ['assistant', expect.any(String)],
       ]);
 
-      expect((await findSession(id))?.userMessageCount).toBe(2);
+      expect(await userMessageCount(id)).toBe(2);
     });
 
-    it('stores a compaction block, sends it back and hides it from the chat', async () => {
-      const { cookie } = await onboardedUser();
-      const id = await start(cookie);
+    it('stores compaction blocks, starts each history at the latest one and hides them from the chat', async () => {
+      const { cookie, userId } = await onboardedUser();
+      await start(userId);
 
-      fakeAnthropicApi.reply({
+      const compacting = (summary: string, text: string): AnthropicReply => ({
         kind: 'stream',
         blocks: [
           {
             type: 'compaction',
-            content: 'Earlier: the user wants short answers.',
-            signature: 'compaction-sig',
+            content: summary,
+            signature: `sig-${summary}`,
           },
-          { type: 'text', text: 'Done.' },
+          { type: 'text', text },
         ],
       });
 
-      await turn(cookie, id);
+      fakeAnthropicApi.reply(compacting('First summary.', 'Done.'));
+      await turn(cookie);
+
+      fakeAnthropicApi.reply(textReply('Fine.'));
+      await turn(cookie, { message: { id: 'msg-2', text: 'Second' } });
+
+      fakeAnthropicApi.reply(compacting('Second summary.', 'Done again.'));
+      await turn(cookie, { message: { id: 'msg-3', text: 'Third' } });
 
       fakeAnthropicApi.reply(textReply('Again.'));
-      await turn(cookie, id, { message: { id: 'msg-2', text: 'Again' } });
+      await turn(cookie, { message: { id: 'msg-4', text: 'Fourth' } });
 
-      expect(fakeAnthropicApi.requests[1].messages[1].content).toEqual([
-        expect.objectContaining({
-          type: 'compaction',
-          content: 'Earlier: the user wants short answers.',
-          signature: 'compaction-sig',
-        }),
-        expect.objectContaining({ type: 'text', text: 'Done.' }),
+      const second = fakeAnthropicApi.requests[1];
+      const last = fakeAnthropicApi.requests[3];
+
+      // Opens on the user message the compaction answered; the API drops it.
+      expect(second.messages.map(({ role }) => role)).toEqual([
+        'user',
+        'assistant',
+        'user',
       ]);
 
-      const session = await api('get', `/sessions/${id}`, cookie);
-      const assistantParts = session.body.messages[1].parts;
+      // Nothing before the latest compaction's turn is sent again.
+      expect(last.messages.map(({ role }) => role)).toEqual([
+        'user',
+        'assistant',
+        'user',
+      ]);
+
+      expect(last.messages[0].content).toEqual([
+        expect.objectContaining({ type: 'text', text: 'Third' }),
+      ]);
+
+      expect(last.messages[1].content).toEqual([
+        expect.objectContaining({
+          type: 'compaction',
+          content: 'Second summary.',
+          signature: 'sig-Second summary.',
+        }),
+        expect.objectContaining({ type: 'text', text: 'Done again.' }),
+      ]);
+
+      const chat = await api('get', '/chat', cookie);
+      const assistantParts = chat.body.messages[1].parts;
 
       expect(withoutCustomParts(assistantParts)).toEqual([
         { type: 'step-start' },
         expect.objectContaining({ type: 'text', text: 'Done.' }),
       ]);
 
-      expect(session.body.messages[1]).not.toHaveProperty('usage');
+      expect(chat.body.messages[1]).not.toHaveProperty('usage');
     });
 
     it('runs one of two overlapping turns and refuses the other with a 409', async () => {
-      const { cookie } = await onboardedUser();
-      const id = await start(cookie);
+      const { cookie, userId } = await onboardedUser();
+      const id = await start(userId);
       const gate = deferred();
 
       fakeAnthropicApi.reply({
@@ -631,22 +710,22 @@ describe('Sessions (integration)', () => {
         pauseAfterFirstBlock: gate.promise,
       });
 
-      const first = turn(cookie, id).then((response) => response);
+      const first = turn(cookie).then((response) => response);
 
       await vi.waitFor(
         async () => expect((await findSession(id))?.turnStartedAt).toBeTruthy(),
         { timeout: 5_000, interval: 20 },
       );
 
-      const second = await turn(cookie, id, {
+      const second = await turn(cookie, {
         message: { id: 'msg-2', text: 'Hello?' },
       });
 
       expect(second.status).toBe(409);
       expect(second.body.code).toBe('turn-running');
 
-      const listed = await api('get', '/sessions', cookie);
-      expect(listed.body.items[0].status).toBe('working');
+      const chat = await api('get', '/chat', cookie);
+      expect(chat.body.status).toBe('working');
 
       gate.resolve();
 
@@ -655,12 +734,12 @@ describe('Sessions (integration)', () => {
       expect((await findSession(id))?.turnStartedAt).toBeNull();
       // The refused message was never stored or counted.
       expect(await findMessages(id)).toHaveLength(2);
-      expect((await findSession(id))?.userMessageCount).toBe(1);
+      expect(await userMessageCount(id)).toBe(1);
     });
 
     it('clears every turn lock when the server starts', async () => {
-      const { cookie } = await onboardedUser();
-      const id = await start(cookie);
+      const { userId } = await onboardedUser();
+      const id = await start(userId);
       await setSession(id, { turnStartedAt: new Date() });
 
       await app.get(TurnLockReset).onApplicationBootstrap();
@@ -668,41 +747,13 @@ describe('Sessions (integration)', () => {
       expect((await findSession(id))?.turnStartedAt).toBeNull();
     });
 
-    it('refuses the 41st user message with a 429', async () => {
-      const { cookie } = await onboardedUser();
-      const id = await start(cookie);
-
-      await setSession(id, {
-        userMessageCount: SESSION_LIMITS.userMessagesPerSession,
-      });
-
-      const refused = await turn(cookie, id, {
-        message: { id: 'msg-41', text: 'One more' },
-      });
-
-      expect(refused.status).toBe(429);
-      expect(refused.body.code).toBe('session-message-limit');
-      expect(fakeAnthropicApi.requests).toHaveLength(0);
-    });
-
-    it('refuses turns on an archived session', async () => {
-      const { cookie } = await onboardedUser();
-      const id = await start(cookie);
-      await api('patch', `/sessions/${id}`, cookie).send({ archived: true });
-
-      const refused = await turn(cookie, id);
-
-      expect(refused.status).toBe(409);
-      expect(refused.body.code).toBe('session-archived');
-    });
-
     it('refuses a turn without a message once everything is answered', async () => {
-      const { cookie } = await onboardedUser();
-      const id = await start(cookie);
+      const { cookie, userId } = await onboardedUser();
+      const id = await start(userId);
       fakeAnthropicApi.reply(textReply('Hello.'));
-      await turn(cookie, id);
+      await turn(cookie);
 
-      const refused = await turn(cookie, id);
+      const refused = await turn(cookie);
 
       expect(refused.status).toBe(400);
       expect(refused.body.code).toBe('nothing-to-answer');
@@ -710,11 +761,11 @@ describe('Sessions (integration)', () => {
     });
 
     it('saves nothing and releases the lock when Claude fails', async () => {
-      const { cookie } = await onboardedUser();
-      const id = await start(cookie);
+      const { cookie, userId } = await onboardedUser();
+      const id = await start(userId);
       fakeAnthropicApi.reply({ kind: 'error', status: 400 });
 
-      const response = await turn(cookie, id);
+      const response = await turn(cookie);
 
       expect(response.status).toBe(200);
       expect(response.text).toContain('Something went wrong');
@@ -723,12 +774,12 @@ describe('Sessions (integration)', () => {
     });
 
     it('drops a reply that fails after a tool step and releases the lock', async () => {
-      const { cookie } = await onboardedUser();
-      const id = await start(cookie);
+      const { cookie, userId } = await onboardedUser();
+      const id = await start(userId);
       const [toolStep] = noteReplies();
       fakeAnthropicApi.reply(toolStep, { kind: 'error', status: 400 });
 
-      const response = await turn(cookie, id);
+      const response = await turn(cookie);
 
       expect(response.text).toContain('Something went wrong');
       expect(await findMessages(id)).toHaveLength(1);
@@ -743,11 +794,11 @@ describe('Sessions (integration)', () => {
     };
 
     it('stores nothing from an empty reply and fails the turn so it can be retried', async () => {
-      const { cookie } = await onboardedUser();
-      const id = await start(cookie);
+      const { cookie, userId } = await onboardedUser();
+      const id = await start(userId);
       fakeAnthropicApi.reply({ kind: 'stream', blocks: [] });
 
-      const response = await turn(cookie, id);
+      const response = await turn(cookie);
 
       expect(response.status).toBe(200);
       expect(response.text).toContain('"type":"error"');
@@ -756,20 +807,20 @@ describe('Sessions (integration)', () => {
       expect((await findSession(id))?.turnStartedAt).toBeNull();
 
       fakeAnthropicApi.reply(textReply('Here is your plan.'));
-      const retried = await turn(cookie, id);
+      const retried = await turn(cookie);
 
       expect(streamedText(retried.text)).toContain('Here is your plan.');
       expect(await findMessages(id)).toHaveLength(2);
     });
 
     it('takes back a declined message so the next one is answered', async () => {
-      const { cookie } = await onboardedUser();
-      const id = await start(cookie);
+      const { cookie, userId } = await onboardedUser();
+      const id = await start(userId);
       fakeAnthropicApi.reply(textReply('Hello.'));
-      await turn(cookie, id);
+      await turn(cookie);
 
       fakeAnthropicApi.reply(declined);
-      const response = await turn(cookie, id, {
+      const response = await turn(cookie, {
         message: { id: 'msg-declined', text: 'Something declined' },
       });
 
@@ -779,13 +830,11 @@ describe('Sessions (integration)', () => {
         'msg-declined',
       );
       expect(await findMessages(id)).toHaveLength(2);
-      expect(await findSession(id)).toMatchObject({
-        userMessageCount: 1,
-        turnStartedAt: null,
-      });
+      expect(await userMessageCount(id)).toBe(1);
+      expect((await findSession(id))?.turnStartedAt).toBeNull();
 
       fakeAnthropicApi.reply(textReply('Sure.'));
-      const next = await turn(cookie, id, {
+      const next = await turn(cookie, {
         message: { id: 'msg-next', text: 'Thanks' },
       });
 
@@ -798,27 +847,27 @@ describe('Sessions (integration)', () => {
       );
     });
 
-    it('keeps a declined first message, since the session was started with it', async () => {
-      const { cookie } = await onboardedUser();
-      const id = await start(cookie);
+    it('takes back a declined first message too, leaving the chat empty', async () => {
+      const { cookie, userId } = await onboardedUser();
+      const id = await start(userId);
       fakeAnthropicApi.reply(declined);
 
-      const response = await turn(cookie, id);
+      const response = await turn(cookie);
 
-      expect(response.text).toContain('"errorText":"first-message-declined"');
-      expect(await findMessages(id)).toHaveLength(1);
+      expect(response.text).toContain('"errorText":"reply-declined"');
+      expect(await findMessages(id)).toHaveLength(0);
       expect((await findSession(id))?.turnStartedAt).toBeNull();
     });
 
     it('keeps a reply declined after a tool step, so history matches what the tool saved', async () => {
-      const { cookie } = await onboardedUser();
-      const id = await start(cookie);
+      const { cookie, userId } = await onboardedUser();
+      const id = await start(userId);
       fakeAnthropicApi.reply(textReply('Hello.'));
-      await turn(cookie, id);
+      await turn(cookie);
 
       const [toolStep] = noteReplies();
       fakeAnthropicApi.reply(toolStep, declined);
-      const response = await turn(cookie, id, {
+      const response = await turn(cookie, {
         message: { id: 'msg-note', text: 'Save my plan' },
       });
 
@@ -826,33 +875,31 @@ describe('Sessions (integration)', () => {
       const messages = await findMessages(id);
       expect(messages.map(({ uiId }) => uiId)).toContain('msg-note');
       expect(messages).toHaveLength(4);
-      expect(await findSession(id)).toMatchObject({
-        userMessageCount: 2,
-        turnStartedAt: null,
-      });
+      expect(await userMessageCount(id)).toBe(2);
+      expect((await findSession(id))?.turnStartedAt).toBeNull();
     });
 
     it('stores and counts a resent message only once', async () => {
-      const { cookie } = await onboardedUser();
-      const id = await start(cookie);
+      const { cookie, userId } = await onboardedUser();
+      const id = await start(userId);
       fakeAnthropicApi.reply(textReply('Hello.'));
-      await turn(cookie, id);
+      await turn(cookie);
 
       const message = { id: 'msg-user-2', text: 'Thanks' };
       fakeAnthropicApi.reply(textReply('Sure.'));
-      await turn(cookie, id, { message });
+      await turn(cookie, { message });
 
-      const resent = await turn(cookie, id, { message });
+      const resent = await turn(cookie, { message });
 
       expect(resent.status).toBe(400);
       expect(resent.body.code).toBe('nothing-to-answer');
       expect(await findMessages(id)).toHaveLength(4);
-      expect((await findSession(id))?.userMessageCount).toBe(2);
+      expect(await userMessageCount(id)).toBe(2);
     });
 
     it('still saves the reply when the client disconnects mid-turn', async () => {
-      const { cookie } = await onboardedUser();
-      const id = await start(cookie);
+      const { cookie, userId } = await onboardedUser();
+      const id = await start(userId);
       const gate = deferred();
 
       fakeAnthropicApi.reply({
@@ -872,19 +919,16 @@ describe('Sessions (integration)', () => {
       const { port } = server.address() as { port: number };
       const controller = new AbortController();
 
-      const response = await fetch(
-        `http://127.0.0.1:${port}/api/sessions/${id}/turns`,
-        {
-          method: 'POST',
-          headers: {
-            Origin: TEST_ORIGIN,
-            Cookie: cookie.join('; '),
-            'Content-Type': 'application/json',
-          },
-          body: '{}',
-          signal: controller.signal,
+      const response = await fetch(`http://127.0.0.1:${port}/api/chat/turns`, {
+        method: 'POST',
+        headers: {
+          Origin: TEST_ORIGIN,
+          Cookie: cookie.join('; '),
+          'Content-Type': 'application/json',
         },
-      );
+        body: '{}',
+        signal: controller.signal,
+      });
 
       const reader = response.body!.getReader();
       await reader.read();
@@ -908,8 +952,8 @@ describe('Sessions (integration)', () => {
     });
 
     describe('stopping a turn', () => {
-      const stop = (cookie: string[], id: string, messageId: string) =>
-        api('post', `/sessions/${id}/turns/stop`, cookie).send({ messageId });
+      const stop = (cookie: string[], messageId: string) =>
+        api('post', '/chat/turns/stop', cookie).send({ messageId });
 
       const firstMessageId = async (id: string) =>
         (await findMessages(id))[0].uiId as string;
@@ -922,8 +966,8 @@ describe('Sessions (integration)', () => {
         );
 
       it('stores none of a stopped reply, keeps a saved document and releases the lock', async () => {
-        const { cookie } = await onboardedUser();
-        const id = await start(cookie);
+        const { cookie, userId } = await onboardedUser();
+        const id = await start(userId);
         const [toolStep] = noteReplies();
         // Held open after its first block until the test ends.
         const never = deferred();
@@ -938,14 +982,14 @@ describe('Sessions (integration)', () => {
           pauseAfterFirstBlock: never.promise,
         });
 
-        const running = turn(cookie, id).then((response) => response);
+        const running = turn(cookie).then((response) => response);
 
         await vi.waitFor(
           () => expect(fakeAnthropicApi.requests).toHaveLength(2),
           { timeout: 5_000, interval: 20 },
         );
 
-        const stopped = await stop(cookie, id, await firstMessageId(id));
+        const stopped = await stop(cookie, await firstMessageId(id));
 
         expect(stopped.status).toBe(204);
         expect((await running).status).toBe(200);
@@ -963,25 +1007,25 @@ describe('Sessions (integration)', () => {
 
         // Retry answers the same message without counting it again.
         fakeAnthropicApi.reply(textReply('Here it is.'));
-        const retried = await turn(cookie, id);
+        const retried = await turn(cookie);
 
         expect(retried.status).toBe(200);
         expect(await findMessages(id)).toHaveLength(2);
-        expect((await findSession(id))?.userMessageCount).toBe(1);
+        expect(await userMessageCount(id)).toBe(1);
       });
 
       it('answers a stop with no turn running', async () => {
-        const { cookie } = await onboardedUser();
-        const id = await start(cookie);
+        const { cookie, userId } = await onboardedUser();
+        const id = await start(userId);
 
-        const stopped = await stop(cookie, id, await firstMessageId(id));
+        const stopped = await stop(cookie, await firstMessageId(id));
 
         expect(stopped.status).toBe(204);
       });
 
       it('leaves a turn answering another message running', async () => {
-        const { cookie } = await onboardedUser();
-        const id = await start(cookie);
+        const { cookie, userId } = await onboardedUser();
+        const id = await start(userId);
         const gate = deferred();
         onTestFinished(() => gate.resolve());
 
@@ -994,10 +1038,10 @@ describe('Sessions (integration)', () => {
           pauseAfterFirstBlock: gate.promise,
         });
 
-        const running = turn(cookie, id).then((response) => response);
+        const running = turn(cookie).then((response) => response);
         await waitForTurn(id);
 
-        const stopped = await stop(cookie, id, 'msg-earlier');
+        const stopped = await stop(cookie, 'msg-earlier');
 
         expect(stopped.status).toBe(204);
         gate.resolve();
@@ -1005,9 +1049,9 @@ describe('Sessions (integration)', () => {
         expect(await findMessages(id)).toHaveLength(2);
       });
 
-      it("returns 404 for another user's session", async () => {
-        const { cookie } = await onboardedUser();
-        const id = await start(cookie);
+      it("never stops another user's turn", async () => {
+        const { cookie, userId } = await onboardedUser();
+        const id = await start(userId);
         const other = await onboardedUser('other@example.com');
         const gate = deferred();
         onTestFinished(() => gate.resolve());
@@ -1021,10 +1065,10 @@ describe('Sessions (integration)', () => {
           pauseAfterFirstBlock: gate.promise,
         });
 
-        const running = turn(cookie, id).then((response) => response);
+        const running = turn(cookie).then((response) => response);
         await waitForTurn(id);
 
-        const refused = await stop(other.cookie, id, await firstMessageId(id));
+        const refused = await stop(other.cookie, await firstMessageId(id));
 
         expect(refused.status).toBe(404);
         gate.resolve();

@@ -55,18 +55,24 @@ describe('Documents (integration)', () => {
     return user;
   };
 
+  // The user's chat, started by a turn that saves nothing.
   const startSession = async (cookie: string[]) => {
-    const created = await request(app.getHttpServer())
-      .post('/api/sessions')
+    fakeAnthropicApi.reply({
+      kind: 'stream',
+      blocks: [{ type: 'text', text: 'Hello.' }],
+    });
+
+    await request(app.getHttpServer())
+      .post('/api/chat/turns')
       .set('Origin', TEST_ORIGIN)
       .set('Cookie', cookie)
-      .send({ message: 'Help me plan a launch.' });
+      .send({ message: { id: 'msg-first', text: 'Help me plan a launch.' } });
 
-    return created.body.id as string;
+    return (await get('/chat', cookie)).body.id as string;
   };
 
-  const runTools = (cookie: string[], sessionId: string, calls: ToolCall[]) =>
-    runToolsIn(app, cookie, sessionId, calls);
+  const runTools = (cookie: string[], calls: ToolCall[]) =>
+    runToolsIn(app, cookie, calls);
 
   // The tool results the app sent back to Claude after the latest tool step.
   const lastToolResults = () => {
@@ -105,7 +111,7 @@ describe('Documents (integration)', () => {
     sessionId: string,
     input: NoteInput = note,
   ) => {
-    await runTools(cookie, sessionId, [{ name: 'save_note', input }]);
+    await runTools(cookie, [{ name: 'save_note', input }]);
 
     const saved = await notes(sessionId);
 
@@ -184,7 +190,7 @@ describe('Documents (integration)', () => {
         const { cookie } = await onboardedUser();
         const sessionId = await startSession(cookie);
 
-        await runTools(cookie, sessionId, [{ name: 'save_note', input }]);
+        await runTools(cookie, [{ name: 'save_note', input }]);
 
         expect(await notes(sessionId)).toHaveLength(0);
 
@@ -224,8 +230,8 @@ describe('Documents (integration)', () => {
       const sessionId = await startSession(cookie);
       const noteId = await saveNote(cookie, sessionId);
 
-      const otherSessionId = await startSession(cookie);
       const stranger = await onboardedUser('bola@example.com');
+      const otherSessionId = await startSession(stranger.cookie);
 
       const statuses = await Promise.all(
         [

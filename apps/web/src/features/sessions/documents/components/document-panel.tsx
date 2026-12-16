@@ -16,8 +16,8 @@ import { DOCUMENT_KIND_DISPLAY, EMPTY_TAB_COPY } from '../documents.constants'
 import type { OpenDocument, OutputTab } from '../documents.types'
 import { NoteView } from './note-view'
 
-// Fetched by id when it opens; the response's kind picks how it is drawn.
-function DocumentContent({ sessionId, document }: { sessionId: string; document: OpenDocument }) {
+// Fetched by id when it opens, once the chat's id is known; the response's kind picks how it is drawn.
+function DocumentContent({ sessionId, document }: { sessionId: string | null; document: OpenDocument }) {
   const { data, isError } = useQuery(documentQueryOptions(sessionId, document.kind, document.id))
   const label = DOCUMENT_KIND_DISPLAY[document.kind].label.toLowerCase()
 
@@ -34,7 +34,7 @@ function isOutputTab(value: string): value is OutputTab {
   return isDocumentKind(value)
 }
 
-// The documents a session saved: one tab per kind, each showing one document. `bar` fills the
+// The documents the chat saved: one tab per kind, each showing one document. `bar` fills the
 // row above: a tab list, and any actions beside it. The children are further tabs' contents.
 export function DocumentPanel({
   sessionId,
@@ -44,7 +44,8 @@ export function DocumentPanel({
   bar,
   children,
 }: {
-  sessionId: string
+  // The chat's id: null until its first turn is saved.
+  sessionId: string | null
   tab: OutputTab
   // The document each tab shows: the one opened from a card, else the newest of its kind.
   documents: Partial<Record<DocumentKind, OpenDocument>>

@@ -63,7 +63,7 @@ export function TurnError({ error, onRetry }: { error: ChatErrorCode; onRetry: (
 }
 
 // The conversation. Each reply shows its tool steps, its text and a card for every document it saved.
-// Sending a message takes the reader back to the bottom.
+// Sending a message takes the reader back to the bottom; older messages loaded above keep the reader's place.
 export function SessionConversation({
   messages,
   working,
@@ -79,10 +79,11 @@ export function SessionConversation({
   onRetry: () => void
 }) {
   const waitingForReply = working && messages.at(-1)?.role !== 'assistant'
-  const sentCount = messages.filter((message) => message.role === 'user').length
+  // Changes when the reader sends, never when older messages load above.
+  const lastSent = messages.findLast((message) => message.role === 'user')?.id
 
   return (
-    <SessionThread>
+    <SessionThread topKey={messages[0]?.id}>
       {messages.map((message, index) =>
         message.role === 'user' ? (
           <UserMessage key={message.id}>{messageText(message)}</UserMessage>
@@ -98,7 +99,7 @@ export function SessionConversation({
       )}
       {waitingForReply ? <AgentThinking /> : null}
       {error ? <TurnError error={error} onRetry={onRetry} /> : null}
-      <SessionThreadFollow resetKey={sentCount} />
+      <SessionThreadFollow resetKey={lastSent} />
     </SessionThread>
   )
 }

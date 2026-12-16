@@ -1,6 +1,6 @@
 import type { UIMessage } from 'ai'
 import { describe, expect, it } from 'vitest'
-import { hasUnansweredMessage, latestDocuments, messageBlocks, replyIsThinking, toolStepFor } from './session-parts'
+import { latestDocuments, messageBlocks, replyIsThinking, toolStepFor, withLatestPage } from './session-parts'
 
 type ToolPart = Parameters<typeof toolStepFor>[0]
 
@@ -80,12 +80,25 @@ describe('toolStepFor', () => {
   })
 })
 
-describe('hasUnansweredMessage', () => {
-  it('is true only when the last message is the user’s', () => {
-    const user: UIMessage = { id: 'u', role: 'user', parts: [{ type: 'text', text: 'Hi' }] }
-    expect(hasUnansweredMessage([user])).toBe(true)
-    expect(hasUnansweredMessage([user, assistant('a', [])])).toBe(false)
-    expect(hasUnansweredMessage([])).toBe(false)
+describe('withLatestPage', () => {
+  const user = (id: string): UIMessage => ({ id, role: 'user', parts: [{ type: 'text', text: id }] })
+  const ids = (messages: UIMessage[] | null) => messages?.map((message) => message.id)
+
+  it('keeps what is shown before the page, then takes the page from its first message on', () => {
+    const shown = [user('a'), user('b'), assistant('c', [])]
+    const page = [user('b'), assistant('c', [{ type: 'text', text: 'Saved' }]), user('d')]
+
+    expect(ids(withLatestPage(shown, page))).toEqual(['a', 'b', 'c', 'd'])
+  })
+
+  it('is null while the page is behind what is shown, such as before a streamed reply is saved', () => {
+    expect(withLatestPage([user('a'), assistant('b', [])], [user('a')])).toBeNull()
+    expect(withLatestPage([user('a')], [])).toBeNull()
+  })
+
+  it('takes the page alone when it starts past everything shown', () => {
+    expect(ids(withLatestPage([user('a'), user('b')], [user('x'), user('y')]))).toEqual(['x', 'y'])
+    expect(ids(withLatestPage([], [user('x')]))).toEqual(['x'])
   })
 })
 
