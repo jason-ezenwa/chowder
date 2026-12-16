@@ -69,9 +69,8 @@ export function todayLine(now: Date): string {
   return `Today is ${format(today, 'EEEE, yyyy-MM-dd')}. This week's Monday is ${format(monday, 'yyyy-MM-dd')}.`;
 }
 
-// The turn ends once the recommendation card is up: the card carries the
-// details, so nothing follows it. A call that failed doesn't count, so the
-// model can still fix its input.
+// Nothing follows the recommendation card. A failed call doesn't end the turn,
+// so the model can still fix its input.
 export const recommendationShown: StopCondition<ToolSet> = ({ steps }) =>
   steps
     .at(-1)
