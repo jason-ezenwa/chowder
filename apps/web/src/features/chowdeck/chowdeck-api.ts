@@ -11,9 +11,9 @@ import type {
   SaveAddressResponse,
   SavedAddressesResponse,
 } from '@chowder/contracts'
-import { queryOptions } from '@tanstack/react-query'
+import { keepPreviousData, queryOptions } from '@tanstack/react-query'
 import { apiFetch } from '@/lib/api/api-fetch'
-import { CHOWDECK_QUERY_KEYS } from './chowdeck.constants'
+import { CHOWDECK_QUERY_KEYS, SAVED_ADDRESSES_STALE_TIME_MS } from './chowdeck.constants'
 
 // From the database alone, so it's cheap to ask for on every screen that shows it.
 export const connectionQueryOptions = queryOptions({
@@ -25,6 +25,7 @@ export const connectionQueryOptions = queryOptions({
 export const addressesQueryOptions = queryOptions({
   queryKey: CHOWDECK_QUERY_KEYS.addresses,
   queryFn: () => apiFetch<SavedAddressesResponse>('/api/chowdeck/addresses'),
+  staleTime: SAVED_ADDRESSES_STALE_TIME_MS,
   retry: false,
 })
 
@@ -34,6 +35,8 @@ export function addressSearchQueryOptions(q: string, sessionToken: string) {
     queryFn: () =>
       apiFetch<AddressSearchResponse>(`/api/chowdeck/addresses/search?${new URLSearchParams({ q, sessionToken }).toString()}`),
     enabled: q.length > 0,
+    // The last results stay up while the next search loads, so the list doesn't blank between keystrokes.
+    placeholderData: q.length > 0 ? keepPreviousData : undefined,
     staleTime: Infinity,
     retry: false,
   })
