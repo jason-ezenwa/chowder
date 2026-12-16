@@ -23,7 +23,7 @@ import {
 import type { ServerResponse } from 'node:http';
 import { ANTHROPIC } from '../../ai/ai.constants';
 import { McpClientService } from '../../chowdeck/mcp/mcp-client.service';
-import type { ChowdeckTurn } from '../../chowdeck/mcp/agent-tools.types';
+import type { ChowdeckTurn } from '../../chowdeck/mcp/agent-tools/agent-tools.types';
 import { errorName } from '../../common/error-name';
 import { ProfileService } from '../../profile/profile.service';
 import { MessageUsage } from '../message.schema';

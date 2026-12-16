@@ -17,10 +17,13 @@ import {
   ALLOWED_CHOWDECK_TOOLS,
   CHOWDECK_TOOL_FAILURES,
   TOOL_DEFINITIONS_TTL_MS,
-} from './agent-tools.constants';
-import type { AllowedChowdeckTool, ChowdeckTurn } from './agent-tools.types';
-import { allowedDefinitions } from './agent-tools.utils';
-import { AGENT_TRIMS, toAgentAddresses } from './agent-trims';
+} from './agent-tools/agent-tools.constants';
+import type {
+  AllowedChowdeckTool,
+  ChowdeckTurn,
+} from './agent-tools/agent-tools.types';
+import { allowedDefinitions } from './agent-tools/agent-tools.utils';
+import { AGENT_TRIMS, toAgentAddresses } from './agent-tools/agent-trims';
 import { trackedFetch } from './chowdeck-fetch';
 import type {
   CachedDefinitions,

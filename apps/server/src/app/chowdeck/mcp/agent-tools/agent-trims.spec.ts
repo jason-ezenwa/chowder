@@ -2,7 +2,7 @@ import { describe, expect, it } from 'vitest';
 import {
   RAW_ADDRESS,
   SPIKE,
-} from '../../../../test/fixtures/chowdeck/agent-results';
+} from '../../../../../test/fixtures/chowdeck/agent-results';
 import type { AgentDish, AgentRestaurant } from './agent-tools.types';
 import { AGENT_TRIMS, toAgentAddress, toAgentHours } from './agent-trims';
 

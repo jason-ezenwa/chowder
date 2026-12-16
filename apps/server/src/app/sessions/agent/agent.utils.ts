@@ -1,6 +1,6 @@
 import { dietLabel, leaveOutLabel, usualSpendLabel } from '@chowder/contracts';
 import type { ProviderMetadata } from 'ai';
-import type { ChowdeckTurn } from '../../chowdeck/mcp/agent-tools.types';
+import type { ChowdeckTurn } from '../../chowdeck/mcp/agent-tools/agent-tools.types';
 import { AGENT_TIME_ZONE, CHOWDECK_STATE_LINES } from './agent.constants';
 import type { Profile } from '../../profile/profile.schema';
 
