@@ -1,0 +1,488 @@
+@import "tailwindcss";
+@import "tw-animate-css";
+@import "shadcn/tailwind.css";
+@import "./brand.css";
+
+/* Light only: nothing sets `.dark`, so `dark:` classes in CLI-added components stay inert. */
+@custom-variant dark (&:is(.dark *));
+
+/*
+ * Frost Sky: the neutral palette, named as in the design system. The brand's
+ * colours are in brand.css. Components never read either: the semantic tokens
+ * below point at them, so a re-skin edits one layer.
+ */
+:root {
+  /* Ground: every screen, flat. */
+  --ground: #fafcfe;
+  /* Near-white for side panels. */
+  --frost: #f7fafd;
+  /* Every surface: cards, sheets, the composer, pills and fields. */
+  --white: #ffffff;
+
+  /* Fills */
+  --fill: #e3ecf5; /* Selected tab, icon tiles, avatars */
+  --quiet: #e9eef4; /* Unselected chips and segments */
+  --you: #d5e4f2; /* Your message bubble */
+
+  /* Lines: a neutral grey, drawn at 0.5px. */
+  --line: #dcdddf;
+  --line-strong: #c3c5c9;
+  --line-soft: #e8e9eb;
+
+  /* Ink */
+  --ink: #14263b;
+  --ink-soft: #4a5b6e;
+  --ink-faint: #7a8899;
+
+  /* Signals: a solid for dots, a soft tint for highlights, an ink for text */
+  --leaf: #2e8a57;
+  --leaf-soft: #dff0e6;
+  --leaf-ink: #1d6440;
+  --amber: #c98512;
+  --amber-soft: #f8ecd4;
+  --amber-ink: #7f5306;
+  --danger: #b3261e;
+  --danger-soft: #f9dedc;
+
+  /* Ink at low alpha, for hover washes and the dialog scrim */
+  --ink-wash: rgb(20 38 59 / 0.06);
+  --ink-scrim: rgb(20 38 59 / 0.32);
+}
+
+:root {
+  color-scheme: light;
+
+  --background: var(--ground);
+  --foreground: var(--ink);
+  --panel-surface: var(--frost);
+  --card: var(--white);
+  --card-foreground: var(--ink);
+  --popover: var(--white);
+  --popover-foreground: var(--ink);
+  --sheet: var(--white);
+
+  --primary: var(--brand-primary);
+  --primary-hover: var(--brand-primary-hover);
+  --primary-foreground: var(--brand-on-primary);
+
+  /* Secondary is an outline pill: transparent, with a hairline. */
+  --secondary: transparent;
+  --secondary-hover: var(--ink-wash);
+  --secondary-foreground: var(--ink);
+
+  --muted: var(--quiet);
+  --muted-foreground: var(--ink-soft);
+  --icon: var(--ink-soft);
+  --accent: var(--ink-wash);
+  --accent-foreground: var(--ink);
+
+  /* Fill: the selected tab, icon tiles and avatars. Quiet: unselected chips and segments. */
+  --fill-surface: var(--fill);
+  --quiet-surface: var(--quiet);
+  /* Your message bubble in chat. Chowder's replies are plain text. */
+  --user-bubble: var(--you);
+
+  /* Brand: the logo and the live progress bar. The tint marks selected chips and segments. */
+  --brand: var(--brand-primary);
+  --brand-foreground: var(--brand-on-primary);
+  --brand-tint: var(--brand-sky-tint);
+  --brand-ink: var(--brand-sky-tint-ink);
+
+  --status-ready: var(--ink);
+  --status-ready-foreground: var(--white);
+  --status-working: var(--amber-soft);
+  --status-working-foreground: var(--amber-ink);
+
+  --success: var(--leaf);
+  --success-tint: var(--leaf-soft);
+  --success-ink: var(--leaf-ink);
+  --warning: var(--amber);
+  --warning-tint: var(--amber-soft);
+  --warning-ink: var(--amber-ink);
+  /* Destructive is red text only; the tint is for error alerts. */
+  --destructive: var(--danger);
+  --destructive-tint: var(--danger-soft);
+  --destructive-ink: var(--danger);
+
+  --border: var(--line);
+  --border-strong: var(--line-strong);
+  --border-soft: var(--line-soft);
+  --input: var(--line);
+  --ring: var(--brand-primary);
+  --scrim: var(--ink-scrim);
+
+  /* 16px everywhere, so iOS Safari doesn't zoom the page when a field is focused. */
+  --t-field-size: 1rem;
+  --t-field-lh: 1.5rem;
+}
+
+@theme {
+  --font-heading: var(--font-sans);
+
+  /* Control heights. Touch targets are 44 or more. */
+  --spacing-control: 2.75rem; /* 44: secondary, text and icon buttons */
+  --spacing-control-sm: 2.25rem; /* 36: dense rows, never the only target on a phone */
+  --spacing-control-lg: 3.25rem; /* 52: the primary pill */
+  --spacing-field: 3.25rem; /* 52: inputs and selects */
+  --spacing-field-lg: 3.5rem; /* 56: the composer */
+
+  /* Every border and divider is a 0.5px hairline. */
+  --default-border-width: 0.5px;
+
+  /* The one shadow left: a switch thumb, so it reads on the blue track. */
+  --shadow-thumb: 0 1px 3px rgb(20 38 59 / 0.2);
+}
+
+@theme inline {
+  --color-background: var(--background);
+  --color-foreground: var(--foreground);
+  --color-panel: var(--panel-surface);
+  --color-card: var(--card);
+  --color-card-foreground: var(--card-foreground);
+  --color-popover: var(--popover);
+  --color-popover-foreground: var(--popover-foreground);
+  --color-sheet: var(--sheet);
+  --color-primary: var(--primary);
+  --color-primary-hover: var(--primary-hover);
+  --color-primary-foreground: var(--primary-foreground);
+  --color-secondary: var(--secondary);
+  --color-secondary-hover: var(--secondary-hover);
+  --color-secondary-foreground: var(--secondary-foreground);
+  --color-muted: var(--muted);
+  --color-muted-foreground: var(--muted-foreground);
+  --color-icon: var(--icon);
+  --color-accent: var(--accent);
+  --color-accent-foreground: var(--accent-foreground);
+  --color-fill: var(--fill-surface);
+  --color-quiet: var(--quiet-surface);
+  --color-user-bubble: var(--user-bubble);
+  --color-brand: var(--brand);
+  --color-brand-foreground: var(--brand-foreground);
+  --color-brand-tint: var(--brand-tint);
+  --color-brand-ink: var(--brand-ink);
+  --color-status-ready: var(--status-ready);
+  --color-status-ready-foreground: var(--status-ready-foreground);
+  --color-status-working: var(--status-working);
+  --color-status-working-foreground: var(--status-working-foreground);
+  --color-success: var(--success);
+  --color-success-tint: var(--success-tint);
+  --color-success-ink: var(--success-ink);
+  --color-warning: var(--warning);
+  --color-warning-tint: var(--warning-tint);
+  --color-warning-ink: var(--warning-ink);
+  --color-destructive: var(--destructive);
+  --color-destructive-tint: var(--destructive-tint);
+  --color-destructive-ink: var(--destructive-ink);
+  --color-border: var(--border);
+  --color-border-strong: var(--border-strong);
+  --color-border-soft: var(--border-soft);
+  --color-input: var(--input);
+  --color-ring: var(--ring);
+  --color-scrim: var(--scrim);
+
+  /* Radius: 16 tiles, 20 chips, 22 icon buttons, 26 buttons, 28 cards, 32 big cards. */
+  --radius-xs: 4px;
+  --radius-sm: 8px;
+  --radius-md: 12px;
+  --radius-lg: 16px; /* tiles */
+  --radius-xl: 20px; /* chips, alerts */
+  --radius-2xl: 28px; /* cards */
+  --radius-3xl: 32px; /* big cards, the nav bar */
+  --radius-icon-tile: 14px; /* the 40px icon tile in a list row */
+  --radius-field: 18px; /* inputs and selects */
+}
+
+/*
+ * Type roles. Geist only. Each sets size, line height, weight and tracking
+ * together, so a call site never adds font-medium or a tracking class.
+ * Labels are sentence case, never caps. Numbers that get compared (cards,
+ * lists, totals, times) use tabular figures: the number roles carry them, and
+ * cards and list rows set them for everything inside. Chat text stays
+ * proportional.
+ */
+
+/* Display XL, 104 / 300 / -5%: one huge figure, such as an arrival time. */
+@utility text-display-xl {
+  font-size: 6.5rem;
+  line-height: 1;
+  font-weight: 300;
+  letter-spacing: -0.05em;
+  font-variant-numeric: tabular-nums;
+}
+
+/* Display, 56 / 400 / -3%: a large figure, such as a plan total. */
+@utility text-display-lg {
+  font-size: 3.5rem;
+  line-height: 1;
+  font-weight: 400;
+  letter-spacing: -0.03em;
+  font-variant-numeric: tabular-nums;
+}
+
+/* 44 / 600 / -3%: the big welcome name, and the welcome after onboarding. */
+@utility text-display {
+  font-size: 2.75rem;
+  line-height: 3rem;
+  font-weight: 600;
+  letter-spacing: -0.03em;
+}
+
+/* Headline, 32 / 500 / -2%: card totals and greetings. */
+@utility text-headline {
+  font-size: 2rem;
+  line-height: 2.25rem;
+  font-weight: 500;
+  letter-spacing: -0.02em;
+  font-variant-numeric: tabular-nums;
+}
+
+/* A large score or total at the top of a report. Same as the headline. */
+@utility text-score {
+  font-size: 2rem;
+  line-height: 2.25rem;
+  font-weight: 500;
+  letter-spacing: -0.02em;
+  font-variant-numeric: tabular-nums;
+}
+
+/* Screen title, 28 / 600 / -2%: the heading of a screen built around a single action, such as sign up or onboarding. */
+@utility text-title {
+  font-size: 1.75rem;
+  line-height: 2.125rem;
+  font-weight: 600;
+  letter-spacing: -0.02em;
+}
+
+/* Title, 20 / 500: card titles, dialog titles, headings in documents and output panels. */
+@utility text-doc-title {
+  font-size: 1.25rem;
+  line-height: 1.75rem;
+  font-weight: 500;
+}
+
+/* 17 / 600: the title in a screen's top bar, such as "Step 1 of 2". */
+@utility text-bar-title {
+  font-size: 1.0625rem;
+  line-height: 1.5rem;
+  font-weight: 600;
+}
+
+/* Body, 16 / 400: messages and rows. */
+@utility text-reading {
+  font-size: 1rem;
+  line-height: 1.5rem;
+  font-weight: 400;
+}
+
+/* 16 / 500: a list row's title. */
+@utility text-reading-strong {
+  font-size: 1rem;
+  line-height: 1.5rem;
+  font-weight: 500;
+}
+
+@utility text-question {
+  font-size: 1rem;
+  line-height: 1.5rem;
+  font-weight: 500;
+}
+
+/* Label, 17 / 600: the primary pill. */
+@utility text-button-lg {
+  font-size: 1.0625rem;
+  line-height: 1.5rem;
+  font-weight: 600;
+}
+
+/* Label, 15 / 600: secondary and text buttons. */
+@utility text-button {
+  font-size: 0.9375rem;
+  line-height: 1.25rem;
+  font-weight: 600;
+}
+
+/* Group label, 15 / 600, sentence case: the label above a group of chips or rows, such as "Leave out". */
+@utility text-group-label {
+  font-size: 0.9375rem;
+  line-height: 1.25rem;
+  font-weight: 600;
+}
+
+/* 15 / 400: interface text inside controls, menus and chips. */
+@utility text-ui {
+  font-size: 0.9375rem;
+  line-height: 1.375rem;
+  font-weight: 400;
+}
+
+@utility text-ui-strong {
+  font-size: 0.9375rem;
+  line-height: 1.375rem;
+  font-weight: 600;
+}
+
+/* Tabs and segments, 15 / 500. The selected one moves to 600 in the primitive. */
+@utility text-tab {
+  font-size: 0.9375rem;
+  line-height: 1.25rem;
+  font-weight: 500;
+}
+
+/* Caption, 14 / 400: a list row's second line, meta. */
+@utility text-caption {
+  font-size: 0.875rem;
+  line-height: 1.25rem;
+  font-weight: 400;
+}
+
+/* Caption, 13 / 400: helper text and hints. */
+@utility text-small {
+  font-size: 0.8125rem;
+  line-height: 1.125rem;
+  font-weight: 400;
+}
+
+/* 13 / 600: field labels, set above the field in soft ink. */
+@utility text-small-strong {
+  font-size: 0.8125rem;
+  line-height: 1.125rem;
+  font-weight: 600;
+}
+
+/* 13 / 400, tabular: small meta such as dates, sizes and versions. */
+@utility text-label {
+  font-size: 0.8125rem;
+  line-height: 1.125rem;
+  font-weight: 400;
+  font-variant-numeric: tabular-nums;
+}
+
+/* 13 / 600: the words in a status pill. */
+@utility text-pill {
+  font-size: 0.8125rem;
+  line-height: 1.125rem;
+  font-weight: 600;
+}
+
+/* A number on a small tile, such as a score on an output card. */
+@utility text-tile {
+  font-size: 1rem;
+  line-height: 1.5rem;
+  font-weight: 600;
+  font-variant-numeric: tabular-nums;
+}
+
+@utility text-doc-body {
+  font-size: 0.9375rem;
+  line-height: 1.375rem;
+  font-weight: 400;
+}
+
+/* A short group heading inside a document. Sentence case: Frost Sky never sets caps. */
+@utility text-doc-caps {
+  font-size: 0.8125rem;
+  line-height: 1.125rem;
+  font-weight: 600;
+}
+
+/* Marketing only, never inside the app. */
+@utility text-hero {
+  font-size: 2.75rem;
+  line-height: 3rem;
+  font-weight: 600;
+  letter-spacing: -0.03em;
+
+  @media (width >= 48rem) {
+    font-size: 4rem;
+    line-height: 1.05;
+    letter-spacing: -0.04em;
+  }
+
+  @media (width >= 80rem) {
+    font-size: 5rem;
+  }
+}
+
+@utility text-lede {
+  font-size: 1.25rem;
+  line-height: 1.75rem;
+  font-weight: 400;
+}
+
+@utility text-section {
+  font-size: 1.375rem;
+  line-height: 1.75rem;
+  font-weight: 600;
+  letter-spacing: -0.02em;
+
+  @media (width >= 48rem) {
+    font-size: 1.75rem;
+    line-height: 2.125rem;
+  }
+}
+
+/* The product name beside the mark. */
+@utility text-wordmark {
+  font-size: 1.0625rem;
+  line-height: 1.5rem;
+  font-weight: 600;
+  letter-spacing: -0.01em;
+}
+
+/* Typed text in inputs and textareas. */
+@utility text-field {
+  font-size: var(--t-field-size);
+  line-height: var(--t-field-lh);
+}
+
+/* Every surface is flat: white on a 0.5px grey line, no blur and no shadow. Cards, sheets, the composer, pills and fields. */
+@utility surface {
+  background-color: var(--white);
+  border: var(--default-border-width) solid var(--border);
+}
+
+/* Text that shimmers while work runs, such as a running tool step. */
+@utility text-shimmer {
+  background-image: linear-gradient(90deg, currentColor 35%, var(--white) 50%, currentColor 65%);
+  background-size: 250% 100%;
+  background-clip: text;
+  -webkit-text-fill-color: transparent;
+  animation: shimmer 1.8s linear infinite;
+
+  @media (prefers-reduced-motion: reduce) {
+    animation: none;
+    -webkit-text-fill-color: currentColor;
+  }
+}
+
+@keyframes shimmer {
+  from {
+    background-position: 150% 0;
+  }
+  to {
+    background-position: -50% 0;
+  }
+}
+
+/* Surface variables Sonner reads for its toasts. */
+.toaster {
+  --normal-bg: var(--popover);
+  --normal-text: var(--popover-foreground);
+  --normal-border: var(--border-soft);
+  --border-radius: var(--radius-xl);
+}
+
+@layer base {
+  * {
+    @apply border-border;
+  }
+  :focus-visible {
+    @apply outline-2 outline-offset-2 outline-ring;
+  }
+  html {
+    @apply font-sans;
+  }
+  body {
+    @apply bg-background text-ui text-foreground antialiased;
+  }
+}
