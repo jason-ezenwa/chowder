@@ -1,6 +1,6 @@
 import { APP_CONFIG } from '@chowder/contracts'
-import { ArrowsLeftRightIcon } from '@phosphor-icons/react/dist/csr/ArrowsLeftRight'
 import { CheckIcon } from '@phosphor-icons/react/dist/csr/Check'
+import { LinkIcon } from '@phosphor-icons/react/dist/csr/Link'
 import { ProhibitIcon } from '@phosphor-icons/react/dist/csr/Prohibit'
 import { useNavigate } from 'react-router'
 import { Mark } from '@/components/brand/mark'
@@ -23,7 +23,7 @@ export function ConnectChowdeck({ returnTo, notNowTo }: ConnectChowdeckProps) {
     <section aria-labelledby="connect-chowdeck-title" className="flex flex-1 flex-col">
       <div className="flex items-center justify-center gap-3">
         <Mark size="lg" />
-        <ArrowsLeftRightIcon aria-hidden="true" className="size-5 text-muted-foreground" />
+        <LinkIcon aria-hidden="true" className="size-6 text-muted-foreground" />
         <ChowdeckMark size="lg" />
       </div>
       <h1 id="connect-chowdeck-title" className="mt-6 text-center text-title">
