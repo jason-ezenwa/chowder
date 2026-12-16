@@ -1,5 +1,5 @@
 import type { MealPlan } from '@chowder/contracts'
-import { format, parse } from 'date-fns'
+import { format, parseISO } from 'date-fns'
 import { formatKobo } from '@/lib/format-kobo'
 import { LUNCH_COUNT_WORDS } from './meal-plan.constants'
 
@@ -10,7 +10,7 @@ export function lunchesLine(count: number): string {
 
 // "Week of 14 Dec". The date is read as a calendar day, so no time zone moves it.
 export function weekOfLabel(weekOf: string): string {
-  return `Week of ${format(parse(weekOf, 'yyyy-MM-dd', new Date()), 'd MMM')}`
+  return `Week of ${format(parseISO(weekOf), 'd MMM')}`
 }
 
 // The profile hub's line for the plan.

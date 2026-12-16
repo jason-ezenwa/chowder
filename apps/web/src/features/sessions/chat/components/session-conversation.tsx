@@ -4,7 +4,7 @@ import { OutputCardList } from '@/components/session/output-card'
 import { SessionThread, SessionThreadFollow } from '@/components/session/session-chat'
 import { Button } from '@/components/ui/button'
 import { Callout, CalloutActions, CalloutContent, CalloutTitle } from '@/components/ui/callout'
-import { answeredText, messageBlocks, messageText, replyIsThinking } from '../../session-parts'
+import { answeredTexts, messageBlocks, messageText, replyIsThinking } from '../../session-parts'
 import { CHAT_ERRORS, RETRYABLE_CHAT_ERRORS } from '../chat.constants'
 import type { ChatErrorCode, DocumentCardProps } from '../chat.types'
 import { DocumentCard } from '../../documents/components/document-card'
@@ -93,6 +93,7 @@ export function SessionConversation({
   const waitingForReply = working && messages.at(-1)?.role !== 'assistant'
   // Changes when the reader sends, never when older messages load above.
   const lastSent = messages.findLast((message) => message.role === 'user')?.id
+  const answered = answeredTexts(messages)
 
   return (
     <SessionThread topKey={messages[0]?.id}>
@@ -104,7 +105,7 @@ export function SessionConversation({
             key={message.id}
             message={message}
             live={working && index === messages.length - 1}
-            answering={answeredText(messages, index)}
+            answering={answered[index]}
             activeDocumentId={activeDocumentId}
             onOpenDocument={onOpenDocument}
           />
