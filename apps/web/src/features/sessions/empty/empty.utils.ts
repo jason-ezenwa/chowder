@@ -1,4 +1,4 @@
-import { DAY_PARTS } from './start.constants'
+import { DAY_PARTS } from './empty.constants'
 
 // "Good afternoon, Tolu." by the local hour, or without a name while it loads.
 export function greeting(now: Date, firstName?: string): string {

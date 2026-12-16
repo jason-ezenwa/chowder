@@ -7,7 +7,7 @@ export const AGENT_EFFORT = 'medium';
 export const AGENT_MAX_STEPS = 10;
 
 // Input tokens at which Claude summarises the earlier history.
-export const COMPACTION_TRIGGER_TOKENS = 100_000;
+export const COMPACTION_TRIGGER_TOKENS = 60_000;
 
 export const COMPACTION_INSTRUCTIONS = `Summarise the earlier conversation so the work can carry on without it. Keep:
 - every preference the user stated, in their words;

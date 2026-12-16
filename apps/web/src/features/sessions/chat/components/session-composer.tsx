@@ -1,5 +1,5 @@
-import { SESSION_LIMITS } from '@chowder/contracts'
-import { Link } from 'react-router'
+import { SESSION_LIMITS, type UsageCount } from '@chowder/contracts'
+import { useEffect, useRef } from 'react'
 import {
   Composer,
   ComposerActions,
@@ -9,41 +9,47 @@ import {
   ComposerNotice,
   ComposerSubmit,
 } from '@/components/session/composer'
-import { PATHS } from '@/lib/auth/auth.constants'
+import { formatResetDate } from '../../session-format'
 import type { SessionComposerState } from '../chat.types'
 
-// Stop replaces Send while a reply is written. Closed when archived or at the message limit, saying why.
+// Stop replaces Send while a reply is written. Closed once the month's messages are used up, saying
+// when more come. `focus`: opens focused with the cursor after the draft, ready to type.
 export function SessionComposer({
   state,
-  messageLimit,
+  limit,
   draft,
+  focus = false,
+  placeholder,
   onSend,
   onStop,
 }: {
   state: SessionComposerState
-  messageLimit: number
+  limit: UsageCount | null
   draft?: string
+  focus?: boolean
+  placeholder: string
   onSend: (text: string) => void
   onStop: () => void
 }) {
-  const status = state === 'archived' || state === 'limit' ? 'closed' : state
+  const input = useRef<HTMLTextAreaElement>(null)
+  const focusOnOpen = useRef(focus)
+
+  useEffect(() => {
+    const element = input.current
+    if (!focusOnOpen.current || !element) return
+    element.focus()
+    element.setSelectionRange(element.value.length, element.value.length)
+  }, [])
 
   return (
-    <Composer status={status} draft={draft} onSend={onSend} onStop={onStop}>
-      {state === 'archived' ? (
-        <ComposerNotice>This session is archived. Unarchive it from the menu to keep working.</ComposerNotice>
-      ) : null}
-      {state === 'limit' ? (
-        <ComposerNotice>
-          This session has used its {messageLimit} messages.{' '}
-          <Link to={PATHS.home} className="text-foreground underline underline-offset-3">
-            Start a new session
-          </Link>{' '}
-          to keep going.
+    <Composer status={state === 'limit' ? 'closed' : state} draft={draft} onSend={onSend} onStop={onStop}>
+      {state === 'limit' && limit ? (
+        <ComposerNotice role="status">
+          You've used all {limit.limit} messages this month. More on {formatResetDate(limit.resetsAt)}.
         </ComposerNotice>
       ) : null}
       <ComposerForm>
-        <ComposerInput label="Message" maxLength={SESSION_LIMITS.turnMessageMaxLength} placeholder="Reply" />
+        <ComposerInput ref={input} label="Message" maxLength={SESSION_LIMITS.turnMessageMaxLength} placeholder={placeholder} />
         <ComposerActions>
           <ComposerDictate />
           <ComposerSubmit />

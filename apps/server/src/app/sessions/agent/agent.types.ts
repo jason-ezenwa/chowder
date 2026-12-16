@@ -8,14 +8,10 @@ export type RunningTurn = {
   done: Promise<void>;
 };
 
-// Why a reply wasn't saved. `declined-and-withdrawn`: Claude's safety checks
-// declined the message and it was taken back; `declined-and-kept`: it was not.
+// Why a reply wasn't saved. `declined`: Claude's safety checks declined the
+// message and it was taken back.
 export type TurnFailure =
-  | 'stream-error'
-  | 'stopped'
-  | 'declined-and-kept'
-  | 'declined-and-withdrawn'
-  | 'empty-reply';
+  'stream-error' | 'stopped' | 'declined' | 'empty-reply';
 
 export type TurnResult = {
   totalUsage: PromiseLike<LanguageModelUsage>;

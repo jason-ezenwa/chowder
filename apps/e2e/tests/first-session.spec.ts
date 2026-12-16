@@ -55,8 +55,9 @@ test('a new visitor signs up, verifies, picks their tastes and gets a reply', as
   await page.getByLabel('Message').fill('Save me a note with two dinner ideas.')
   await page.getByRole('button', { name: 'Send' }).click()
 
-  await page.waitForURL('**/sessions/*')
+  // The one chat answers in place.
   await expect(page.getByText(AGENT_REPLY)).toBeVisible()
+  await expect(page).toHaveURL(/\/chat$/)
   await expect(page.getByText('Saved a note')).toBeVisible()
 
   await page.getByRole('button', { name: `Open note: ${NOTE.name}` }).first().click()

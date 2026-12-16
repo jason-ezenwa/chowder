@@ -3,7 +3,7 @@ import { API_BASE_URL } from './base-url'
 
 export class ApiError extends Error {
   readonly status: number
-  // The server's error code, such as `monthly-session-limit`, when it sends one.
+  // The server's error code, such as `monthly-message-limit`, when it sends one.
   readonly code: string | null
   readonly body: ApiErrorBody | null
 

@@ -8,7 +8,7 @@ import { AgentToolsFactory } from './agent/agent-tools.factory';
 import { AgentService } from './agent/agent.service';
 import { Message, MessageSchema } from './message.schema';
 import { AgentSession, AgentSessionSchema } from './session.schema';
-import { SessionsController } from './sessions.controller';
+import { ChatController } from './chat.controller';
 import { SessionsService } from './sessions.service';
 import { TurnLockReset } from './turn-lock-reset';
 import { UsageController } from './usage.controller';
@@ -24,7 +24,7 @@ import { UsageController } from './usage.controller';
     ProfileGateModule,
     ProfileModule,
   ],
-  controllers: [SessionsController, UsageController],
+  controllers: [ChatController, UsageController],
   providers: [SessionsService, AgentService, AgentToolsFactory, TurnLockReset],
 })
 export class SessionsModule {}

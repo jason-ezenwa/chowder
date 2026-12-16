@@ -1,8 +1,7 @@
-import type { SessionDetail } from '@chowder/contracts'
+import { APP_CONFIG, type ChatResponse } from '@chowder/contracts'
 import { useState } from 'react'
-import { PageHeader } from '@/components/app-frame/page-header'
 import { OutputPanelClose, OutputPanelOpen } from '@/components/session/output-panel'
-import { SessionChat, SessionChatFooter } from '@/components/session/session-chat'
+import { SessionChat, SessionChatActions, SessionChatEarlier, SessionChatFooter } from '@/components/session/session-chat'
 import {
   OutputSheet,
   OutputSheetClose,
@@ -17,36 +16,33 @@ import { useMediaQuery } from '@/hooks/use-media-query'
 import { WIDE_SCREEN_QUERY } from '@/hooks/use-media-query.constants'
 import { SessionComposer } from '../chat/components/session-composer'
 import { SessionConversation } from '../chat/components/session-conversation'
+import { usePrefill } from '../chat/hooks/use-prefill'
 import { useSessionChat } from '../chat/hooks/use-session-chat'
+import type { SessionChatState, SessionComposerState } from '../chat/chat.types'
 import { DocumentPanel, DocumentTabs, DocumentTabsFullWidth } from '../documents/components/document-panel'
 import { useOpenDocuments } from '../documents/hooks/use-open-documents'
-import type { SessionComposerState, SessionChatState } from '../chat/chat.types'
-import { CRUMBS } from '../sessions.constants'
+import { ChatEmpty } from '../empty/components/chat-empty'
 import type { DocumentAnnouncement } from '../sessions.types'
-import { SessionMenu } from './session-menu'
-import { StatusBadge } from './status-badge'
 
-function composerState(session: SessionDetail, chat: SessionChatState): SessionComposerState {
-  if (session.archivedAt) return 'archived'
-  if (session.userMessageCount >= session.messageLimit) return 'limit'
+function composerState(chat: SessionChatState): SessionComposerState {
+  if (chat.limit) return 'limit'
   if (chat.stopping) return 'stopping'
   if (chat.canStop) return 'stoppable'
   return chat.busy || chat.waiting ? 'busy' : 'open'
 }
 
-export function SessionView({ session, fresh }: { session: SessionDetail; fresh: boolean }) {
-  return <SessionScreen session={session} chat={useSessionChat(session, fresh)} />
-}
-
-// The session page around a conversation, wherever it comes from.
-export function SessionScreen({ session, chat }: { session: SessionDetail; chat: SessionChatState }) {
+// The user's one chat: ChatEmpty until the first message, then the conversation with the documents it saved.
+export function ChatView({ stored, fresh }: { stored: ChatResponse; fresh: boolean }) {
+  const chat = useSessionChat(stored, fresh)
+  const [prefill, clearPrefill] = usePrefill()
   const wide = useMediaQuery(WIDE_SCREEN_QUERY)
   const outputs = useOpenDocuments(chat.messages)
 
-  // Open by default beside the chat on wide screens; elsewhere a card or the header's button opens it over the page.
+  // Open by default beside the chat on wide screens; elsewhere a card or the floating button opens it over the page.
   const [panelOpen, setPanelOpen] = useState(true)
   const [sheetOpen, setSheetOpen] = useState(false)
   const showing = wide ? panelOpen : sheetOpen
+  const empty = chat.messages.length === 0
 
   function openPanel() {
     if (wide) setPanelOpen(true)
@@ -58,10 +54,16 @@ export function SessionScreen({ session, chat }: { session: SessionDetail; chat:
     openPanel()
   }
 
+  function send(text: string) {
+    clearPrefill()
+    chat.send(text)
+  }
+
   const working = chat.busy || chat.waiting
+  // A message the server refused goes back in the composer, ahead of any prefill.
+  const draft = chat.unsent ?? prefill
 
   const panelProps = {
-    sessionId: session.id,
     tab: outputs.tab,
     documents: outputs.documents,
     onTabChange: outputs.changeTab,
@@ -70,39 +72,41 @@ export function SessionScreen({ session, chat }: { session: SessionDetail; chat:
   return (
     <SessionFrame>
       <SessionBody>
-        <SessionChat aria-label="Session">
-          <PageHeader
-            floating
-            title={session.title}
-            badge={<StatusBadge status={working ? 'working' : session.status} />}
-            crumbs={CRUMBS}
-            actions={
-              <>
-                {showing ? null : <OutputPanelOpen onClick={openPanel} />}
-                <SessionMenu sessionId={session.id} archived={Boolean(session.archivedAt)} />
-              </>
-            }
-          />
-          <SessionConversation
-            messages={chat.messages}
-            working={working}
-            error={chat.error}
-            activeDocumentId={showing ? (outputs.shown?.id ?? null) : null}
-            onOpenDocument={openDocument}
-            onRetry={chat.retry}
-          />
+        <SessionChat aria-label="Chat">
+          {empty ? (
+            <ChatEmpty disabled={working || Boolean(chat.limit)} onSend={send} />
+          ) : (
+            <>
+              {chat.earlier.available ? <SessionChatEarlier loading={chat.earlier.loading} onClick={chat.earlier.load} /> : null}
+              {showing ? null : (
+                <SessionChatActions>
+                  <OutputPanelOpen onClick={openPanel} />
+                </SessionChatActions>
+              )}
+              <SessionConversation
+                messages={chat.messages}
+                working={working}
+                error={chat.error}
+                activeDocumentId={showing ? (outputs.shown?.id ?? null) : null}
+                onOpenDocument={openDocument}
+                onRetry={chat.retry}
+              />
+            </>
+          )}
           <SessionChatFooter>
             <SessionComposer
-              key={chat.unsent?.key}
-              state={composerState(session, chat)}
-              messageLimit={session.messageLimit}
-              draft={chat.unsent?.text}
-              onSend={chat.send}
+              key={draft?.key}
+              state={composerState(chat)}
+              limit={chat.limit}
+              draft={draft?.text}
+              focus={draft === prefill && prefill !== null}
+              placeholder={empty ? `Message ${APP_CONFIG.agent.name}` : 'Reply'}
+              onSend={send}
               onStop={chat.stop}
             />
           </SessionChatFooter>
         </SessionChat>
-        {wide && panelOpen ? (
+        {wide && panelOpen && !empty ? (
           <SessionAside aria-label="Output">
             <DocumentPanel
               {...panelProps}
@@ -119,13 +123,10 @@ export function SessionScreen({ session, chat }: { session: SessionDetail; chat:
       <OutputSheet open={!wide && sheetOpen} onOpenChange={setSheetOpen}>
         <OutputSheetHeader>
           <OutputSheetClose onClick={() => setSheetOpen(false)} />
-          <OutputSheetTitle>{session.title}</OutputSheetTitle>
+          <OutputSheetTitle>Outputs</OutputSheetTitle>
           <OutputSheetSpacer />
         </OutputSheetHeader>
-        <DocumentPanel
-          {...panelProps}
-          bar={<DocumentTabsFullWidth />}
-        />
+        <DocumentPanel {...panelProps} bar={<DocumentTabsFullWidth />} />
       </OutputSheet>
     </SessionFrame>
   )

@@ -27,8 +27,6 @@ import { DeliveryAddressesPage } from './pages/profile/delivery-addresses/index.
 import { ConnectedAppsPage } from './pages/profile/connected-apps/index.tsx'
 import { PreferencesPage } from './pages/profile/preferences/index.tsx'
 import { ResetPasswordPage } from './pages/reset-password/index.tsx'
-import { SessionPage } from './pages/sessions/[sessionId]/index.tsx'
-import { SessionsPage } from './pages/sessions/index.tsx'
 import { SignInPage } from './pages/sign-in/index.tsx'
 import { SignUpPage } from './pages/sign-up/index.tsx'
 import { VerifyEmailPage } from './pages/verify-email/index.tsx'
@@ -60,8 +58,6 @@ export const routes: RouteObject[] = [
           { path: PATHS.preferences, Component: PreferencesPage },
           { path: PATHS.connectedApps, Component: ConnectedAppsPage },
           { path: PATHS.deliveryAddresses, Component: DeliveryAddressesPage },
-          { path: PATHS.sessions, Component: SessionsPage },
-          { path: PATHS.session, Component: SessionPage },
         ],
       },
       // No loader, so the page shows even while the API wakes up.

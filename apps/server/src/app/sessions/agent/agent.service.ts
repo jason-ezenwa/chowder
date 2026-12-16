@@ -53,15 +53,8 @@ function closeAfter(
     async flush(controller) {
       const failure = await settled.catch(() => 'empty-reply' as const);
 
-      if (
-        failure === 'declined-and-withdrawn' ||
-        failure === 'declined-and-kept'
-      ) {
-        const errorText: SessionErrorCode =
-          failure === 'declined-and-kept'
-            ? 'first-message-declined'
-            : 'reply-declined';
-
+      if (failure === 'declined') {
+        const errorText: SessionErrorCode = 'reply-declined';
         controller.enqueue({ type: 'error', errorText });
       } else if (failure === 'empty-reply') {
         controller.enqueue({ type: 'error', errorText: REPLY_FAILED_TEXT });
@@ -223,12 +216,8 @@ export class AgentService {
 
   // Stops the turn answering `messageId`, if it is running, and waits until
   // its lock is released. Unlike a disconnect, a stop saves none of the reply.
-  async stopTurn(
-    userId: string,
-    sessionId: string,
-    messageId: string,
-  ): Promise<void> {
-    await this.sessionsService.assertOwned(userId, sessionId);
+  async stopTurn(userId: string, messageId: string): Promise<void> {
+    const sessionId = await this.sessionsService.chatId(userId);
 
     const running = this.running.get(sessionId);
     if (running?.messageId !== messageId) return;
@@ -305,8 +294,8 @@ export class AgentService {
     return null;
   }
 
-  // Why a finished reply can't be kept. A declined message is taken back (not the
-  // first, nor one whose tools already saved something) or later turns fail too.
+  // Why a finished reply can't be kept. A declined message is taken back (unless
+  // its tools already saved something) or later turns fail too.
   private async unanswered(
     turn: ClaimedTurn,
     reply: UIMessage | null,
@@ -315,9 +304,8 @@ export class AgentService {
     const ranTools = reply?.parts.some(isToolUIPart) ?? false;
 
     if (finishReason === 'content-filter' && !ranTools) {
-      return (await this.sessionsService.withdrawUserMessage(turn))
-        ? 'declined-and-withdrawn'
-        : 'declined-and-kept';
+      await this.sessionsService.withdrawUserMessage(turn);
+      return 'declined';
     }
 
     return reply?.parts.some(isAnswerPart) ? null : 'empty-reply';

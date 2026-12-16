@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest'
-import { greeting } from './start.utils'
+import { greeting } from './empty.utils'
 
 function at(hour: number) {
   return new Date(2026, 11, 16, hour, 30)

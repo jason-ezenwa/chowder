@@ -1,7 +1,7 @@
 import { CalendarBlankIcon } from '@phosphor-icons/react/dist/csr/CalendarBlank'
 import { CoinsIcon } from '@phosphor-icons/react/dist/csr/Coins'
 import { LeafIcon } from '@phosphor-icons/react/dist/csr/Leaf'
-import type { ChatSuggestion } from './start.types'
+import type { ChatSuggestion } from './empty.types'
 
 // Tapping one sends it as the first message.
 export const CHAT_SUGGESTIONS: readonly ChatSuggestion[] = [

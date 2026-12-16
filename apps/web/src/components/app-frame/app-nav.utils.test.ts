@@ -15,8 +15,4 @@ describe('isCurrentNavItem', () => {
   it('marks Profile on its sub-pages', () => {
     expect(currentLabels('/profile/preferences')).toEqual(['Profile'])
   })
-
-  it('marks Chat on a session', () => {
-    expect(currentLabels('/sessions/abc')).toEqual(['Chat'])
-  })
 })

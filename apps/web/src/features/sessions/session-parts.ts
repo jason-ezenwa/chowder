@@ -128,9 +128,17 @@ export function messageText(message: UIMessage): string {
     .join('')
 }
 
-// A user message with no reply yet, such as the first one right after the session is created.
-export function hasUnansweredMessage(messages: UIMessage[]): boolean {
-  return messages.at(-1)?.role === 'user'
+// What's shown before the latest page's first message, then the page; the page alone if it starts past
+// everything shown. Null while the page is behind what's shown, such as before a streamed reply is saved.
+export function withLatestPage(shown: UIMessage[], page: UIMessage[]): UIMessage[] | null {
+  const [first] = page
+  if (!first) return shown.length > 0 ? null : []
+
+  const start = shown.findIndex((message) => message.id === first.id)
+  if (start === -1) return page
+
+  const messages = [...shown.slice(0, start), ...page]
+  return messages.length < shown.length ? null : messages
 }
 
 // The stored messages are AI SDK UI messages; the contracts type them loosely.
