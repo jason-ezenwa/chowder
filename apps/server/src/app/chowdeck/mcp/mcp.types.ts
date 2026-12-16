@@ -1,4 +1,5 @@
 import type { ListToolsResult } from '@ai-sdk/mcp';
+import type { MongoOAuthProvider } from '../oauth/mongo-oauth-provider';
 
 // What the requests to Chowdeck saw, beyond the error the SDK raised.
 export type FetchFailures = {
@@ -25,4 +26,10 @@ export type CachedDefinitions = {
   generation: number;
   expiresAt: number;
   definitions: ListToolsResult;
+};
+
+export type AgentToolCallContext = {
+  tracked: TrackedFetch;
+  authProvider: MongoOAuthProvider;
+  abortSignal: AbortSignal | undefined;
 };

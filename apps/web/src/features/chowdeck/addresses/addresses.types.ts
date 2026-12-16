@@ -47,3 +47,5 @@ export type AddressSearchProps = { addFlow: AddFlowState }
 export type AddressConfirmProps = { confirm: ConfirmAddressState }
 
 export type SavedAddressListProps = { defaultId: number | null }
+
+export type Coordinates = { latitude: number; longitude: number }

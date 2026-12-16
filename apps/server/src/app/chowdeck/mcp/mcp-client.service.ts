@@ -26,6 +26,7 @@ import { allowedDefinitions } from './agent-tools/agent-tools.utils';
 import { AGENT_TRIMS, toAgentAddresses } from './agent-tools/agent-trims';
 import { trackedFetch } from './chowdeck-fetch';
 import type {
+  AgentToolCallContext,
   CachedDefinitions,
   ToolCallOutcome,
   TrackedFetch,
@@ -246,15 +247,7 @@ export class McpClientService {
     name: string,
     allowed: AllowedChowdeckTool,
     args: Record<string, unknown>,
-    {
-      tracked,
-      authProvider,
-      abortSignal,
-    }: {
-      tracked: TrackedFetch;
-      authProvider: MongoOAuthProvider;
-      abortSignal: AbortSignal | undefined;
-    },
+    { tracked, authProvider, abortSignal }: AgentToolCallContext,
   ) {
     const startedAt = Date.now();
     tracked.reset();

@@ -1,7 +1,8 @@
 import { useState } from 'react'
+import type { Coordinates } from '../addresses.types'
 
 // The browser's position, asked for once per tap.
-export function useCurrentLocation(onLocated: (coords: { latitude: number; longitude: number }) => void) {
+export function useCurrentLocation(onLocated: (coords: Coordinates) => void) {
   const [locating, setLocating] = useState(false)
   const [failed, setFailed] = useState(false)
 
