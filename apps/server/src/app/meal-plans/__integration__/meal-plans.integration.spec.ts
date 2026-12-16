@@ -3,6 +3,7 @@ import type { Meal } from '@chowder/contracts';
 import request from 'supertest';
 import { afterAll, beforeAll, describe, expect, it } from 'vitest';
 import { createTestApp } from '../../../../test/integration/create-test-app';
+import { fakeAnthropicApi } from '../../../../test/integration/fake-anthropic-api';
 import { getTestDatabase } from '../../../../test/integration/database';
 import { runTools } from '../../../../test/integration/run-tools';
 import {
@@ -177,9 +178,12 @@ describe('Meal plans and recommendations (integration)', () => {
   it('shows recommended dishes, and needs at least one', async () => {
     const { cookie, userId } = await onboardedUser();
 
-    await runTools(app, cookie, [
-      { name: 'recommend_meals', input: { meals: [jollof, amala] } },
-    ]);
+    await runTools(
+      app,
+      cookie,
+      [{ name: 'recommend_meals', input: { meals: [jollof, amala] } }],
+      { endsTurn: true },
+    );
 
     expect(await lastToolPart(userId)).toMatchObject({
       type: 'tool-recommend_meals',
@@ -195,6 +199,26 @@ describe('Meal plans and recommendations (integration)', () => {
     expect(await lastToolPart(userId)).toMatchObject({
       type: 'tool-recommend_meals',
       state: 'output-error',
+    });
+  });
+
+  it('ends the turn at the recommendation card, with no text after it', async () => {
+    const { cookie, userId } = await onboardedUser();
+
+    // runTools queues a closing line too; the turn never asks for it.
+    await runTools(app, cookie, [
+      { name: 'recommend_meals', input: { meals: [jollof] } },
+    ]);
+
+    expect(fakeAnthropicApi.requests).toHaveLength(1);
+
+    const [chat] = await findChat(userId);
+    const messages = await findMessages(chat._id.toHexString());
+    const reply = messages.findLast(({ role }) => role === 'assistant');
+
+    expect(reply?.parts.at(-1)).toMatchObject({
+      type: 'tool-recommend_meals',
+      output: { ok: true },
     });
   });
 });

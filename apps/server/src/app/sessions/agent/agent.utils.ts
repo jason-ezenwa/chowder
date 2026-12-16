@@ -1,7 +1,7 @@
 import { dietLabel, leaveOutLabel, usualSpendLabel } from '@chowder/contracts';
 import { TZDate } from '@date-fns/tz';
 import { format, startOfWeek } from 'date-fns';
-import type { ProviderMetadata } from 'ai';
+import type { ProviderMetadata, StopCondition, ToolSet } from 'ai';
 import type { ChowdeckTurn } from '../../chowdeck/mcp/agent-tools/agent-tools.types';
 import { AGENT_TIME_ZONE, CHOWDECK_STATE_LINES } from './agent.constants';
 import type { Profile } from '../../profile/profile.schema';
@@ -68,3 +68,12 @@ export function todayLine(now: Date): string {
 
   return `Today is ${format(today, 'EEEE, yyyy-MM-dd')}. This week's Monday is ${format(monday, 'yyyy-MM-dd')}.`;
 }
+
+// The turn ends once the recommendation card is up: the card carries the
+// details, so nothing follows it. A call that failed doesn't count, so the
+// model can still fix its input.
+export const recommendationShown: StopCondition<ToolSet> = ({ steps }) =>
+  steps
+    .at(-1)
+    ?.toolResults.some((result) => result.toolName === 'recommend_meals') ??
+  false;

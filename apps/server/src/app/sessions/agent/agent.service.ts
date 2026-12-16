@@ -45,6 +45,7 @@ import type { RunningTurn, TurnFailure, TurnResult } from './agent.types';
 import {
   droppedThinking,
   profileSystemMessage,
+  recommendationShown,
   turnSystemMessage,
 } from './agent.utils';
 
@@ -142,7 +143,7 @@ export class AgentService {
         messages: await convertToModelMessages(history, { tools }),
         tools,
         toolChoice: 'auto',
-        stopWhen: isStepCount(AGENT_MAX_STEPS),
+        stopWhen: [isStepCount(AGENT_MAX_STEPS), recommendationShown],
         abortSignal: stop.signal,
         // Evens out the model's bursts into a steady word-by-word stream.
         experimental_transform: smoothStream(),
