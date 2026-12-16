@@ -7,6 +7,10 @@ export const CHOWDECK_QUERY_KEYS = {
   search: (q: string, sessionToken: string) => ['chowdeck', 'addresses', 'search', sessionToken, q] as const,
 }
 
+// Saved addresses live on Chowdeck, so each fetch is a Chowdeck call. A minute spares one per screen
+// and window focus; saving an address refetches at once, and edits made in the Chowdeck app show within it.
+export const SAVED_ADDRESSES_STALE_TIME_MS = 60_000
+
 // The status as the profile hub and Connected apps word it.
 export const CONNECTION_STATUS_LABELS: Record<ChowdeckConnectionStatus, string> = {
   connected: 'Connected',

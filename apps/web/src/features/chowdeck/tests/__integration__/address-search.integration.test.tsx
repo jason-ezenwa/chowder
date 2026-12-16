@@ -1,4 +1,4 @@
-import { screen } from '@testing-library/react'
+import { screen, waitFor } from '@testing-library/react'
 import userEvent from '@testing-library/user-event'
 import { http, HttpResponse } from 'msw'
 import { describe, expect, it, onTestFinished } from 'vitest'
@@ -68,6 +68,35 @@ describe('Address search (integration)', () => {
     const sessionToken = searches.at(-1)?.get('sessionToken')
     expect(sessionToken).toBeTruthy()
     expect(resolves).toEqual([{ placeId: 'place-1', sessionToken }])
+  })
+
+  it('keeps the last results on screen while the next search loads', async () => {
+    const user = userEvent.setup()
+    const asked: string[] = []
+    let releaseSecond = () => {}
+    const secondReady = new Promise<void>((resolve) => {
+      releaseSecond = resolve
+    })
+
+    server.use(
+      http.get(apiUrl('/api/chowdeck/addresses/search'), async ({ request }) => {
+        const q = new URL(request.url).searchParams.get('q') ?? ''
+        asked.push(q)
+        if (q.includes('Mall')) await secondReady
+        return HttpResponse.json({ suggestions: [{ placeId: q, description: `${q}, Lekki Phase 1, Lagos` }] })
+      }),
+    )
+    const { search } = await openSearch()
+
+    await user.type(search, 'Admiralty')
+    expect(await screen.findByRole('button', { name: /^Admiralty, Lekki/ })).toBeInTheDocument()
+
+    await user.type(search, ' Mall')
+    await waitFor(() => expect(asked).toContain('Admiralty Mall'))
+    expect(screen.getByRole('button', { name: /^Admiralty, Lekki/ })).toBeInTheDocument()
+
+    releaseSecond()
+    expect(await screen.findByRole('button', { name: /^Admiralty Mall, Lekki/ })).toBeInTheDocument()
   })
 
   it('resolves the current location', async () => {
