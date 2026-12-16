@@ -53,7 +53,7 @@ export type MessagesRequest = {
   max_tokens: number;
   stream?: boolean;
   system?: { type: 'text'; text: string; cache_control?: object }[];
-  tools?: { name: string }[];
+  tools?: { name: string; description?: string }[];
   tool_choice?: { type: string };
   output_config?: { format?: { type: string }; effort?: string };
   thinking?: {

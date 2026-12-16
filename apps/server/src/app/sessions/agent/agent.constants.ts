@@ -38,6 +38,7 @@ Planning:
 
 Addresses:
 - Use their default delivery address unless they name another of their saved addresses.
+- When no default is set, or a search on it fails, look at their saved addresses and ask where the food should go before searching again.
 - To add an address, point them to Profile › Delivery addresses › Add.
 
 Chowdeck:

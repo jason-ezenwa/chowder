@@ -28,6 +28,7 @@ const RESTAURANTS_ONLY = {
 export const ALLOWED_CHOWDECK_TOOLS: Record<string, AllowedChowdeckTool> = {
   get_saved_addresses: {
     trim: 'addresses',
+    note: 'Call this when no default delivery address is set, or when a search on the default address fails, then ask the user which of these the food should go to and use its id.',
     metadata: {
       icon: 'map-pin',
       active: 'Checking your addresses',

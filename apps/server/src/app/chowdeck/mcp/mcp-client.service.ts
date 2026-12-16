@@ -20,7 +20,7 @@ import {
 } from './agent-tools.constants';
 import type { AllowedChowdeckTool, ChowdeckTurn } from './agent-tools.types';
 import { allowedDefinitions } from './agent-tools.utils';
-import { AGENT_TRIMS } from './agent-trims';
+import { AGENT_TRIMS, toAgentAddresses } from './agent-trims';
 import { trackedFetch, type TrackedFetch } from './chowdeck-fetch';
 import { isFailedResult, toolResultData } from './mcp.utils';
 
@@ -269,6 +269,13 @@ export class McpClientService {
         }),
       );
       const trimmed = AGENT_TRIMS[allowed.trim](data);
+
+      if (allowed.trim === 'addresses') {
+        await this.chowdeckService.dropStaleDefault(
+          context.userId,
+          toAgentAddresses(data).flatMap(({ id }) => (id === null ? [] : [id])),
+        );
+      }
 
       this.logToolCall(context.userId, name, startedAt, {
         ok: true,

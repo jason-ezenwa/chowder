@@ -227,6 +227,33 @@ describe('Agent with Chowdeck (integration)', () => {
         tokens: null,
       });
     });
+
+    it('forgets a default deleted on Chowdeck once the agent lists the addresses', async () => {
+      const { cookie, userId } = await connectedUser();
+      await setConnection(userId, {
+        defaultAddress: { id: 777, label: 'Deleted on Chowdeck' },
+      });
+
+      await runTools(app, cookie, [
+        { name: 'get_saved_addresses', input: {} },
+      ]);
+
+      const addresses = fakeAnthropicApi.requests[0].tools?.find(
+        ({ name }) => name === 'get_saved_addresses',
+      );
+      expect(addresses?.description).toContain(
+        'when a search on the default address fails',
+      );
+      await expect(findConnection(userId)).resolves.toMatchObject({
+        defaultAddress: null,
+      });
+
+      const nextTurn = fakeAnthropicApi.requests.length;
+      await runTools(app, cookie, []);
+      expect(sentSystem(nextTurn)[2]).toContain(
+        'No default delivery address is set yet.',
+      );
+    });
   });
 
   describe('not connected', () => {

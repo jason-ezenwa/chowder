@@ -265,6 +265,22 @@ export class ChowdeckService {
     return this.connection(userId);
   }
 
+  // A default the user deleted on Chowdeck is forgotten. The filter only
+  // matches a default missing from the list, so a newer pick is never undone.
+  async dropStaleDefault(userId: string, savedIds: number[]): Promise<void> {
+    const { modifiedCount } = await this.connectionModel.updateOne(
+      {
+        user: new Types.ObjectId(userId),
+        'defaultAddress.id': { $exists: true, $nin: savedIds },
+      },
+      { $set: { defaultAddress: null } },
+    );
+
+    if (modifiedCount > 0) {
+      this.logger.log('Chowdeck default address cleared', { userId });
+    }
+  }
+
   // Chowdeck advertises no revocation endpoint, so this forgets the grant here.
   async disconnect(userId: string): Promise<void> {
     const user = new Types.ObjectId(userId);

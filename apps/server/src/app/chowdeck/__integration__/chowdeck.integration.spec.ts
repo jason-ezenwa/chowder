@@ -486,6 +486,29 @@ describe('Chowdeck (integration)', () => {
       expect(refused.body.code).toBe('chowdeck-request-failed');
     });
 
+    it('forgets a default the user deleted on Chowdeck, and keeps one still saved', async () => {
+      await connect();
+      await send('patch', '/api/chowdeck/connection', {
+        defaultAddressId: 502,
+      }).expect(200);
+
+      await send('get', '/api/chowdeck/addresses').expect(200);
+      const kept = await send('get', '/api/chowdeck/connection').expect(200);
+      expect(kept.body.defaultAddress).toEqual({
+        id: 502,
+        label: '3 Alfred Rewane Road, Ikoyi',
+      });
+
+      await connections().updateOne(
+        { user: new Types.ObjectId(userId) },
+        { $set: { defaultAddress: { id: 777, label: 'Deleted on Chowdeck' } } },
+      );
+      await send('get', '/api/chowdeck/addresses').expect(200);
+
+      const cleared = await send('get', '/api/chowdeck/connection').expect(200);
+      expect(cleared.body.defaultAddress).toBeNull();
+    });
+
     it('gives 409 not-connected before any sign-in', async () => {
       const response = await send('get', '/api/chowdeck/addresses').expect(409);
 

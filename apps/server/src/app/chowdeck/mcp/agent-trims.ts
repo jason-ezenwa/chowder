@@ -217,6 +217,10 @@ function nextPage(result: unknown): { nextCursor?: unknown } {
 }
 
 // The trim for each allowlisted tool's structured result.
+export function toAgentAddresses(result: unknown): AgentAddress[] {
+  return dataList(result).map(toAgentAddress);
+}
+
 export const AGENT_TRIMS: Record<AgentTrim, (result: unknown) => unknown> = {
   restaurants: (result) => ({
     restaurants: dataList(result).map(toAgentRestaurant),
@@ -235,6 +239,6 @@ export const AGENT_TRIMS: Record<AgentTrim, (result: unknown) => unknown> = {
     ...nextPage(result),
   }),
   addresses: (result) => ({
-    addresses: dataList(result).map(toAgentAddress),
+    addresses: toAgentAddresses(result),
   }),
 };
