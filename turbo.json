@@ -3,13 +3,14 @@
   "tasks": {
     "build": {
       "dependsOn": ["^build"],
+      "env": ["CHOWDER_PUBLIC_URL"],
       "outputs": ["dist/**", ".next/**", "build/**"]
     },
     "dev": {
       "dependsOn": ["^build"],
       "cache": false,
       "persistent": true,
-      "passThroughEnv": ["CHOWDER_DEV_HTTPS"]
+      "passThroughEnv": ["CHOWDER_DEV_HTTPS", "CHOWDER_DEV_TUNNEL", "CHOWDER_PUBLIC_URL"]
     },
     "test": {
       "dependsOn": ["^build"]

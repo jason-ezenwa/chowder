@@ -5,6 +5,7 @@
   "scripts": {
     "dev": "turbo run dev",
     "dev:https": "CHOWDER_DEV_HTTPS=1 turbo run dev",
+    "dev:tunnel": "node scripts/dev-tunnel.mjs",
     "dev:claude:cloud": "bash scripts/claude-cloud-setup.sh && turbo run dev",
     "build": "turbo run build",
     "test": "turbo run test",
