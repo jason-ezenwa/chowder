@@ -548,6 +548,8 @@ describe('Sessions (integration)', () => {
       }
 
       expect(sent.system?.[2].cache_control).toBeUndefined();
+      // The growing history is cached automatically, up to its last block.
+      expect(sent.cache_control).toEqual({ type: 'ephemeral' });
 
       // Chowdeck's tools are offered even before connecting; they say so when called.
       expect(sent.tools?.map(({ name }) => name).sort()).toEqual([

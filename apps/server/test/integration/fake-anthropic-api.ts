@@ -52,6 +52,7 @@ export type MessagesRequest = {
   model: string;
   max_tokens: number;
   stream?: boolean;
+  cache_control?: object;
   system?: { type: 'text'; text: string; cache_control?: object }[];
   tools?: { name: string; description?: string }[];
   tool_choice?: { type: string };
