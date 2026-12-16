@@ -24,6 +24,7 @@ import type { ServerResponse } from 'node:http';
 import { ANTHROPIC } from '../../ai/ai.constants';
 import { McpClientService } from '../../chowdeck/mcp/mcp-client.service';
 import type { ChowdeckTurn } from '../../chowdeck/mcp/agent-tools/agent-tools.types';
+import { offlineChowdeckTools } from '../../chowdeck/mcp/agent-tools/agent-tools.utils';
 import { errorName } from '../../common/error-name';
 import { ProfileService } from '../../profile/profile.service';
 import { MessageUsage } from '../message.schema';
@@ -33,6 +34,7 @@ import { isCompactionPart } from '../sessions.utils';
 import { AgentToolsFactory } from './agent-tools.factory';
 import {
   AGENT_EFFORT,
+  OFFLINE_CODES,
   AGENT_MAX_STEPS,
   AGENT_MODEL,
   AGENT_SYSTEM_PROMPT,
@@ -132,7 +134,9 @@ export class AgentService {
       const tools = this.agentToolsFactory.build(
         context,
         turn.messageId,
-        chowdeck.status === 'connected' ? chowdeck.tools : {},
+        chowdeck.status === 'connected'
+          ? chowdeck.tools
+          : offlineChowdeckTools(OFFLINE_CODES[chowdeck.status]),
       );
 
       let stopReason: string | undefined;

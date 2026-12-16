@@ -66,14 +66,22 @@ export const ALLOWED_CHOWDECK_TOOLS: Record<string, AllowedChowdeckTool> = {
   },
 };
 
+// What a Chowdeck tool is described as while Chowdeck can't be reached.
+export const OFFLINE_TOOL_DESCRIPTION =
+  'A Chowdeck tool. It works only while Chowdeck is connected and responding.';
+
 // Tool definitions are listed again after this long, or after a refresh.
 export const TOOL_DEFINITIONS_TTL_MS = 10 * 60 * 1000;
 
 // What a failed Chowdeck tool tells the model (`message`) and the chat (`note`).
 export const CHOWDECK_TOOL_FAILURES: Record<
-  Exclude<ChowdeckErrorCode, 'chowdeck-not-connected'>,
+  ChowdeckErrorCode,
   { message: string; note: string }
 > = {
+  'chowdeck-not-connected': {
+    message: "Chowdeck isn't connected. Show the connect card.",
+    note: "Chowdeck isn't connected",
+  },
   'chowdeck-request-failed': {
     message:
       'That step failed on our side. Tell the user and suggest trying again.',
@@ -86,7 +94,7 @@ export const CHOWDECK_TOOL_FAILURES: Record<
   },
   'chowdeck-reconnect-required': {
     message:
-      'Chowdeck signed the user out. Offer to reconnect with the reconnect card.',
+      'Chowdeck signed the user out. Show the reconnect card.',
     note: 'Chowdeck signed you out',
   },
 };

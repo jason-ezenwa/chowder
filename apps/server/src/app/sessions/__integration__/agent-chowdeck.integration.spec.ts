@@ -33,6 +33,18 @@ const OUR_TOOLS = [
   'show_chowdeck_connect',
 ];
 
+// The allowlisted Chowdeck tools, offered whatever the connection's state.
+const CHOWDECK_TOOLS = [
+  'get_saved_addresses',
+  'get_restaurant_menu',
+  'get_vendor_catalog',
+  'search_products',
+  'search_restaurants',
+  'search_vendors',
+];
+
+const ALL_TOOLS = [...OUR_TOOLS, ...CHOWDECK_TOOLS].sort();
+
 describe('Agent with Chowdeck (integration)', () => {
   let app: INestApplication;
 
@@ -100,20 +112,10 @@ describe('Agent with Chowdeck (integration)', () => {
 
       await runTools(app, cookie, []);
 
-      expect(sentTools()).toEqual(
-        [
-          ...OUR_TOOLS,
-          'get_saved_addresses',
-          'get_restaurant_menu',
-          'get_vendor_catalog',
-          'search_products',
-          'search_restaurants',
-          'search_vendors',
-        ].sort(),
-      );
+      expect(sentTools()).toEqual(ALL_TOOLS);
 
       const connection = sentSystem()[2];
-      expect(connection).toContain('Chowdeck is connected.');
+      expect(connection).toContain('Chowdeck is connected');
       expect(connection).toContain('"id":501');
       expect(connection).toContain('"label":"12 Admiralty Way, Lekki Phase 1"');
       // Only the id and label; the address's other fields stay out.
@@ -272,14 +274,14 @@ describe('Agent with Chowdeck (integration)', () => {
   });
 
   describe('not connected', () => {
-    it('gives no Chowdeck tools and lets the agent show the connect card', async () => {
+    it('keeps the Chowdeck tools offline and lets the agent show the connect card', async () => {
       const { cookie, userId } = await onboardedUser();
 
       await runTools(app, cookie, [
         { name: 'show_chowdeck_connect', input: { reason: 'connect' } },
       ]);
 
-      expect(sentTools()).toEqual(OUR_TOOLS);
+      expect(sentTools()).toEqual(ALL_TOOLS);
       expect(sentSystem()[2]).toContain('Chowdeck is not connected');
       expect(sentSystem()[2]).toMatch(/Today is \w+day, \d{4}-\d{2}-\d{2}\./);
       expect(fakeChowdeck.requests).toHaveLength(0);
@@ -293,6 +295,27 @@ describe('Agent with Chowdeck (integration)', () => {
         toolMetadata: { icon: 'plug' },
       });
     });
+
+    it('answers a Chowdeck tool by saying to show the connect card, without calling Chowdeck', async () => {
+      const { cookie, userId } = await onboardedUser();
+
+      await runTools(app, cookie, [
+        { name: 'search_restaurants', input: { query: 'pizza' } },
+      ]);
+
+      expect(fakeChowdeck.requests).toHaveLength(0);
+
+      const [part] = await storedToolParts(userId);
+
+      expect(part).toMatchObject({
+        type: 'tool-search_restaurants',
+        output: {
+          ok: false,
+          code: 'chowdeck-not-connected',
+          message: "Chowdeck isn't connected. Show the connect card.",
+        },
+      });
+    });
   });
 
   describe('reconnect-required', () => {
@@ -304,7 +327,7 @@ describe('Agent with Chowdeck (integration)', () => {
         { name: 'show_chowdeck_connect', input: { reason: 'reconnect' } },
       ]);
 
-      expect(sentTools()).toEqual(OUR_TOOLS);
+      expect(sentTools()).toEqual(ALL_TOOLS);
       expect(sentSystem()[2]).toContain('Chowdeck needs reconnecting');
       expect(fakeChowdeck.requests).toHaveLength(0);
 
@@ -319,7 +342,7 @@ describe('Agent with Chowdeck (integration)', () => {
 
       await runTools(app, cookie, []);
 
-      expect(sentTools()).toEqual(OUR_TOOLS);
+      expect(sentTools()).toEqual(ALL_TOOLS);
       expect(sentSystem()[2]).toContain('Chowdeck needs reconnecting');
 
       await expect(findConnection(userId)).resolves.toMatchObject({
@@ -329,14 +352,14 @@ describe('Agent with Chowdeck (integration)', () => {
   });
 
   describe('unavailable', () => {
-    it('gives no Chowdeck tools, says so, and keeps the tokens', async () => {
+    it('keeps the Chowdeck tools offline, says so, and keeps the tokens', async () => {
       const { cookie, userId } = await connectedUser();
       const before = await findConnection(userId);
       fakeChowdeck.mcpFailure = { status: 503 };
 
       await runTools(app, cookie, []);
 
-      expect(sentTools()).toEqual(OUR_TOOLS);
+      expect(sentTools()).toEqual(ALL_TOOLS);
       expect(sentSystem()[2]).toContain("Chowdeck isn't responding");
 
       const after = await findConnection(userId);
