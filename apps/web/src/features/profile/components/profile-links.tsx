@@ -1,3 +1,4 @@
+import { CalendarIcon } from '@phosphor-icons/react/dist/csr/Calendar'
 import { SignOutIcon } from '@phosphor-icons/react/dist/csr/SignOut'
 import { SlidersHorizontalIcon } from '@phosphor-icons/react/dist/csr/SlidersHorizontal'
 import { Link } from 'react-router'
@@ -11,19 +12,34 @@ import {
   ListRowTitle,
 } from '@/components/ui/list'
 import { ChowdeckLinks } from '@/features/chowdeck/components/chowdeck-links'
+import { useCurrentMealPlan } from '@/features/meal-plan/hooks/use-current-meal-plan'
+import { mealPlanSummary } from '@/features/meal-plan/meal-plan.utils'
 import { tastesSummary } from '@/features/tastes/tastes.utils'
 import { useSignOut } from '@/hooks/use-sign-out'
 import { PATHS } from '@/lib/auth/auth.constants'
 import { useProfile } from '../hooks/use-profile'
 
-// The rows under the profile header: Preferences with the tastes in one line, Chowdeck, then sign out.
+// The rows under the profile header: the meal plan and Preferences, each summed up in a line, Chowdeck, then sign out.
 export function ProfileLinks() {
   const { data: profile } = useProfile()
+  const { data: mealPlan } = useCurrentMealPlan()
   const signOut = useSignOut()
 
   return (
     <>
       <List>
+        <ListRow asChild>
+          <Link to={PATHS.mealPlan}>
+            <ListRowIcon>
+              <CalendarIcon />
+            </ListRowIcon>
+            <ListRowContent>
+              <ListRowTitle>Meal plan</ListRowTitle>
+              {mealPlan ? <ListRowDescription>{mealPlanSummary(mealPlan.plan)}</ListRowDescription> : null}
+            </ListRowContent>
+            <ListRowCaret />
+          </Link>
+        </ListRow>
         <ListRow asChild>
           <Link to={PATHS.preferences}>
             <ListRowIcon>

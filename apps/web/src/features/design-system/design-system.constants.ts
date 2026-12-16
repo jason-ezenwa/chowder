@@ -95,6 +95,11 @@ export const settingRows = [
   { title: 'Spice', value: 'Medium' },
 ]
 
+export const dishRows = [
+  { title: 'Grilled chicken jollof bowl', restaurant: 'Ember & Leaf', price: '₦4,200' },
+  { title: 'Beef suya salad', restaurant: 'Kilo Grill', price: '₦5,000' },
+]
+
 export const roles = [
   { role: 'text-display-xl', name: 'Display XL', spec: '104 / 300 / −5% · tabular', use: 'Arrival time', sample: '1:24' },
   { role: 'text-display-lg', name: 'Display', spec: '56 / 400 / −3% · tabular', use: 'Plan total', sample: '₦25,000' },
@@ -102,7 +107,7 @@ export const roles = [
   { role: 'text-headline', name: 'Headline', spec: '32 / 500 / −2% · tabular', use: 'Card totals, greetings', sample: '₦5,900' },
   { role: 'text-title', name: 'Screen title', spec: '28 / 600 / −2%', use: 'Single-action screens', sample: 'Create your account' },
   { role: 'text-doc-title', name: 'Title', spec: '20 / 500', use: 'Card, dialog and panel titles', sample: 'Ember & Leaf' },
-  { role: 'text-bar-title', name: 'Bar title', spec: '17 / 600', use: 'A top bar', sample: 'Step 1 of 2' },
+  { role: 'text-bar-title', name: 'Bar title', spec: '17 / 600', use: 'A top bar', sample: 'Step 1 of 3' },
   { role: 'text-reading', name: 'Body', spec: '16 / 400', use: 'Messages, rows', sample: 'Smoky, light on oil, about 25 minutes away.' },
   { role: 'text-reading-strong', name: 'Body strong', spec: '16 / 500', use: 'A list row’s title', sample: 'Meal plan' },
   { role: 'text-button-lg', name: 'Label large', spec: '17 / 600', use: 'The primary pill', sample: 'Confirm order' },

@@ -26,7 +26,7 @@ import {
   DEV_PUBLIC_URL,
   PENDING_SIGN_IN_TTL_MS,
 } from './chowdeck.constants';
-import type { ChowdeckConfig } from './chowdeck.types';
+import type { ChowdeckConfig, ChowdeckTurnState } from './chowdeck.types';
 import {
   chowdeckEnvironment,
   codeExchangeFailureCode,
@@ -110,6 +110,29 @@ export class ChowdeckService {
     if (status === 'reconnect-required') {
       throw chowdeckError('chowdeck-reconnect-required');
     }
+  }
+
+  // What an agent turn needs: the status, the token generation (which keys
+  // the cached tool definitions) and the default address.
+  async turnState(userId: string): Promise<ChowdeckTurnState> {
+    const connection = await this.findConnection(userId);
+    const status = connectionStatus(
+      connection,
+      this.config.environment,
+      new Date(),
+    );
+
+    return {
+      status,
+      generation: connection?.generation ?? 0,
+      defaultAddress:
+        status === 'connected' && connection?.defaultAddress
+          ? {
+              id: connection.defaultAddress.id,
+              label: connection.defaultAddress.label,
+            }
+          : null,
+    };
   }
 
   async connection(userId: string): Promise<ChowdeckConnectionResponse> {
@@ -240,6 +263,22 @@ export class ChowdeckService {
     );
 
     return this.connection(userId);
+  }
+
+  // A default the user deleted on Chowdeck is forgotten. The filter only
+  // matches a default missing from the list, so a newer pick is never undone.
+  async dropStaleDefault(userId: string, savedIds: number[]): Promise<void> {
+    const { modifiedCount } = await this.connectionModel.updateOne(
+      {
+        user: new Types.ObjectId(userId),
+        'defaultAddress.id': { $exists: true, $nin: savedIds },
+      },
+      { $set: { defaultAddress: null } },
+    );
+
+    if (modifiedCount > 0) {
+      this.logger.log('Chowdeck default address cleared', { userId });
+    }
   }
 
   // Chowdeck advertises no revocation endpoint, so this forgets the grant here.

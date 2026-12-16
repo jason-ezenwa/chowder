@@ -1,6 +1,6 @@
 import type { UIMessage } from 'ai'
 import { describe, expect, it } from 'vitest'
-import { latestDocuments, messageBlocks, replyIsThinking, toolStepFor, withLatestPage } from './session-parts'
+import { answeredText, latestDocuments, messageBlocks, replyIsThinking, toolStepFor, withLatestPage } from './session-parts'
 
 type ToolPart = Parameters<typeof toolStepFor>[0]
 
@@ -130,5 +130,64 @@ describe('replyIsThinking', () => {
     expect(replyIsThinking(assistant('m', [saved, { type: 'text', text: 'Here', state: 'streaming' }]), true)).toBe(false)
     expect(replyIsThinking(assistant('m', [toolPart('2', {}, 'input-available')]), true)).toBe(false)
     expect(replyIsThinking(assistant('m', [saved]), false)).toBe(false)
+  })
+})
+
+describe('messageBlocks cards', () => {
+  const meal = { title: 'Jollof bowl', restaurant: 'Ember & Leaf', price: 420000, vendorId: 1, itemId: 2 }
+
+  const part = (type: string, toolCallId: string, state: string, input: unknown, output?: unknown) =>
+    ({ type, toolCallId, state, input, output }) as unknown as UIMessage['parts'][number]
+
+  it('draws the recommended meals from the tool input once it has arrived, after the steps and before later text', () => {
+    const blocks = messageBlocks(
+      assistant('m', [
+        part('tool-recommend_meals', '1', 'input-available', { meals: [meal] }),
+        { type: 'text', text: 'Which one?' },
+      ]),
+    )
+
+    expect(blocks.map((block) => block.kind)).toEqual(['steps', 'recommendation', 'text'])
+    expect(blocks[1]).toMatchObject({ meals: [meal] })
+  })
+
+  it('draws no card while the meals are still streaming in', () => {
+    const blocks = messageBlocks(assistant('m', [part('tool-recommend_meals', '1', 'input-streaming', { meals: [{ title: 'Jol' }] })]), true)
+
+    expect(blocks.map((block) => block.kind)).toEqual(['steps'])
+  })
+
+  it('draws the connect card with the reason the agent gave', () => {
+    const blocks = messageBlocks(assistant('m', [part('tool-show_chowdeck_connect', '1', 'output-available', { reason: 'reconnect' }, { ok: true })]))
+
+    expect(blocks[1]).toMatchObject({ kind: 'chowdeck-connect', reason: 'reconnect' })
+  })
+
+  it('draws the saved plan once save_meal_plan succeeds, and nothing when it fails', () => {
+    const plan = { weekOf: '2026-12-14', total: 2500000 }
+
+    const blocks = messageBlocks(
+      assistant('m', [
+        part('tool-save_meal_plan', '1', 'output-available', {}, { ok: false, note: 'Not saved' }),
+        part('tool-save_meal_plan', '2', 'output-available', {}, { ok: true, plan }),
+      ]),
+    )
+
+    expect(blocks.map((block) => block.kind)).toEqual(['steps', 'meal-plan-saved'])
+    expect(blocks[1]).toMatchObject({ plan })
+  })
+})
+
+describe('answeredText', () => {
+  const user = (id: string, text: string): UIMessage => ({ id, role: 'user', parts: [{ type: 'text', text }] })
+
+  it('is the text of the last user message before the reply', () => {
+    const messages = [user('a', 'Hi'), assistant('b', []), user('c', 'Lunch under 5k'), assistant('d', [])]
+
+    expect(answeredText(messages, 3)).toBe('Lunch under 5k')
+  })
+
+  it('is undefined when no user message comes before it', () => {
+    expect(answeredText([assistant('a', [])], 0)).toBeUndefined()
   })
 })

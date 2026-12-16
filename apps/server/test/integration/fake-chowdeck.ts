@@ -1,5 +1,6 @@
 import { createHash, randomUUID } from 'node:crypto';
 import { delay, http, HttpResponse, type HttpHandler } from 'msw';
+import { SPIKE } from '../fixtures/chowdeck/agent-results';
 
 export const CHOWDECK_ORIGIN = 'https://mcp.chowdeck.test';
 export const CHOWDECK_MCP_URL = `${CHOWDECK_ORIGIN}/mcp`;
@@ -224,7 +225,8 @@ export class FakeChowdeck {
     this.winnerTokenUsed = null;
     this.lastAccessToken = null;
     this.tools = {
-      get_saved_addresses: () => json({ addresses: SAVED_ADDRESSES }),
+      get_saved_addresses: () =>
+        json({ status: 'success', data: SAVED_ADDRESSES }),
       search_addresses: () =>
         json({
           predictions: [
@@ -248,6 +250,15 @@ export class FakeChowdeck {
         }),
       save_address: (args) =>
         json({ address: { id: 503, ...args, confirmed: undefined } }),
+      search_restaurants: () => json(SPIKE.searchRestaurants),
+      search_vendors: () => json(SPIKE.searchRestaurants),
+      search_products: () => json(SPIKE.searchProducts),
+      get_restaurant_menu: () => json(SPIKE.restaurantMenu),
+      get_vendor_catalog: () => json(SPIKE.vendorCatalog),
+      // Never offered to the model.
+      add_to_cart: () => json({ status: 'success' }),
+      prepare_checkout: () => json({ status: 'success' }),
+      confirm_checkout: () => json({ status: 'success' }),
     };
   }
 
@@ -372,11 +383,8 @@ export class FakeChowdeck {
         });
       case 'tools/list':
         return reply({
-          tools: Object.keys(this.tools).map((name) => ({
-            name,
-            description: name,
-            inputSchema: { type: 'object' },
-          })),
+          // Production's definitions, for every tool this fake answers.
+          tools: SPIKE.tools.tools.filter(({ name }) => name in this.tools),
         });
       case 'tools/call': {
         const name = message.params?.name as string;

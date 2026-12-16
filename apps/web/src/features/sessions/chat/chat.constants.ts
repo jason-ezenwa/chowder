@@ -1,4 +1,4 @@
-import { APP_CONFIG } from '@chowder/contracts'
+import { APP_CONFIG, type ChowdeckConnectReason } from '@chowder/contracts'
 import type { ChatErrorCode, TurnErrorCode } from './chat.types'
 
 // Turns the server turned away without storing the message.
@@ -21,3 +21,20 @@ export const CHAT_ERRORS = {
 export const RETRYABLE_CHAT_ERRORS: ReadonlySet<ChatErrorCode> = new Set<ChatErrorCode>(['failed', 'stopped', 'unanswered'])
 
 export const EARLIER_FAILED = "We couldn't load earlier messages. Try again."
+
+// The chat's Chowdeck card for each reason the agent gives.
+export const CHOWDECK_CONNECT_CARD: Record<ChowdeckConnectReason, { title: string; line: string; button: string }> = {
+  connect: {
+    title: 'Connect Chowdeck to order',
+    line: "I find what's open near you, and your addresses, through your Chowdeck account.",
+    button: 'Connect Chowdeck',
+  },
+  reconnect: {
+    title: 'Chowdeck signed you out',
+    line: 'Sign in again so I can keep finding food for you.',
+    button: 'Reconnect Chowdeck',
+  },
+}
+
+// Picks the name out of a card title, to set it in Chowdeck's colour.
+export const CHOWDECK_NAME = /(Chowdeck)/

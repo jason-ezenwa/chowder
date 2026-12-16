@@ -16,6 +16,9 @@ export const CONNECTION_STATUS_LABELS: Record<ChowdeckConnectionStatus, string> 
 // Where the connect flow came from, so a cancelled sign-in on Chowdeck can offer the way back.
 export const RETURN_TO_STORAGE_KEY = 'chowdeck-return-to'
 
+// The message a chat connect card answered, put back in the composer when the flow returns to the chat.
+export const CHAT_PREFILL_STORAGE_KEY = 'chowdeck-chat-prefill'
+
 // The Delivery addresses row with no default yet.
 export const NO_DEFAULT_ADDRESS_HINTS = {
   connected: 'Choose where food goes',

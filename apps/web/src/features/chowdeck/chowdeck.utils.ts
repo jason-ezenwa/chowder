@@ -5,9 +5,10 @@ import {
   type ChowdeckErrorCode,
   type ChowdeckReturnPath,
 } from '@chowder/contracts'
+import type { ChatLocationState } from '@/features/sessions/chat/chat.types'
 import { ApiError } from '@/lib/api/api-fetch'
 import { PATHS } from '@/lib/auth/auth.constants'
-import { CHOWDECK_ERROR_MESSAGES, SOMETHING_WENT_WRONG_MESSAGE } from './chowdeck.constants'
+import { CHAT_PREFILL_STORAGE_KEY, CHOWDECK_ERROR_MESSAGES, SOMETHING_WENT_WRONG_MESSAGE } from './chowdeck.constants'
 
 // The server allowlists returnTo too; checking here keeps a bad link from reaching it.
 export function returnPathFrom(value: string | null): ChowdeckReturnPath {
@@ -39,6 +40,22 @@ export function retryPath(returnTo: ChowdeckReturnPath): string {
 // Picking an address during onboarding finishes it.
 export function afterAddressPicked(returnTo: ChowdeckReturnPath): { to: string; label: string } {
   return { to: exitPath(returnTo), label: isOnboarding(returnTo) ? 'Get started' : 'Continue' }
+}
+
+// Remembers the message a chat connect card answered, or forgets any earlier one when there's none.
+export function rememberChatPrefill(text: string | undefined) {
+  if (text) sessionStorage.setItem(CHAT_PREFILL_STORAGE_KEY, text)
+  else sessionStorage.removeItem(CHAT_PREFILL_STORAGE_KEY)
+}
+
+export function forgetChatPrefill() {
+  sessionStorage.removeItem(CHAT_PREFILL_STORAGE_KEY)
+}
+
+// Router state for leaving the flow: back in the chat, the composer opens with the message the card answered.
+export function exitState(returnTo: ChowdeckReturnPath): ChatLocationState | undefined {
+  const prefill = returnTo === PATHS.home ? sessionStorage.getItem(CHAT_PREFILL_STORAGE_KEY) : null
+  return prefill ? { prefill } : undefined
 }
 
 export function chowdeckErrorCode(error: unknown): ChowdeckErrorCode | null {

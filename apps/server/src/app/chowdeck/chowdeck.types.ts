@@ -1,5 +1,9 @@
 import type { OAuthAuthorizationServerInformation } from '@ai-sdk/mcp';
 import type {
+  ChowdeckConnectionStatus,
+  DefaultAddress,
+} from '@chowder/contracts';
+import type {
   CHOWDECK_ENVIRONMENTS,
   CHOWDECK_TOOLS,
   STORED_CONNECTION_STATUSES,
@@ -28,4 +32,10 @@ export type StartedSignIn = {
   codeVerifier: string;
   authorizationServer: OAuthAuthorizationServerInformation;
   authorizationUrl: string;
+};
+
+export type ChowdeckTurnState = {
+  status: ChowdeckConnectionStatus;
+  generation: number;
+  defaultAddress: DefaultAddress | null;
 };

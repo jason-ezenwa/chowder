@@ -11,6 +11,8 @@ export type FetchFailures = {
 export type TrackedFetch = {
   fetch: typeof globalThis.fetch;
   failures: () => FetchFailures;
+  // Forgets what earlier calls saw, so one turn's calls are judged apart.
+  reset: () => void;
 };
 
 // Every request to Chowdeck gets a timeout, and failures are remembered so a
@@ -44,7 +46,14 @@ export function trackedFetch(timeoutMs: number): TrackedFetch {
     }
   };
 
-  return { fetch: fetchWithTimeout, failures: () => ({ ...failures }) };
+  return {
+    fetch: fetchWithTimeout,
+    failures: () => ({ ...failures }),
+    reset: () => {
+      failures.transient = false;
+      failures.insufficientScope = false;
+    },
+  };
 }
 
 function isEventStream(init: RequestInit | undefined): boolean {

@@ -1,0 +1,659 @@
+{
+ "status": "success",
+ "data": [
+  {
+   "id": 4579481,
+   "group_id": 0,
+   "rank": 100,
+   "name": "Asun rice & plantain",
+   "popular_name": "",
+   "description": "Basmati rice served with fried plantain, shredded beef, shredded smoked panla fish",
+   "menu_type": null,
+   "in_stock": true,
+   "is_published": true,
+   "is_active": true,
+   "price": 750000,
+   "currency": "NGN",
+   "price_description": "per plate",
+   "created_at": "2026-06-16T10:47:12.000Z",
+   "updated_at": "2026-06-20T08:12:10.000Z",
+   "container_type_id": null,
+   "menu_group_ids": "3179366",
+   "reference": "SKU-107299-365602",
+   "volume_per_portion": "0.00",
+   "maximum_quantity": null,
+   "maximum_quantity_as_side": 0,
+   "size_description": null,
+   "menu_sub_category_id": null,
+   "listing_price_factor": "1.00",
+   "mark_up_price": null,
+   "average_rating": null,
+   "rating_count": 0,
+   "commission_percent": 0,
+   "review_status": null,
+   "reviewed_at": null,
+   "reviewed_by": null,
+   "review_reason": null,
+   "vendor_price": null,
+   "prep_time": null,
+   "existing_menu_ids": null,
+   "order_limits": null,
+   "stock_status_confirmed_at": "2026-06-20T08:12:10.000Z",
+   "estimated_prep_time": null,
+   "estimated_prep_time_last_refreshed_at": null,
+   "menu_parent_id": null,
+   "menu_class_id": null,
+   "stock": null,
+   "is_variation_parent": false,
+   "cost_price": 0,
+   "track_stock": false,
+   "low_stock_alert": null,
+   "sourcing_status": "always_in_stock",
+   "container_name": null,
+   "container_price": null,
+   "container_description": null,
+   "container_volume": null,
+   "parent_menu_name": null,
+   "discount": null,
+   "discounts": [],
+   "discount_price": 750000,
+   "discount_rank": 100,
+   "tags": [
+    {
+     "name": "African",
+     "id": 2867809
+    },
+    {
+     "name": "Breakfast",
+     "id": 2867810
+    },
+    {
+     "name": "Lunch",
+     "id": 2867811
+    }
+   ],
+   "category": {
+    "id": 284831,
+    "name": "Premium Jollof Combo Pack",
+    "is_published": false,
+    "is_general": false
+   },
+   "modifiers": [
+    {
+     "id": 3179366,
+     "name": "Extra",
+     "is_published": true,
+     "minimum_selection": 0,
+     "maximum_selection": 3,
+     "maximum_free_selection": 0,
+     "has_quantity": true,
+     "menugroup_type": "addon",
+     "items": [
+      {
+       "id": 4504687,
+       "name": "Fried Turkey",
+       "price": 4000,
+       "menu_group_id": 3179366,
+       "is_active": true,
+       "menu_id": null,
+       "in_stock": true,
+       "currency": "NGN",
+       "maximum_selection": 3,
+       "minimum_selection": 0,
+       "menu_group_name": "Extra"
+      },
+      {
+       "id": 4504686,
+       "name": "Fried Chicken",
+       "price": 2000,
+       "menu_group_id": 3179366,
+       "is_active": true,
+       "menu_id": null,
+       "in_stock": true,
+       "currency": "NGN",
+       "maximum_selection": 3,
+       "minimum_selection": 0,
+       "menu_group_name": "Extra"
+      },
+      {
+       "id": 4504685,
+       "name": "Extra Portion",
+       "price": 1000,
+       "menu_group_id": 3179366,
+       "is_active": true,
+       "menu_id": null,
+       "in_stock": true,
+       "currency": "NGN",
+       "maximum_selection": 3,
+       "minimum_selection": 0,
+       "menu_group_name": "Extra"
+      }
+     ]
+    }
+   ],
+   "total_required_selection": 0,
+   "images": [
+    {
+     "id": 80261905,
+     "path": "https://files.chowdeck.com/images/2026/2026-06-16/Zs4r0FA0i43KZUWvFLQyw.jpeg",
+     "rank": 1,
+     "menu_id": 4579481
+    }
+   ],
+   "has_active_notification": false
+  },
+  {
+   "id": 4579472,
+   "group_id": 0,
+   "rank": 100,
+   "name": "Premium orisirisi rice + fried plantain",
+   "popular_name": "",
+   "description": "Basmati rice served with fried plantain, shredded beef, shredded smoked panla fish",
+   "menu_type": null,
+   "in_stock": true,
+   "is_published": true,
+   "is_active": true,
+   "price": 750000,
+   "currency": "NGN",
+   "price_description": "per plate",
+   "created_at": "2026-06-16T10:45:53.000Z",
+   "updated_at": "2026-06-20T08:12:10.000Z",
+   "container_type_id": null,
+   "menu_group_ids": "3179366",
+   "reference": "SKU-107299-365602",
+   "volume_per_portion": "0.00",
+   "maximum_quantity": null,
+   "maximum_quantity_as_side": 0,
+   "size_description": null,
+   "menu_sub_category_id": null,
+   "listing_price_factor": "1.00",
+   "mark_up_price": null,
+   "average_rating": null,
+   "rating_count": 0,
+   "commission_percent": 0,
+   "review_status": null,
+   "reviewed_at": null,
+   "reviewed_by": null,
+   "review_reason": null,
+   "vendor_price": null,
+   "prep_time": null,
+   "existing_menu_ids": null,
+   "order_limits": null,
+   "stock_status_confirmed_at": "2026-06-20T08:12:10.000Z",
+   "estimated_prep_time": null,
+   "estimated_prep_time_last_refreshed_at": null,
+   "menu_parent_id": null,
+   "menu_class_id": null,
+   "stock": null,
+   "is_variation_parent": false,
+   "cost_price": 0,
+   "track_stock": false,
+   "low_stock_alert": null,
+   "sourcing_status": "always_in_stock",
+   "container_name": null,
+   "container_price": null,
+   "container_description": null,
+   "container_volume": null,
+   "parent_menu_name": null,
+   "discount": null,
+   "discounts": [],
+   "discount_price": 750000,
+   "discount_rank": 100,
+   "tags": [
+    {
+     "name": "African",
+     "id": 2867824
+    },
+    {
+     "name": "Breakfast",
+     "id": 2867825
+    },
+    {
+     "name": "Lunch",
+     "id": 2867826
+    }
+   ],
+   "category": {
+    "id": 284831,
+    "name": "Premium Jollof Combo Pack",
+    "is_published": false,
+    "is_general": false
+   },
+   "modifiers": [
+    {
+     "id": 3179366,
+     "name": "Extra",
+     "is_published": true,
+     "minimum_selection": 0,
+     "maximum_selection": 3,
+     "maximum_free_selection": 0,
+     "has_quantity": true,
+     "menugroup_type": "addon",
+     "items": [
+      {
+       "id": 4504687,
+       "name": "Fried Turkey",
+       "price": 4000,
+       "menu_group_id": 3179366,
+       "is_active": true,
+       "menu_id": null,
+       "in_stock": true,
+       "currency": "NGN",
+       "maximum_selection": 3,
+       "minimum_selection": 0,
+       "menu_group_name": "Extra"
+      },
+      {
+       "id": 4504686,
+       "name": "Fried Chicken",
+       "price": 2000,
+       "menu_group_id": 3179366,
+       "is_active": true,
+       "menu_id": null,
+       "in_stock": true,
+       "currency": "NGN",
+       "maximum_selection": 3,
+       "minimum_selection": 0,
+       "menu_group_name": "Extra"
+      },
+      {
+       "id": 4504685,
+       "name": "Extra Portion",
+       "price": 1000,
+       "menu_group_id": 3179366,
+       "is_active": true,
+       "menu_id": null,
+       "in_stock": true,
+       "currency": "NGN",
+       "maximum_selection": 3,
+       "minimum_selection": 0,
+       "menu_group_name": "Extra"
+      }
+     ]
+    }
+   ],
+   "total_required_selection": 0,
+   "images": [
+    {
+     "id": 80261071,
+     "path": "https://files.chowdeck.com/images/2026/2026-06-16/q8pSb8HnhMf2SbqyiIqiV.jpeg",
+     "rank": 1,
+     "menu_id": 4579472
+    }
+   ],
+   "has_active_notification": false
+  },
+  {
+   "id": 4579462,
+   "group_id": 0,
+   "rank": 100,
+   "name": "Premium smokey jollof rice, plantain & turkey",
+   "popular_name": "",
+   "description": "Basmati Jollof Rice served with fried plantain and Turkey",
+   "menu_type": null,
+   "in_stock": true,
+   "is_published": true,
+   "is_active": true,
+   "price": 950000,
+   "currency": "NGN",
+   "price_description": "per plate",
+   "created_at": "2026-06-16T10:42:59.000Z",
+   "updated_at": "2026-06-20T08:12:10.000Z",
+   "container_type_id": null,
+   "menu_group_ids": "3179366",
+   "reference": "SKU-107299-365602",
+   "volume_per_portion": "0.00",
+   "maximum_quantity": null,
+   "maximum_quantity_as_side": 0,
+   "size_description": null,
+   "menu_sub_category_id": null,
+   "listing_price_factor": "1.00",
+   "mark_up_price": null,
+   "average_rating": null,
+   "rating_count": 0,
+   "commission_percent": 0,
+   "review_status": null,
+   "reviewed_at": null,
+   "reviewed_by": null,
+   "review_reason": null,
+   "vendor_price": null,
+   "prep_time": null,
+   "existing_menu_ids": null,
+   "order_limits": null,
+   "stock_status_confirmed_at": "2026-06-20T08:12:10.000Z",
+   "estimated_prep_time": null,
+   "estimated_prep_time_last_refreshed_at": null,
+   "menu_parent_id": null,
+   "menu_class_id": null,
+   "stock": null,
+   "is_variation_parent": false,
+   "cost_price": 0,
+   "track_stock": false,
+   "low_stock_alert": null,
+   "sourcing_status": "always_in_stock",
+   "container_name": null,
+   "container_price": null,
+   "container_description": null,
+   "container_volume": null,
+   "parent_menu_name": null,
+   "discount": null,
+   "discounts": [],
+   "discount_price": 950000,
+   "discount_rank": 100,
+   "tags": [
+    {
+     "name": "Breakfast",
+     "id": 2867413
+    },
+    {
+     "name": "African",
+     "id": 2867414
+    },
+    {
+     "name": "Lunch",
+     "id": 2867415
+    }
+   ],
+   "category": {
+    "id": 284831,
+    "name": "Premium Jollof Combo Pack",
+    "is_published": false,
+    "is_general": false
+   },
+   "modifiers": [
+    {
+     "id": 3179366,
+     "name": "Extra",
+     "is_published": true,
+     "minimum_selection": 0,
+     "maximum_selection": 3,
+     "maximum_free_selection": 0,
+     "has_quantity": true,
+     "menugroup_type": "addon",
+     "items": [
+      {
+       "id": 4504687,
+       "name": "Fried Turkey",
+       "price": 4000,
+       "menu_group_id": 3179366,
+       "is_active": true,
+       "menu_id": null,
+       "in_stock": true,
+       "currency": "NGN",
+       "maximum_selection": 3,
+       "minimum_selection": 0,
+       "menu_group_name": "Extra"
+      },
+      {
+       "id": 4504686,
+       "name": "Fried Chicken",
+       "price": 2000,
+       "menu_group_id": 3179366,
+       "is_active": true,
+       "menu_id": null,
+       "in_stock": true,
+       "currency": "NGN",
+       "maximum_selection": 3,
+       "minimum_selection": 0,
+       "menu_group_name": "Extra"
+      },
+      {
+       "id": 4504685,
+       "name": "Extra Portion",
+       "price": 1000,
+       "menu_group_id": 3179366,
+       "is_active": true,
+       "menu_id": null,
+       "in_stock": true,
+       "currency": "NGN",
+       "maximum_selection": 3,
+       "minimum_selection": 0,
+       "menu_group_name": "Extra"
+      }
+     ]
+    }
+   ],
+   "total_required_selection": 0,
+   "images": [
+    {
+     "id": 80258350,
+     "path": "https://files.chowdeck.com/images/2026/2026-06-16/OKTO2G0gAgGtnxEGPZsZT.jpeg",
+     "rank": 1,
+     "menu_id": 4579462
+    }
+   ],
+   "has_active_notification": false
+  },
+  {
+   "id": 4579456,
+   "group_id": 0,
+   "rank": 100,
+   "name": "Premium smokey jollof rice, plantain & chicken",
+   "popular_name": "",
+   "description": "Basmati Jollof Rice served with fried plantain and chicken",
+   "menu_type": null,
+   "in_stock": true,
+   "is_published": true,
+   "is_active": true,
+   "price": 750000,
+   "currency": "NGN",
+   "price_description": "per plate",
+   "created_at": "2026-06-16T10:40:46.000Z",
+   "updated_at": "2026-06-20T08:12:10.000Z",
+   "container_type_id": null,
+   "menu_group_ids": "3179366",
+   "reference": "SKU-107299-365602",
+   "volume_per_portion": "0.00",
+   "maximum_quantity": null,
+   "maximum_quantity_as_side": 0,
+   "size_description": null,
+   "menu_sub_category_id": null,
+   "listing_price_factor": "1.00",
+   "mark_up_price": null,
+   "average_rating": null,
+   "rating_count": 0,
+   "commission_percent": 0,
+   "review_status": null,
+   "reviewed_at": null,
+   "reviewed_by": null,
+   "review_reason": null,
+   "vendor_price": null,
+   "prep_time": null,
+   "existing_menu_ids": null,
+   "order_limits": null,
+   "stock_status_confirmed_at": "2026-06-20T08:12:10.000Z",
+   "estimated_prep_time": null,
+   "estimated_prep_time_last_refreshed_at": null,
+   "menu_parent_id": null,
+   "menu_class_id": null,
+   "stock": null,
+   "is_variation_parent": false,
+   "cost_price": 0,
+   "track_stock": false,
+   "low_stock_alert": null,
+   "sourcing_status": "always_in_stock",
+   "container_name": null,
+   "container_price": null,
+   "container_description": null,
+   "container_volume": null,
+   "parent_menu_name": null,
+   "discount": null,
+   "discounts": [],
+   "discount_price": 750000,
+   "discount_rank": 100,
+   "tags": [
+    {
+     "name": "Breakfast",
+     "id": 2867416
+    },
+    {
+     "name": "Lunch",
+     "id": 2867417
+    },
+    {
+     "name": "African",
+     "id": 2867418
+    }
+   ],
+   "category": {
+    "id": 284831,
+    "name": "Premium Jollof Combo Pack",
+    "is_published": false,
+    "is_general": false
+   },
+   "modifiers": [
+    {
+     "id": 3179366,
+     "name": "Extra",
+     "is_published": true,
+     "minimum_selection": 0,
+     "maximum_selection": 3,
+     "maximum_free_selection": 0,
+     "has_quantity": true,
+     "menugroup_type": "addon",
+     "items": [
+      {
+       "id": 4504687,
+       "name": "Fried Turkey",
+       "price": 4000,
+       "menu_group_id": 3179366,
+       "is_active": true,
+       "menu_id": null,
+       "in_stock": true,
+       "currency": "NGN",
+       "maximum_selection": 3,
+       "minimum_selection": 0,
+       "menu_group_name": "Extra"
+      },
+      {
+       "id": 4504686,
+       "name": "Fried Chicken",
+       "price": 2000,
+       "menu_group_id": 3179366,
+       "is_active": true,
+       "menu_id": null,
+       "in_stock": true,
+       "currency": "NGN",
+       "maximum_selection": 3,
+       "minimum_selection": 0,
+       "menu_group_name": "Extra"
+      },
+      {
+       "id": 4504685,
+       "name": "Extra Portion",
+       "price": 1000,
+       "menu_group_id": 3179366,
+       "is_active": true,
+       "menu_id": null,
+       "in_stock": true,
+       "currency": "NGN",
+       "maximum_selection": 3,
+       "minimum_selection": 0,
+       "menu_group_name": "Extra"
+      }
+     ]
+    }
+   ],
+   "total_required_selection": 0,
+   "images": [
+    {
+     "id": 80258208,
+     "path": "https://files.chowdeck.com/images/2026/2026-06-16/GjYAEvVW06EY7Zatqjw00.jpeg",
+     "rank": 1,
+     "menu_id": 4579456
+    }
+   ],
+   "has_active_notification": false
+  },
+  {
+   "id": 4536596,
+   "group_id": 0,
+   "rank": 100,
+   "name": "Jollof rice, plantain & fish",
+   "popular_name": "",
+   "description": "Basmati Rice",
+   "menu_type": null,
+   "in_stock": true,
+   "is_published": true,
+   "is_active": true,
+   "price": 750000,
+   "currency": "NGN",
+   "price_description": "per plate",
+   "created_at": "2026-06-08T15:30:07.000Z",
+   "updated_at": "2026-06-20T08:12:10.000Z",
+   "container_type_id": 0,
+   "menu_group_ids": "",
+   "reference": "SKU-107299-365602",
+   "volume_per_portion": "0.00",
+   "maximum_quantity": null,
+   "maximum_quantity_as_side": 0,
+   "size_description": null,
+   "menu_sub_category_id": null,
+   "listing_price_factor": "1.00",
+   "mark_up_price": null,
+   "average_rating": null,
+   "rating_count": 0,
+   "commission_percent": 0,
+   "review_status": null,
+   "reviewed_at": null,
+   "reviewed_by": null,
+   "review_reason": null,
+   "vendor_price": null,
+   "prep_time": null,
+   "existing_menu_ids": null,
+   "order_limits": null,
+   "stock_status_confirmed_at": "2026-06-20T08:12:10.000Z",
+   "estimated_prep_time": null,
+   "estimated_prep_time_last_refreshed_at": null,
+   "menu_parent_id": null,
+   "menu_class_id": null,
+   "stock": null,
+   "is_variation_parent": false,
+   "cost_price": 0,
+   "track_stock": false,
+   "low_stock_alert": null,
+   "sourcing_status": "always_in_stock",
+   "container_name": null,
+   "container_price": null,
+   "container_description": null,
+   "container_volume": null,
+   "parent_menu_name": null,
+   "discount": null,
+   "discounts": [],
+   "discount_price": 750000,
+   "discount_rank": 100,
+   "tags": [
+    {
+     "name": "Meal",
+     "id": 2882494
+    }
+   ],
+   "category": {
+    "id": 284831,
+    "name": "Premium Jollof Combo Pack",
+    "is_published": false,
+    "is_general": false
+   },
+   "modifiers": [],
+   "total_required_selection": 0,
+   "images": [
+    {
+     "id": 72124987,
+     "path": "https://files.chowdeck.com/images/2026/2026-06-08/qfua66NvM0yhcmyEWnRiI.jpeg",
+     "rank": 1,
+     "menu_id": 4536596
+    }
+   ],
+   "has_active_notification": false
+  }
+ ],
+ "meta": {
+  "total": 5,
+  "skipped": 0,
+  "perPage": 20,
+  "page": 1,
+  "pageCount": 1,
+  "has_more": false,
+  "next_cursor": null
+ }
+}

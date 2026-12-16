@@ -4,19 +4,31 @@ import { OutputCardList } from '@/components/session/output-card'
 import { SessionThread, SessionThreadFollow } from '@/components/session/session-chat'
 import { Button } from '@/components/ui/button'
 import { Callout, CalloutActions, CalloutContent, CalloutTitle } from '@/components/ui/callout'
-import { messageBlocks, messageText, replyIsThinking } from '../../session-parts'
+import { answeredText, messageBlocks, messageText, replyIsThinking } from '../../session-parts'
 import { CHAT_ERRORS, RETRYABLE_CHAT_ERRORS } from '../chat.constants'
 import type { ChatErrorCode, DocumentCardProps } from '../chat.types'
-import { AgentSteps, AgentThinking } from './agent-steps'
 import { DocumentCard } from '../../documents/components/document-card'
+import { AgentSteps, AgentThinking } from './agent-steps'
+import { ChowdeckConnectCard } from './chowdeck-connect-card'
+import { MealPlanSaved } from './meal-plan-saved'
+import { RecommendationCard } from './recommendation-card'
 
-// Blocks in the order they were written: steps, the cards for what they saved, then text. While
-// the agent thinks with nothing else moving, a thinking line shows where its next words will land.
-function AgentReply({ message, live, activeDocumentId, onOpenDocument }: DocumentCardProps & { message: UIMessage; live: boolean }) {
+// Blocks in the order written: steps, the cards they left, then text. While the agent thinks with nothing
+// else moving, a thinking line shows where its next words will land. `answering`: the message it answers.
+function AgentReply({
+  message,
+  live,
+  answering,
+  activeDocumentId,
+  onOpenDocument,
+}: DocumentCardProps & { message: UIMessage; live: boolean; answering: string | undefined }) {
   return (
     <AgentTurn>
       {messageBlocks(message, live).map((block) => {
         if (block.kind === 'steps') return <AgentSteps key={block.key} steps={block.steps} />
+        if (block.kind === 'recommendation') return <RecommendationCard key={block.key} meals={block.meals} />
+        if (block.kind === 'chowdeck-connect') return <ChowdeckConnectCard key={block.key} reason={block.reason} answering={answering} />
+        if (block.kind === 'meal-plan-saved') return <MealPlanSaved key={block.key} plan={block.plan} />
 
         if (block.kind === 'documents') {
           return (
@@ -92,6 +104,7 @@ export function SessionConversation({
             key={message.id}
             message={message}
             live={working && index === messages.length - 1}
+            answering={answeredText(messages, index)}
             activeDocumentId={activeDocumentId}
             onOpenDocument={onOpenDocument}
           />

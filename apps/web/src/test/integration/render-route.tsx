@@ -70,6 +70,8 @@ export function signInAs({ profile = true, user = TEST_USER }: { profile?: boole
     http.get(apiUrl('/api/chowdeck/connection'), () =>
       HttpResponse.json({ status: 'not-connected', defaultAddress: null, connectedAt: null }),
     ),
+    // No meal plan yet; tests that need one override this.
+    http.get(apiUrl('/api/meal-plans/current'), () => HttpResponse.json({ plan: null })),
   )
 }
 
