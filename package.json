@@ -1,0 +1,19 @@
+{
+  "name": "chowder",
+  "private": true,
+  "license": "AGPL-3.0-only",
+  "scripts": {
+    "dev": "turbo run dev",
+    "dev:https": "CHOWDER_DEV_HTTPS=1 turbo run dev",
+    "dev:claude:cloud": "bash scripts/claude-cloud-setup.sh && turbo run dev",
+    "build": "turbo run build",
+    "test": "turbo run test",
+    "lint": "turbo run lint",
+    "test:integration": "turbo run test:integration",
+    "test:e2e": "pnpm --filter e2e test:e2e"
+  },
+  "devDependencies": {
+    "turbo": "^2.11.13"
+  },
+  "packageManager": "pnpm@10.20.0"
+}

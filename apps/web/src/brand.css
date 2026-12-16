@@ -1,0 +1,25 @@
+/* The brand's colours and typeface. index.css reads from these. */
+
+/* Geist, OFL, from Fontsource. 300 is for the extra-large display figures only. */
+@import "@fontsource/geist/300.css";
+@import "@fontsource/geist/400.css";
+@import "@fontsource/geist/500.css";
+@import "@fontsource/geist/600.css";
+@import "@fontsource/geist/700.css";
+
+:root {
+  /* Azure: primary actions, selections (radios, switches, ticks), the live progress bar and the logo. Nothing else. */
+  --brand-primary: #0074da;
+  --brand-primary-hover: #0062b8;
+  --brand-on-primary: #ffffff;
+
+  /* Selected chips and segments: a pale tint with a deeper blue ink, no border and no check. */
+  --brand-sky-tint: #e3f3fc;
+  --brand-sky-tint-ink: #085a91;
+}
+
+@theme {
+  --font-sans: "Geist", system-ui, -apple-system, "Segoe UI", Roboto, sans-serif;
+  /* Code in chat only. There is no mono label role. */
+  --font-mono: ui-monospace, "SFMono-Regular", Menlo, monospace;
+}
