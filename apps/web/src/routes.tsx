@@ -25,6 +25,7 @@ import { ConfirmAddressPage } from './pages/profile/delivery-addresses/add/confi
 import { AddAddressPage } from './pages/profile/delivery-addresses/add/index.tsx'
 import { DeliveryAddressesPage } from './pages/profile/delivery-addresses/index.tsx'
 import { ConnectedAppsPage } from './pages/profile/connected-apps/index.tsx'
+import { MealPlanPage } from './pages/profile/meal-plan/index.tsx'
 import { PreferencesPage } from './pages/profile/preferences/index.tsx'
 import { ResetPasswordPage } from './pages/reset-password/index.tsx'
 import { SignInPage } from './pages/sign-in/index.tsx'
@@ -57,6 +58,7 @@ export const routes: RouteObject[] = [
           { path: PATHS.profile, Component: ProfilePage },
           { path: PATHS.preferences, Component: PreferencesPage },
           { path: PATHS.connectedApps, Component: ConnectedAppsPage },
+          { path: PATHS.mealPlan, Component: MealPlanPage },
           { path: PATHS.deliveryAddresses, Component: DeliveryAddressesPage },
         ],
       },

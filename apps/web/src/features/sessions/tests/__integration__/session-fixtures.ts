@@ -1,6 +1,8 @@
 import {
   SESSION_LIMITS,
   type ChatResponse,
+  type ChowdeckConnectReason,
+  type Meal,
   type DocumentResponse,
   type NoteDocumentResponse,
   type SavedDocumentRef,
@@ -43,6 +45,50 @@ export function noteReplyMessage(id = 'msg-reply', document: SavedDocumentRef = 
       { type: 'text', text: savedText(document), state: 'done' },
     ],
   }
+}
+
+export const CHOWDECK_PHOTO = 'https://files.chowdeck.com/menu/jollof-bowl.jpg'
+
+export function meal(overrides: Partial<Meal> = {}): Meal {
+  return {
+    title: 'Grilled chicken jollof bowl',
+    restaurant: 'Ember & Leaf',
+    price: 420000,
+    image: CHOWDECK_PHOTO,
+    vendorId: 11,
+    itemId: 21,
+    ...overrides,
+  }
+}
+
+const RECOMMEND_METADATA = { icon: 'bowl', active: 'Picking dishes', done: 'Picked dishes', failed: "Couldn't pick dishes" }
+const CONNECT_METADATA = { icon: 'plug', active: 'Checking Chowdeck', done: 'Checked Chowdeck', failed: "Couldn't check Chowdeck" }
+const PLAN_METADATA = { icon: 'calendar', active: 'Saving your meal plan', done: 'Saved your meal plan', failed: "Couldn't save your meal plan" }
+
+// A stored reply that ran one tool, then said `text`.
+function toolReplyMessage(id: string, tool: string, input: unknown, output: unknown, toolMetadata: unknown, text: string): SessionMessage {
+  return {
+    id,
+    role: 'assistant',
+    parts: [
+      { type: 'step-start' },
+      { type: `tool-${tool}`, toolCallId: `${id}-${tool}`, state: 'output-available', input, output, toolMetadata },
+      { type: 'step-start' },
+      { type: 'text', text, state: 'done' },
+    ],
+  }
+}
+
+export function recommendReplyMessage(meals: Meal[], id = 'msg-recommend'): SessionMessage {
+  return toolReplyMessage(id, 'recommend_meals', { meals }, { ok: true }, RECOMMEND_METADATA, 'Which one should I go for?')
+}
+
+export function connectReplyMessage(reason: ChowdeckConnectReason, id = 'msg-connect'): SessionMessage {
+  return toolReplyMessage(id, 'show_chowdeck_connect', { reason }, { ok: true }, CONNECT_METADATA, 'I need Chowdeck for that.')
+}
+
+export function planReplyMessage(plan: { weekOf: string; total: number }, id = 'msg-plan'): SessionMessage {
+  return toolReplyMessage(id, 'save_meal_plan', {}, { ok: true, plan }, PLAN_METADATA, 'Your week is planned.')
 }
 
 // The chat as the server keeps it: its whole history, of which GET /chat sends the latest page.

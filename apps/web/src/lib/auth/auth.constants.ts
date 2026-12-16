@@ -19,6 +19,7 @@ export const PATHS = {
   profile: '/profile',
   preferences: '/profile/preferences',
   connectedApps: '/profile/connected-apps',
+  mealPlan: '/profile/meal-plan',
   deliveryAddresses: '/profile/delivery-addresses',
   addAddress: '/profile/delivery-addresses/add',
   confirmAddress: '/profile/delivery-addresses/add/confirm',

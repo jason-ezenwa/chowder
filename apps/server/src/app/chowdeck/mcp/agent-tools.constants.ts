@@ -1,0 +1,90 @@
+import type {
+  ChowdeckErrorCode,
+  ToolDisplayMetadata,
+} from '@chowder/contracts';
+import type { AllowedChowdeckTool } from './agent-tools.types';
+
+const SEARCHING_RESTAURANTS: ToolDisplayMetadata = {
+  icon: 'storefront',
+  active: 'Searching restaurants',
+  done: 'Searched restaurants',
+  failed: "Couldn't search restaurants",
+};
+
+const READING_MENU: ToolDisplayMetadata = {
+  icon: 'list',
+  active: 'Reading the menu',
+  done: 'Read the menu',
+  failed: "Couldn't read the menu",
+};
+
+const RESTAURANTS_ONLY = {
+  fixedArgs: { vendor_type: 'restaurant' },
+  note: 'Chowder only searches restaurants, so vendor_type is always restaurant.',
+};
+
+// The only Chowdeck tools the model ever gets, all read-only. Cart, checkout
+// and order tools stay out: later, the app confirms a checkout itself.
+export const ALLOWED_CHOWDECK_TOOLS: Record<string, AllowedChowdeckTool> = {
+  get_saved_addresses: {
+    trim: 'addresses',
+    metadata: {
+      icon: 'map-pin',
+      active: 'Checking your addresses',
+      done: 'Checked your addresses',
+      failed: "Couldn't check your addresses",
+    },
+  },
+  search_restaurants: {
+    trim: 'restaurants',
+    metadata: SEARCHING_RESTAURANTS,
+  },
+  search_vendors: {
+    trim: 'restaurants',
+    ...RESTAURANTS_ONLY,
+    metadata: SEARCHING_RESTAURANTS,
+  },
+  search_products: {
+    trim: 'products',
+    ...RESTAURANTS_ONLY,
+    metadata: {
+      icon: 'storefront',
+      active: 'Searching dishes',
+      done: 'Searched dishes',
+      failed: "Couldn't search dishes",
+    },
+  },
+  get_restaurant_menu: {
+    trim: 'menu',
+    metadata: READING_MENU,
+  },
+  get_vendor_catalog: {
+    trim: 'menu',
+    metadata: READING_MENU,
+  },
+};
+
+// Tool definitions are listed again after this long, or after a refresh.
+export const TOOL_DEFINITIONS_TTL_MS = 10 * 60 * 1000;
+
+// What a failed Chowdeck tool tells the model (`message`) and the chat (`note`).
+export const CHOWDECK_TOOL_FAILURES: Record<
+  Exclude<ChowdeckErrorCode, 'chowdeck-not-connected'>,
+  { message: string; note: string }
+> = {
+  'chowdeck-request-failed': {
+    message:
+      'That step failed on our side. Tell the user and suggest trying again.',
+    note: 'Something went wrong on our side',
+  },
+  'chowdeck-unavailable': {
+    message:
+      "Chowdeck isn't responding. Tell the user and suggest trying again in a moment.",
+    note: "Chowdeck isn't responding",
+  },
+  'chowdeck-reconnect-required': {
+    message:
+      'Chowdeck signed the user out. Offer to reconnect with the reconnect card.',
+    note: 'Chowdeck signed you out',
+  },
+};

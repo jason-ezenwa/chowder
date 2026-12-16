@@ -5,7 +5,7 @@ export type AuthShellProps = {
   back?: string | false
   // Router state for the back link, such as where a multi-step flow started.
   backState?: unknown
-  // The top bar's title, such as "Step 1 of 2".
+  // The top bar's title, such as "Step 1 of 3".
   barTitle?: string
   children: ReactNode
 }

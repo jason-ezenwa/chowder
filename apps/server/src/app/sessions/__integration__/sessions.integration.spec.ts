@@ -518,7 +518,7 @@ describe('Sessions (integration)', () => {
       ]);
     });
 
-    it('asks Sonnet with medium effort, cached system messages, the tools and compaction at 100k', async () => {
+    it('asks the agent model with medium effort, cached system messages, the tools and compaction', async () => {
       const { cookie, userId } = await onboardedUser();
       await start(userId);
       fakeAnthropicApi.reply(textReply('Hello.'));
@@ -529,14 +529,22 @@ describe('Sessions (integration)', () => {
 
       expect(sent.model).toBe(AGENT_MODEL);
       expect(sent.output_config?.effort).toBe('medium');
-      expect(sent.system).toHaveLength(2);
+      expect(sent.system).toHaveLength(3);
       expect(sent.system?.[1].text).toContain('"Diet":["Halal"]');
+      expect(sent.system?.[2].text).toContain('Chowdeck is not connected.');
 
-      for (const block of sent.system ?? []) {
+      // The connection can change between turns, so only the first two are cached.
+      for (const block of sent.system?.slice(0, 2) ?? []) {
         expect(block.cache_control).toEqual({ type: 'ephemeral' });
       }
+      expect(sent.system?.[2].cache_control).toBeUndefined();
 
-      expect(sent.tools?.map(({ name }) => name).sort()).toEqual(['save_note']);
+      expect(sent.tools?.map(({ name }) => name).sort()).toEqual([
+        'recommend_meals',
+        'save_meal_plan',
+        'save_note',
+        'show_chowdeck_connect',
+      ]);
 
       expect(sent.tool_choice).toEqual({ type: 'auto' });
 

@@ -22,6 +22,8 @@ import {
 } from 'ai';
 import type { ServerResponse } from 'node:http';
 import { ANTHROPIC } from '../../ai/ai.constants';
+import { McpClientService } from '../../chowdeck/mcp/mcp-client.service';
+import type { ChowdeckTurn } from '../../chowdeck/mcp/agent-tools.types';
 import { errorName } from '../../common/error-name';
 import { ProfileService } from '../../profile/profile.service';
 import { MessageUsage } from '../message.schema';
@@ -40,7 +42,11 @@ import {
   REPLY_FAILED_TEXT,
 } from './agent.constants';
 import type { RunningTurn, TurnFailure, TurnResult } from './agent.types';
-import { droppedThinking, profileSystemMessage } from './agent.utils';
+import {
+  droppedThinking,
+  profileSystemMessage,
+  turnSystemMessage,
+} from './agent.utils';
 
 const generateMessageId = createIdGenerator({ prefix: 'msg', size: 16 });
 
@@ -61,6 +67,12 @@ function closeAfter(
       }
     },
   });
+}
+
+// Closes the turn's Chowdeck client, whenever and however its opening ends.
+async function closeChowdeck(opening: Promise<ChowdeckTurn>): Promise<void> {
+  const chowdeck = await opening.catch(() => null);
+  if (chowdeck?.status === 'connected') await chowdeck.close();
 }
 
 // Something the user sees: text other than a compaction summary, or a tool step.
@@ -85,6 +97,7 @@ export class AgentService {
     private readonly sessionsService: SessionsService,
     private readonly profileService: ProfileService,
     private readonly agentToolsFactory: AgentToolsFactory,
+    private readonly mcpClientService: McpClientService,
   ) {}
 
   // Streams the reply to `response` while consuming a copy here, so the
@@ -96,6 +109,7 @@ export class AgentService {
     let settled: Promise<TurnFailure | null> | undefined;
     const stop = new AbortController();
     let markDone!: () => void;
+    let opening: Promise<ChowdeckTurn> | undefined;
 
     const done = new Promise<void>((resolve) => {
       markDone = resolve;
@@ -107,14 +121,22 @@ export class AgentService {
     try {
       this.logger.log('Agent turn started', context);
 
-      const history = await this.sessionsService.turnHistory(turn);
-      const tools = this.agentToolsFactory.build(context);
+      opening = this.mcpClientService.toolsFor(context);
+      const [history, chowdeck] = await Promise.all([
+        this.sessionsService.turnHistory(turn),
+        opening,
+      ]);
+      const tools = this.agentToolsFactory.build(
+        context,
+        turn.messageId,
+        chowdeck.status === 'connected' ? chowdeck.tools : {},
+      );
 
       let stopReason: string | undefined;
 
       const result = streamText({
         model: this.anthropic(AGENT_MODEL),
-        instructions: await this.systemMessages(turn),
+        instructions: await this.systemMessages(turn, chowdeck),
         messages: await convertToModelMessages(history, { tools }),
         tools,
         toolChoice: 'auto',
@@ -204,6 +226,7 @@ export class AgentService {
 
       if (!response.headersSent) response.writeHead(500).end();
     } finally {
+      if (opening) await closeChowdeck(opening);
       if (!settled) await this.sessionsService.releaseTurn(turn);
 
       if (this.running.get(turn.sessionId) === running) {
@@ -311,9 +334,11 @@ export class AgentService {
     return reply?.parts.some(isAnswerPart) ? null : 'empty-reply';
   }
 
-  // Static prompt, then the profile, each with its own cache marker.
+  // Static prompt, then the profile, each with its own cache marker, then
+  // today's date and the Chowdeck connection, which change between turns.
   private async systemMessages(
     turn: ClaimedTurn,
+    chowdeck: ChowdeckTurn,
   ): Promise<SystemModelMessage[]> {
     const profile = await this.profileService.findByUserId(turn.userId);
 
@@ -326,6 +351,7 @@ export class AgentService {
         content: profileSystemMessage(profile),
         providerOptions: CACHED,
       },
+      { role: 'system', content: turnSystemMessage(new Date(), chowdeck) },
     ];
   }
 

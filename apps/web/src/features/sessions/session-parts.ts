@@ -1,7 +1,16 @@
-import { isDocumentKind, isOneOf, TOOL_ICONS, type DocumentKind, type SavedDocumentRef, type SessionMessage } from '@chowder/contracts'
+import {
+  isDocumentKind,
+  isOneOf,
+  recommendMealsInputSchema,
+  showChowdeckConnectInputSchema,
+  TOOL_ICONS,
+  type DocumentKind,
+  type SavedDocumentRef,
+  type SessionMessage,
+} from '@chowder/contracts'
 import { isTextUIPart, isToolUIPart, type UIMessage } from 'ai'
-import { FALLBACK_TOOL_STEP, RUNNING_STATES, TOOL_ICON_COMPONENTS, UNFINISHED_STEP_NOTE } from './sessions.constants'
-import type { DocumentAnnouncement, MessageBlock, Part, ToolPart, ToolStep } from './sessions.types'
+import { CARD_TOOL_PARTS, FALLBACK_TOOL_STEP, RUNNING_STATES, TOOL_ICON_COMPONENTS, UNFINISHED_STEP_NOTE } from './sessions.constants'
+import type { CardBlock, DocumentAnnouncement, MessageBlock, Part, SavedMealPlan, ToolPart, ToolStep } from './sessions.types'
 
 export function isRecord(value: unknown): value is Record<string, unknown> {
   return typeof value === 'object' && value !== null && !Array.isArray(value)
@@ -43,22 +52,49 @@ export function toolStepFor(part: ToolPart, live: boolean): ToolStep {
   }
 }
 
-// Text parts become messages; consecutive tool calls share one list of steps, followed by the documents
-// they saved, in the order written. Reasoning and the rest are left out. `live`: the reply is streaming.
+// `save_meal_plan`'s plan, from an `ok: true` output only.
+function savedPlanFrom(output: unknown): SavedMealPlan | null {
+  if (!isRecord(output) || output.ok !== true || !isRecord(output.plan)) return null
+
+  const { weekOf, total } = output.plan
+  return typeof weekOf === 'string' && typeof total === 'number' ? { weekOf, total } : null
+}
+
+// The card a tool part draws once its input has arrived, or once it has finished for a saved document.
+function cardFrom(part: ToolPart, key: string): CardBlock | null {
+  if (part.type === CARD_TOOL_PARTS.recommendMeals && part.state !== 'input-streaming') {
+    const input = recommendMealsInputSchema.safeParse(part.input)
+    return input.success ? { kind: 'recommendation', key, meals: input.data.meals } : null
+  }
+
+  if (part.type === CARD_TOOL_PARTS.showChowdeckConnect && part.state !== 'input-streaming') {
+    const input = showChowdeckConnectInputSchema.safeParse(part.input)
+    return input.success ? { kind: 'chowdeck-connect', key, reason: input.data.reason } : null
+  }
+
+  if (part.type === CARD_TOOL_PARTS.saveMealPlan && part.state === 'output-available') {
+    const plan = savedPlanFrom(part.output)
+    return plan ? { kind: 'meal-plan-saved', key, plan } : null
+  }
+
+  return null
+}
+
+// Text parts become messages; consecutive tool calls share one list of steps, followed by the cards they
+// left in the order written, documents saved in a row sharing one. Reasoning is left out. `live`: streaming.
 export function messageBlocks(message: UIMessage, live = false): MessageBlock[] {
   const blocks: MessageBlock[] = []
-  let saved: DocumentAnnouncement[] = []
+  let cards: CardBlock[] = []
 
-  const flushDocuments = (index: number) => {
-    if (saved.length === 0) return
-    blocks.push({ kind: 'documents', key: `${message.id}-${index}-documents`, documents: saved })
-    saved = []
+  const flushCards = () => {
+    blocks.push(...cards)
+    cards = []
   }
 
   message.parts.forEach((part, index) => {
     if (isTextUIPart(part)) {
       if (!isCompaction(part) && part.text.trim()) {
-        flushDocuments(index)
+        flushCards()
         blocks.push({ kind: 'text', key: `${message.id}-${index}`, text: part.text })
       }
 
@@ -74,10 +110,20 @@ export function messageBlocks(message: UIMessage, live = false): MessageBlock[] 
     else blocks.push({ kind: 'steps', key: `${message.id}-${index}`, steps: [step] })
 
     const document = documentFrom(part)
-    if (document) saved.push({ ...document, messageId: message.id })
+    const lastCard = cards.at(-1)
+
+    if (document) {
+      const announcement = { ...document, messageId: message.id }
+
+      if (lastCard?.kind === 'documents') lastCard.documents.push(announcement)
+      else cards.push({ kind: 'documents', key: `${message.id}-${index}-documents`, documents: [announcement] })
+    }
+
+    const card = cardFrom(part, `${message.id}-${index}-card`)
+    if (card) cards.push(card)
   })
 
-  flushDocuments(message.parts.length)
+  flushCards()
   return blocks
 }
 
@@ -126,6 +172,12 @@ export function messageText(message: UIMessage): string {
     .filter(isTextUIPart)
     .map((part) => part.text)
     .join('')
+}
+
+// The text of the user's message a reply answers: the last one before it.
+export function answeredText(messages: UIMessage[], replyIndex: number): string | undefined {
+  const asked = messages.slice(0, replyIndex).findLast((message) => message.role === 'user')
+  return asked ? messageText(asked) : undefined
 }
 
 // What's shown before the latest page's first message, then the page; the page alone if it starts past

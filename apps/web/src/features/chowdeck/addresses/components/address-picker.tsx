@@ -4,7 +4,7 @@ import { useState } from 'react'
 import { useLocation, useNavigate } from 'react-router'
 import { Button } from '@/components/ui/button'
 import { PATHS } from '@/lib/auth/auth.constants'
-import { addressPickerPath, afterAddressPicked } from '../../chowdeck.utils'
+import { addressPickerPath, afterAddressPicked, exitState, forgetChatPrefill } from '../../chowdeck.utils'
 import { useConnection } from '../../hooks/use-connection'
 import type { AddFlowState, AddressPickerProps } from '../addresses.types'
 import { addedAddressIdFrom, initialSelection } from '../addresses.utils'
@@ -13,7 +13,8 @@ import { useSetDefaultAddress } from '../hooks/use-set-default-address'
 import { AddressesError } from './addresses-error'
 import { SavedAddressOptions } from './saved-address-options'
 
-// "Where should food go?": the last step of connecting, which saves the default address.
+// "Where should food go?": the last step of connecting, which saves the default address. Back in the chat,
+// the composer opens with the message the connect card answered.
 export function AddressPicker({ returnTo }: AddressPickerProps) {
   const navigate = useNavigate()
   const location = useLocation()
@@ -67,7 +68,15 @@ export function AddressPicker({ returnTo }: AddressPickerProps) {
           disabled={selected === null}
           loading={saving}
           onClick={() => {
-            if (selected !== null) saveDefault(selected, { onSuccess: () => navigate(next.to) })
+            if (selected === null) return
+
+            saveDefault(selected, {
+              onSuccess: () => {
+                const state = exitState(returnTo)
+                forgetChatPrefill()
+                void navigate(next.to, { state })
+              },
+            })
           }}
         >
           {next.label}

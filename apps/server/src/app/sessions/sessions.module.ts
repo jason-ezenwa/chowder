@@ -1,6 +1,8 @@
 import { Module } from '@nestjs/common';
 import { MongooseModule } from '@nestjs/mongoose';
 import { AiModule } from '../ai/ai.module';
+import { ChowdeckModule } from '../chowdeck/chowdeck.module';
+import { MealPlansModule } from '../meal-plans/meal-plans.module';
 import { DocumentsModule } from '../documents/documents.module';
 import { ProfileGateModule } from '../profile/profile-gate.module';
 import { ProfileModule } from '../profile/profile.module';
@@ -20,7 +22,9 @@ import { UsageController } from './usage.controller';
       { name: Message.name, schema: MessageSchema },
     ]),
     AiModule,
+    ChowdeckModule,
     DocumentsModule,
+    MealPlansModule,
     ProfileGateModule,
     ProfileModule,
   ],

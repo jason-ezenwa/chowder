@@ -1,0 +1,884 @@
+{
+ "data": [
+  {
+   "id": 145228,
+   "name": "Mori Alase",
+   "slug": "mori-alaselekkinpscwz",
+   "logo_url": "https://files.chowdeck.com/images/2026/2026-02-26/bF6V8X9xafHyeOcUaLRLo.png",
+   "cover_images": [
+    {
+     "path": "https://files.chowdeck.com/images/2026/2026-02-26/XThXfAeTST5frsEWk46Mg.png",
+     "original_filename": ""
+    }
+   ],
+   "vendor_type": "restaurant",
+   "vendor_class": "instant_preorder",
+   "average_rating": "5.00",
+   "number_of_rating": 1,
+   "location": "Lekki",
+   "minimum_order_amount": 0,
+   "currency": "NGN",
+   "is_liked": 0,
+   "offers_pickup": false,
+   "likes": 5,
+   "liked_by_customer": 0,
+   "is_open": false,
+   "available_hours": {
+    "default": {
+     "opening": "1439",
+     "closing": "2300"
+    }
+   },
+   "preorder_configuration": {
+    "cutoff_order_time": "1730",
+    "menu_ready_time": "1715"
+   },
+   "tag": [
+    "Jollof rice",
+    "Smoothies",
+    "Events",
+    "Pasta",
+    "Dinner",
+    "Lunch",
+    "Breakfast",
+    "Party",
+    "Drinks"
+   ],
+   "discounts": [],
+   "discount_text": "",
+   "is_chowpass_vendor": true,
+   "is_temporarily_unavailable": false,
+   "temporarily_unavailable_tag": "Kitchen is full",
+   "opening_time_text": "Opens tomorrow at 2:39pm",
+   "can_pre_order": true,
+   "current_is_open_state": 0,
+   "delivery_price": 120000,
+   "minimum_delivery_time": 16,
+   "maximum_delivery_time": 26,
+   "distance": 1.5,
+   "registration_status": {
+    "basic_information": 1,
+    "bank_information": 1,
+    "incorporation_information": 1,
+    "signed_sla": 1,
+    "verify_business_information": 1,
+    "verify_phone": 1,
+    "operational_information": 1,
+    "menu_information": 1
+   },
+   "verification_status": "verified",
+   "is_shopper": false,
+   "free_gift_config": {
+    "enabled": false
+   },
+   "products": [
+    {
+     "id": 3568096,
+     "vendor_id": 145228,
+     "group_id": 0,
+     "rank": 100,
+     "name": "3Ltr Jollof rice with Turkey ",
+     "popular_name": "",
+     "description": "3 Liter Jollof rice with 3 Big Turkey that can serve 5- 6 person ",
+     "menu_type": null,
+     "in_stock": true,
+     "is_published": true,
+     "is_active": true,
+     "price": 4200000,
+     "currency": "NGN",
+     "price_description": "3 Liters ",
+     "created_at": "2026-03-09T10:08:33.000Z",
+     "updated_at": "2026-10-30T22:22:48.000Z",
+     "container_type_id": null,
+     "menu_group_ids": null,
+     "reference": "SKU-145228-6VPBVWXXX9",
+     "volume_per_portion": "0.00",
+     "maximum_quantity": null,
+     "maximum_quantity_as_side": 0,
+     "size_description": null,
+     "menu_sub_category_id": null,
+     "listing_price_factor": "1.00",
+     "mark_up_price": null,
+     "average_rating": null,
+     "rating_count": 0,
+     "commission_percent": 0,
+     "review_status": null,
+     "reviewed_at": null,
+     "reviewed_by": null,
+     "review_reason": null,
+     "vendor_price": null,
+     "prep_time": null,
+     "existing_menu_ids": null,
+     "order_limits": null,
+     "stock_status_confirmed_at": "2026-10-30T22:22:48.000Z",
+     "estimated_prep_time": null,
+     "estimated_prep_time_last_refreshed_at": null,
+     "menu_parent_id": null,
+     "menu_class_id": null,
+     "stock": null,
+     "is_variation_parent": false,
+     "cost_price": null,
+     "track_stock": false,
+     "low_stock_alert": null,
+     "sourcing_status": "always_in_stock",
+     "images": [
+      {
+       "id": 30271788,
+       "path": "https://files.chowdeck.com/images/2026/2026-03-09/JXKAia68NUY2eUDsZOFKh.png",
+       "rank": 1,
+       "menu_id": 3568096
+      }
+     ],
+     "tags": [
+      {
+       "name": "meal",
+       "id": 2253091
+      }
+     ],
+     "category": {
+      "id": 217056
+     }
+    },
+    {
+     "id": 4606891,
+     "vendor_id": 145228,
+     "group_id": 0,
+     "rank": 100,
+     "name": "Jollof",
+     "popular_name": "",
+     "description": "Jollof rice",
+     "menu_type": null,
+     "in_stock": true,
+     "is_published": true,
+     "is_active": true,
+     "price": 80000,
+     "currency": "NGN",
+     "price_description": "Per portion ",
+     "created_at": "2026-06-21T11:21:31.000Z",
+     "updated_at": "2026-10-30T22:22:48.000Z",
+     "container_type_id": null,
+     "menu_group_ids": null,
+     "reference": "SKU-145228-A42P38R78H",
+     "volume_per_portion": "0.00",
+     "maximum_quantity": null,
+     "maximum_quantity_as_side": 0,
+     "size_description": null,
+     "menu_sub_category_id": null,
+     "listing_price_factor": "1.00",
+     "mark_up_price": null,
+     "average_rating": null,
+     "rating_count": 0,
+     "commission_percent": 0,
+     "review_status": null,
+     "reviewed_at": null,
+     "reviewed_by": null,
+     "review_reason": null,
+     "vendor_price": null,
+     "prep_time": null,
+     "existing_menu_ids": null,
+     "order_limits": null,
+     "stock_status_confirmed_at": "2026-10-30T22:22:48.000Z",
+     "estimated_prep_time": null,
+     "estimated_prep_time_last_refreshed_at": null,
+     "menu_parent_id": null,
+     "menu_class_id": null,
+     "stock": null,
+     "is_variation_parent": false,
+     "cost_price": 80000,
+     "track_stock": false,
+     "low_stock_alert": null,
+     "sourcing_status": "always_in_stock",
+     "images": [
+      {
+       "id": 85327581,
+       "path": "https://files.chowdeck.com/images/2026/2026-06-21/mDYAkuOAGe45dKtT1qquI.png",
+       "rank": 1,
+       "menu_id": 4606891
+      }
+     ],
+     "tags": [
+      {
+       "name": "meal",
+       "id": 2890856
+      }
+     ],
+     "category": {
+      "id": 217056
+     }
+    }
+   ]
+  },
+  {
+   "id": 175002,
+   "name": "Mori Alase ",
+   "slug": "mori-alaselekkinvj9yq",
+   "logo_url": "https://files.chowdeck.com/images/2026/2026-02-26/bF6V8X9xafHyeOcUaLRLo.png",
+   "cover_images": [
+    {
+     "path": "https://files.chowdeck.com/images/2026/2026-02-26/XThXfAeTST5frsEWk46Mg.png",
+     "original_filename": ""
+    }
+   ],
+   "vendor_type": "restaurant",
+   "vendor_class": "instant_preorder",
+   "average_rating": "5.00",
+   "number_of_rating": 1,
+   "location": "Lekki",
+   "minimum_order_amount": 0,
+   "currency": "NGN",
+   "is_liked": 0,
+   "offers_pickup": false,
+   "likes": 2,
+   "liked_by_customer": 0,
+   "is_open": true,
+   "available_hours": {
+    "default": {
+     "opening": "1439",
+     "closing": "2300",
+     "is_open": true
+    }
+   },
+   "preorder_configuration": {
+    "cutoff_order_time": "1500",
+    "menu_ready_time": "1500"
+   },
+   "tag": [
+    "Jollof rice",
+    "Smoothies",
+    "Events",
+    "Pasta",
+    "Dinner",
+    "Lunch",
+    "Breakfast",
+    "Party",
+    "Drinks"
+   ],
+   "discounts": [],
+   "discount_text": "",
+   "is_chowpass_vendor": true,
+   "is_temporarily_unavailable": false,
+   "temporarily_unavailable_tag": "Kitchen is full",
+   "opening_time_text": null,
+   "can_pre_order": true,
+   "current_is_open_state": 1,
+   "delivery_price": 120000,
+   "minimum_delivery_time": 71,
+   "maximum_delivery_time": 81,
+   "distance": 1.5,
+   "registration_status": {
+    "basic_information": 1,
+    "bank_information": 1,
+    "incorporation_information": 1,
+    "signed_sla": 1,
+    "verify_business_information": 1,
+    "verify_phone": 1,
+    "operational_information": 1,
+    "menu_information": 1
+   },
+   "verification_status": "verified",
+   "is_shopper": false,
+   "free_gift_config": {
+    "enabled": false
+   },
+   "products": [
+    {
+     "id": 5908032,
+     "vendor_id": 175002,
+     "group_id": 0,
+     "rank": 100,
+     "name": "Jollof",
+     "popular_name": "",
+     "description": "Jollof rice",
+     "menu_type": null,
+     "in_stock": true,
+     "is_published": true,
+     "is_active": true,
+     "price": 80000,
+     "currency": "NGN",
+     "price_description": "Per portion ",
+     "created_at": "2026-10-15T15:52:51.000Z",
+     "updated_at": "2026-11-01T13:39:19.000Z",
+     "container_type_id": null,
+     "menu_group_ids": null,
+     "reference": "SKU-145228-A42P38R78H",
+     "volume_per_portion": "0.00",
+     "maximum_quantity": null,
+     "maximum_quantity_as_side": 0,
+     "size_description": null,
+     "menu_sub_category_id": null,
+     "listing_price_factor": "1.00",
+     "mark_up_price": null,
+     "average_rating": null,
+     "rating_count": 0,
+     "commission_percent": 0,
+     "review_status": null,
+     "reviewed_at": null,
+     "reviewed_by": null,
+     "review_reason": null,
+     "vendor_price": null,
+     "prep_time": null,
+     "existing_menu_ids": null,
+     "order_limits": null,
+     "stock_status_confirmed_at": "2026-11-01T13:39:19.000Z",
+     "estimated_prep_time": null,
+     "estimated_prep_time_last_refreshed_at": null,
+     "menu_parent_id": null,
+     "menu_class_id": null,
+     "stock": null,
+     "is_variation_parent": false,
+     "cost_price": 80000,
+     "track_stock": false,
+     "low_stock_alert": null,
+     "sourcing_status": "always_in_stock",
+     "images": [
+      {
+       "id": 148958974,
+       "path": "https://files.chowdeck.com/images/2026/2026-06-21/mDYAkuOAGe45dKtT1qquI.png",
+       "rank": 1,
+       "menu_id": 5908032
+      }
+     ],
+     "tags": [],
+     "category": {
+      "id": 379697
+     }
+    },
+    {
+     "id": 5908039,
+     "vendor_id": 175002,
+     "group_id": 0,
+     "rank": 100,
+     "name": "3Ltr Jollof rice with Turkey ",
+     "popular_name": "",
+     "description": "3 Liter Jollof rice with 3 Big Turkey that can serve 5- 6 person ",
+     "menu_type": null,
+     "in_stock": true,
+     "is_published": true,
+     "is_active": true,
+     "price": 4200000,
+     "currency": "NGN",
+     "price_description": "3 Liters ",
+     "created_at": "2026-10-15T15:52:51.000Z",
+     "updated_at": "2026-11-01T13:39:19.000Z",
+     "container_type_id": null,
+     "menu_group_ids": null,
+     "reference": "SKU-145228-6VPBVWXXX9",
+     "volume_per_portion": "0.00",
+     "maximum_quantity": null,
+     "maximum_quantity_as_side": 0,
+     "size_description": null,
+     "menu_sub_category_id": null,
+     "listing_price_factor": "1.00",
+     "mark_up_price": null,
+     "average_rating": null,
+     "rating_count": 0,
+     "commission_percent": 0,
+     "review_status": null,
+     "reviewed_at": null,
+     "reviewed_by": null,
+     "review_reason": null,
+     "vendor_price": null,
+     "prep_time": null,
+     "existing_menu_ids": null,
+     "order_limits": null,
+     "stock_status_confirmed_at": "2026-11-01T13:39:19.000Z",
+     "estimated_prep_time": null,
+     "estimated_prep_time_last_refreshed_at": null,
+     "menu_parent_id": null,
+     "menu_class_id": null,
+     "stock": null,
+     "is_variation_parent": false,
+     "cost_price": null,
+     "track_stock": false,
+     "low_stock_alert": null,
+     "sourcing_status": "always_in_stock",
+     "images": [
+      {
+       "id": 148958967,
+       "path": "https://files.chowdeck.com/images/2026/2026-03-09/JXKAia68NUY2eUDsZOFKh.png",
+       "rank": 1,
+       "menu_id": 5908039
+      }
+     ],
+     "tags": [],
+     "category": {
+      "id": 379697
+     }
+    },
+    {
+     "id": 5908041,
+     "vendor_id": 175002,
+     "group_id": 0,
+     "rank": 100,
+     "name": "Jollof rice with Chicken",
+     "popular_name": "",
+     "description": "3 Liters smokey Jollof rice with 3 big Chicken",
+     "menu_type": null,
+     "in_stock": true,
+     "is_published": true,
+     "is_active": true,
+     "price": 3700000,
+     "currency": "NGN",
+     "price_description": "37000",
+     "created_at": "2026-10-15T15:52:51.000Z",
+     "updated_at": "2026-11-01T13:39:19.000Z",
+     "container_type_id": null,
+     "menu_group_ids": null,
+     "reference": "SKU-145228-AHPACB2K1E",
+     "volume_per_portion": "0.00",
+     "maximum_quantity": null,
+     "maximum_quantity_as_side": 0,
+     "size_description": null,
+     "menu_sub_category_id": null,
+     "listing_price_factor": "1.00",
+     "mark_up_price": null,
+     "average_rating": null,
+     "rating_count": 0,
+     "commission_percent": 0,
+     "review_status": null,
+     "reviewed_at": null,
+     "reviewed_by": null,
+     "review_reason": null,
+     "vendor_price": null,
+     "prep_time": null,
+     "existing_menu_ids": null,
+     "order_limits": null,
+     "stock_status_confirmed_at": "2026-11-01T13:39:19.000Z",
+     "estimated_prep_time": null,
+     "estimated_prep_time_last_refreshed_at": null,
+     "menu_parent_id": null,
+     "menu_class_id": null,
+     "stock": null,
+     "is_variation_parent": false,
+     "cost_price": 0,
+     "track_stock": false,
+     "low_stock_alert": null,
+     "sourcing_status": "always_in_stock",
+     "images": [
+      {
+       "id": 148958965,
+       "path": "https://files.chowdeck.com/images/2026/2026-03-09/YMexNZCLTFba3zNgt3XQw.png",
+       "rank": 0,
+       "menu_id": 5908041
+      }
+     ],
+     "tags": [],
+     "category": {
+      "id": 379697
+     }
+    }
+   ]
+  },
+  {
+   "id": 145374,
+   "name": "foodnrolls247",
+   "slug": "foodnrolls-247eti-osady8xv3",
+   "logo_url": "https://files.chowdeck.com/images/2026/2026-02-14/G4skC2Zw7PUOq911nfCXD.png",
+   "cover_images": [
+    {
+     "path": "https://files.chowdeck.com/images/2026/2026-02-16/ceqweJ0T7qzxjOtD1Prb3.png",
+     "original_filename": ""
+    }
+   ],
+   "vendor_type": "restaurant",
+   "vendor_class": "preorder",
+   "average_rating": "5.00",
+   "number_of_rating": 1,
+   "location": "Lekki",
+   "minimum_order_amount": 0,
+   "currency": "NGN",
+   "is_liked": 0,
+   "offers_pickup": false,
+   "likes": 4,
+   "liked_by_customer": 0,
+   "is_open": true,
+   "available_hours": {
+    "default": {
+     "opening": 900,
+     "closing": "2300",
+     "is_open": true
+    },
+    "monday": {
+     "opening": "0900",
+     "closing": "2300",
+     "is_open": true
+    },
+    "tuesday": {
+     "opening": 900,
+     "closing": "2300",
+     "is_open": true
+    },
+    "wednesday": {
+     "opening": 900,
+     "closing": "2300",
+     "is_open": true
+    },
+    "thursday": {
+     "opening": 900,
+     "closing": "2300",
+     "is_open": true
+    },
+    "friday": {
+     "opening": 900,
+     "closing": "2300",
+     "is_open": true
+    },
+    "saturday": {
+     "opening": 900,
+     "closing": "2300",
+     "is_open": true
+    },
+    "sunday": {
+     "opening": 900,
+     "closing": "2300",
+     "is_open": true
+    }
+   },
+   "preorder_configuration": {
+    "cutoff_order_time": "1900",
+    "menu_ready_time": "0900"
+   },
+   "tag": [
+    "Fluffy waffles",
+    "Jollof rice",
+    "Fresh garden salad",
+    "Pasta",
+    "Breakfast",
+    "Lunch",
+    "Dinner"
+   ],
+   "discounts": [],
+   "discount_text": "",
+   "is_chowpass_vendor": true,
+   "is_temporarily_unavailable": false,
+   "temporarily_unavailable_tag": "Kitchen is full",
+   "opening_time_text": null,
+   "can_pre_order": true,
+   "current_is_open_state": 1,
+   "delivery_price": 100000,
+   "minimum_delivery_time": 11,
+   "maximum_delivery_time": 21,
+   "distance": 1.5,
+   "registration_status": {
+    "basic_information": 1,
+    "bank_information": 1,
+    "incorporation_information": 1,
+    "signed_sla": 1,
+    "verify_phone": 1,
+    "verify_business_information": 0,
+    "operational_information": 1,
+    "menu_information": 1
+   },
+   "verification_status": "awaiting",
+   "is_shopper": false,
+   "free_gift_config": {
+    "enabled": false
+   },
+   "products": [
+    {
+     "id": 3475360,
+     "vendor_id": 145374,
+     "group_id": 0,
+     "rank": 100,
+     "name": "foodnrolls247 smoky jollof rice ",
+     "popular_name": "",
+     "description": "“Rich, smoky jollof rice served with perfectly fried juicy chicken. Perfect for Iftar!”",
+     "menu_type": null,
+     "in_stock": true,
+     "is_published": true,
+     "is_active": true,
+     "price": 850000,
+     "currency": "NGN",
+     "price_description": "Signature Jollof Rice Combo-per plate ",
+     "created_at": "2026-02-27T08:30:30.000Z",
+     "updated_at": "2026-03-23T01:23:33.000Z",
+     "container_type_id": 31278,
+     "menu_group_ids": "1574421",
+     "reference": "SKU-144858-BBTPYAHA3T",
+     "volume_per_portion": "0.00",
+     "maximum_quantity": null,
+     "maximum_quantity_as_side": 0,
+     "size_description": null,
+     "menu_sub_category_id": null,
+     "listing_price_factor": "1.00",
+     "mark_up_price": null,
+     "average_rating": null,
+     "rating_count": 0,
+     "commission_percent": 0,
+     "review_status": null,
+     "reviewed_at": null,
+     "reviewed_by": null,
+     "review_reason": null,
+     "vendor_price": null,
+     "prep_time": null,
+     "existing_menu_ids": null,
+     "order_limits": null,
+     "stock_status_confirmed_at": "2026-03-03T09:44:23.000Z",
+     "estimated_prep_time": null,
+     "estimated_prep_time_last_refreshed_at": null,
+     "menu_parent_id": null,
+     "menu_class_id": null,
+     "stock": null,
+     "is_variation_parent": false,
+     "cost_price": null,
+     "track_stock": false,
+     "low_stock_alert": null,
+     "sourcing_status": "always_in_stock",
+     "images": [
+      {
+       "id": 29510219,
+       "path": "https://files.chowdeck.com/images/2026/2026-02-26/LzSMsELolSKUkSL5Ytm0z.png",
+       "rank": 1,
+       "menu_id": 3475360
+      }
+     ],
+     "tags": [
+      {
+       "name": "Meal",
+       "id": 2373550
+      }
+     ],
+     "category": {
+      "id": 217754
+     }
+    }
+   ]
+  },
+  {
+   "id": 159032,
+   "name": "The Jollof Box",
+   "slug": "the-jollof-boxlekkie8xg4n",
+   "logo_url": "https://files.chowdeck.com/images/2026/2026-06-08/isEQzgMfv5E8l98wDaiyC.jpeg",
+   "cover_images": [
+    {
+     "path": "https://files.chowdeck.com/images/2026/2026-06-08/GzSYWaiJLkHAIB2dI91kO.jpeg"
+    }
+   ],
+   "vendor_type": "restaurant",
+   "vendor_class": "instant",
+   "average_rating": "5.00",
+   "number_of_rating": 1,
+   "location": "Lekki",
+   "minimum_order_amount": 0,
+   "currency": "NGN",
+   "is_liked": 0,
+   "offers_pickup": false,
+   "likes": 4,
+   "liked_by_customer": 0,
+   "is_open": false,
+   "available_hours": {
+    "default": {
+     "opening": "0900",
+     "closing": "2359",
+     "is_open": true
+    },
+    "monday": {
+     "opening": "0900",
+     "closing": "1730",
+     "is_open": true
+    },
+    "tuesday": {
+     "opening": "0000",
+     "closing": "0001",
+     "is_open": false
+    },
+    "wednesday": {
+     "opening": "0000",
+     "closing": "0001",
+     "is_open": false
+    },
+    "thursday": {
+     "opening": "0000",
+     "closing": "0001",
+     "is_open": false
+    },
+    "friday": {
+     "opening": "0000",
+     "closing": "0001",
+     "is_open": false
+    },
+    "saturday": {
+     "opening": "0000",
+     "closing": "0000",
+     "is_open": false
+    },
+    "sunday": {
+     "opening": "0000",
+     "closing": "0000",
+     "is_open": false
+    },
+    "Friday": {
+     "opening": "1000",
+     "closing": "1800"
+    },
+    "Saturday": {
+     "opening": "1000",
+     "closing": "1800"
+    }
+   },
+   "preorder_configuration": {},
+   "tag": [
+    "Breakfast",
+    "Lunch",
+    "Dinner"
+   ],
+   "discounts": [],
+   "discount_text": "",
+   "is_chowpass_vendor": true,
+   "is_temporarily_unavailable": false,
+   "temporarily_unavailable_tag": "Kitchen is full",
+   "opening_time_text": "Opens tomorrow at 12:00am",
+   "can_pre_order": false,
+   "current_is_open_state": 0,
+   "delivery_price": 150000,
+   "minimum_delivery_time": 11,
+   "maximum_delivery_time": 21,
+   "distance": 1.5,
+   "registration_status": {
+    "basic_information": 1,
+    "bank_information": 1,
+    "incorporation_information": 1,
+    "signed_sla": 1,
+    "verify_business_information": 1,
+    "verify_phone": 1,
+    "operational_information": 1,
+    "menu_information": 1
+   },
+   "verification_status": "verified",
+   "is_shopper": false,
+   "free_gift_config": {
+    "enabled": false
+   },
+   "products": []
+  },
+  {
+   "id": 141062,
+   "name": "Rangohot Restaurant/ Jollof Capital",
+   "slug": "rango-restaurant-jollof-capital-lekki9emne7",
+   "logo_url": "https://files.chowdeck.com/images/2026/2026-01-30/kdGlfPQzoBT81sIq280ca.PNG",
+   "cover_images": [
+    {
+     "path": "https://files.chowdeck.com/images/2026/2026-01-30/cw5YVbbpXCAXfsJz2voGi.PNG",
+     "original_filename": ""
+    }
+   ],
+   "vendor_type": "restaurant",
+   "vendor_class": "instant",
+   "average_rating": "4.33",
+   "number_of_rating": 3,
+   "location": "Lekki",
+   "minimum_order_amount": 0,
+   "currency": "NGN",
+   "is_liked": 0,
+   "offers_pickup": true,
+   "likes": 10,
+   "liked_by_customer": 0,
+   "is_open": false,
+   "available_hours": {
+    "default": {
+     "opening": "0900",
+     "closing": "1700",
+     "is_open": true
+    },
+    "monday": {
+     "opening": "0900",
+     "closing": "1700",
+     "is_open": true
+    },
+    "tuesday": {
+     "opening": "0900",
+     "closing": "1700",
+     "is_open": true
+    },
+    "wednesday": {
+     "opening": "0900",
+     "closing": "1700",
+     "is_open": true
+    },
+    "thursday": {
+     "opening": "0900",
+     "closing": "1700",
+     "is_open": true
+    },
+    "friday": {
+     "opening": "0900",
+     "closing": "1700",
+     "is_open": true
+    },
+    "saturday": {
+     "opening": "0900",
+     "closing": "1700",
+     "is_open": true
+    },
+    "Monday": {
+     "opening": "0900",
+     "closing": "1700",
+     "is_open": true
+    },
+    "Tuesday": {
+     "opening": "0900",
+     "closing": "1700",
+     "is_open": true
+    },
+    "Wednesday": {
+     "opening": "0900",
+     "closing": "1700",
+     "is_open": true
+    },
+    "Thursday": {
+     "opening": "0900",
+     "closing": "1700",
+     "is_open": true
+    },
+    "Friday": {
+     "opening": "0900",
+     "closing": "1700",
+     "is_open": true
+    },
+    "Saturday": {
+     "opening": "0900",
+     "closing": "1700",
+     "is_open": true
+    }
+   },
+   "preorder_configuration": {},
+   "tag": [
+    "Food",
+    "lovedeal"
+   ],
+   "discounts": [],
+   "discount_text": "",
+   "is_chowpass_vendor": false,
+   "is_temporarily_unavailable": false,
+   "temporarily_unavailable_tag": "Kitchen is full",
+   "opening_time_text": "Opens tomorrow at 9:00am",
+   "can_pre_order": false,
+   "current_is_open_state": 0,
+   "delivery_price": 150000,
+   "minimum_delivery_time": 20,
+   "maximum_delivery_time": 30,
+   "distance": 1.5,
+   "registration_status": {
+    "signed_sla": 1,
+    "verify_phone": 1,
+    "bank_information": 1,
+    "menu_information": 1,
+    "basic_information": 1,
+    "operational_information": 1,
+    "incorporation_information": 1,
+    "verify_business_information": 1
+   },
+   "verification_status": "verified",
+   "is_shopper": false,
+   "free_gift_config": {
+    "enabled": false
+   },
+   "products": []
+  }
+ ],
+ "meta": {
+  "has_more": false,
+  "next_cursor": null
+ },
+ "status": "success"
+}
