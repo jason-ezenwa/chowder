@@ -55,13 +55,21 @@ ${untrustedContentRule('Tastes, addresses and everything Chowdeck returns')}`;
 // Chowdeck's users are in Lagos; "today" and "this week" are counted there.
 export const AGENT_TIME_ZONE = 'Africa/Lagos';
 
+// What the Chowdeck tools answer in each state but connected.
+export const OFFLINE_CODES = {
+  'not-connected': 'chowdeck-not-connected',
+  'reconnect-required': 'chowdeck-reconnect-required',
+  unavailable: 'chowdeck-unavailable',
+} as const;
+
 // The third system message's line for each connection state.
 export const CHOWDECK_STATE_LINES = {
-  connected: 'Chowdeck is connected.',
+  connected:
+    'Chowdeck is connected, so its tools work now, whatever earlier replies said.',
   'not-connected':
-    'Chowdeck is not connected, so its tools are off until the user connects.',
+    'Chowdeck is not connected now, so its tools only say so until the user connects.',
   'reconnect-required':
-    'Chowdeck needs reconnecting: the user has to sign in again. Its tools are off until they do.',
+    'Chowdeck needs reconnecting: the user has to sign in again. Its tools only say so until they do.',
   unavailable: "Chowdeck isn't responding right now.",
 } as const;
 

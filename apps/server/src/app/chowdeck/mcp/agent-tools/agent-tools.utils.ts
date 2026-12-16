@@ -1,6 +1,33 @@
 import type { ListToolsResult } from '@ai-sdk/mcp';
-import { ALLOWED_CHOWDECK_TOOLS } from './agent-tools.constants';
+import type { ChowdeckErrorCode } from '@chowder/contracts';
+import { jsonSchema, tool, type ToolSet } from 'ai';
+import {
+  ALLOWED_CHOWDECK_TOOLS,
+  CHOWDECK_TOOL_FAILURES,
+  OFFLINE_TOOL_DESCRIPTION,
+} from './agent-tools.constants';
 import type { JsonObjectSchema } from './agent-tools.types';
+
+// The same tool names while Chowdeck can't be used, each answering why: tools
+// that vanish between turns teach the model they're "missing".
+export function offlineChowdeckTools(code: ChowdeckErrorCode): ToolSet {
+  const failure = { ok: false as const, code, ...CHOWDECK_TOOL_FAILURES[code] };
+
+  return Object.fromEntries(
+    Object.entries(ALLOWED_CHOWDECK_TOOLS).map(([name, allowed]) => [
+      name,
+      tool({
+        description: OFFLINE_TOOL_DESCRIPTION,
+        inputSchema: jsonSchema<Record<string, unknown>>({
+          type: 'object',
+          additionalProperties: true,
+        }),
+        metadata: allowed.metadata,
+        execute: () => Promise.resolve(failure),
+      }),
+    ]),
+  );
+}
 
 // Only the allowlisted tools, each without the arguments we fix, so the
 // model can neither see nor set them.
