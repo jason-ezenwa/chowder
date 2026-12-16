@@ -102,11 +102,13 @@ export class McpClientService {
 
     try {
       client = await this.openClient(tracked, authProvider);
+
       const definitions = await this.definitions(
         userId,
         state.generation,
         client,
       );
+
       const open = client;
 
       return {
@@ -232,6 +234,7 @@ export class McpClientService {
               abortSignal,
             }),
           );
+
           queue = call.catch(() => undefined);
           return call;
         },
@@ -268,6 +271,7 @@ export class McpClientService {
           options: { signal: abortSignal },
         }),
       );
+
       const trimmed = AGENT_TRIMS[allowed.trim](data);
 
       if (allowed.trim === 'addresses') {

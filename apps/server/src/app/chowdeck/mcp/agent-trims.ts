@@ -39,10 +39,12 @@ function toText(value: unknown): string | null {
 // Chowdeck sends some numbers as strings, such as average_rating "4.58".
 function toNumber(value: unknown): number | null {
   if (typeof value === 'number' && Number.isFinite(value)) return value;
+
   if (typeof value === 'string' && value.trim() !== '') {
     const parsed = Number(value);
     return Number.isFinite(parsed) ? parsed : null;
   }
+
   return null;
 }
 
@@ -63,6 +65,7 @@ function dataList(result: unknown): Raw[] {
 function clockTime(value: unknown): string | null {
   const digits =
     typeof value === 'number' ? String(value) : (toText(value) ?? '');
+
   if (!/^\d{3,4}$/.test(digits)) return null;
 
   const padded = digits.padStart(4, '0');

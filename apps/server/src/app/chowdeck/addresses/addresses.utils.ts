@@ -31,6 +31,7 @@ function listIn(data: unknown, keys: string[]): unknown[] {
   for (const key of keys) {
     const value = data[key];
     if (Array.isArray(value)) return value;
+
     if (isRecord(value)) {
       const nested = listIn(value, keys);
       if (nested.length > 0) return nested;
@@ -105,9 +106,11 @@ export function toResolvedAddress(data: unknown): ResolvedAddress | null {
 
   const street = text(raw.street);
   const prettyName = text(raw.pretty_name ?? raw.formatted_address) ?? street;
+
   const city = text(raw.city);
   const state = text(raw.state);
   const country = text(raw.country);
+
   const latitude = coordinate(raw.latitude ?? raw.lat);
   const longitude = coordinate(raw.longitude ?? raw.lng);
 

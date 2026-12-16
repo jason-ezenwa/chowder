@@ -29,6 +29,7 @@ export function trackedFetch(timeoutMs: number): TrackedFetch {
     if (isEventStream(init)) return globalThis.fetch(input, init);
 
     const timeout = AbortSignal.timeout(timeoutMs);
+
     const signal = init?.signal
       ? AbortSignal.any([init.signal, timeout])
       : timeout;
@@ -36,9 +37,11 @@ export function trackedFetch(timeoutMs: number): TrackedFetch {
     try {
       const response = await globalThis.fetch(input, { ...init, signal });
       if (isTransientStatus(response.status)) failures.transient = true;
+
       if (response.status === 403 && isInsufficientScope(response)) {
         failures.insufficientScope = true;
       }
+
       return response;
     } catch (error) {
       failures.transient = true;

@@ -23,6 +23,7 @@ export function DeliveryAddresses() {
   const { data: connection } = useConnection()
 
   if (!connection) return <Skeleton className="h-40 w-full rounded-3xl" />
+
   if (connection.status !== 'connected') {
     const { message, action } = CONNECT_FIRST[connection.status]
 

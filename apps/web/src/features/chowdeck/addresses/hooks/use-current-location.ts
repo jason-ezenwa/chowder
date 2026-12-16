@@ -14,6 +14,7 @@ export function useCurrentLocation(onLocated: (coords: { latitude: number; longi
     }
 
     setLocating(true)
+
     navigator.geolocation.getCurrentPosition(
       ({ coords }) => {
         setLocating(false)

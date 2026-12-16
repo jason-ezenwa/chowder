@@ -25,6 +25,7 @@ async function connectFromChat(callback: string) {
   serveChat(storedChat({ messages: [userMessage('msg-1', 'Hi'), userMessage('msg-2', ASKED), connectReplyMessage('connect')] }))
   serveSavedAddresses([HOME_ADDRESS])
   recordDefaultChanges([HOME_ADDRESS])
+
   server.use(
     http.post(apiUrl('/api/chowdeck/connect'), () => HttpResponse.json({ authorizationUrl: 'https://chowdeck.test/authorize' })),
     http.post(apiUrl('/api/chowdeck/callback'), () => {
@@ -32,6 +33,7 @@ async function connectFromChat(callback: string) {
       return HttpResponse.json({ returnTo: '/chat' })
     }),
   )
+
   const router = renderRoute('/chat')
 
   await user.click(await screen.findByRole('link', { name: 'Connect Chowdeck' }))

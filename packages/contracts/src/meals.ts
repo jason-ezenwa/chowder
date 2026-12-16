@@ -8,6 +8,7 @@ export function isChowdeckImage(url: string | undefined | null): boolean {
 
   try {
     const parsed = new URL(url);
+
     return (
       parsed.protocol === "https:" &&
       parsed.origin === CHOWDECK_IMAGE_ORIGIN &&

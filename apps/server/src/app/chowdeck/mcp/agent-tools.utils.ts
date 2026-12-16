@@ -19,6 +19,7 @@ export function allowedDefinitions(listed: ListToolsResult): ListToolsResult {
       if (fixed.length === 0) return [definition];
 
       const schema = definition.inputSchema as JsonObjectSchema;
+
       const properties = Object.fromEntries(
         Object.entries(schema.properties ?? {}).filter(
           ([key]) => !fixed.includes(key),

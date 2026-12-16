@@ -72,6 +72,7 @@ export function todayLine(now: Date): string {
       .formatToParts(now)
       .map(({ type, value }) => [type, value]),
   );
+
   const today = `${parts.year}-${parts.month}-${parts.day}`;
   const date = new Date(`${today}T00:00:00Z`);
   // Days since Monday, with Sunday as the seventh day.

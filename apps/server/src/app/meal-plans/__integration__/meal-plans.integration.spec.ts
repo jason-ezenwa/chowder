@@ -103,6 +103,7 @@ describe('Meal plans and recommendations (integration)', () => {
     });
 
     const saved = await currentPlan(cookie).expect(200);
+
     expect(saved.body.plan).toMatchObject({
       weekOf: '2026-12-14',
       total: 1200000,
@@ -122,11 +123,13 @@ describe('Meal plans and recommendations (integration)', () => {
     ]);
 
     const replaced = await currentPlan(cookie).expect(200);
+
     expect(replaced.body.plan).toMatchObject({
       weekOf: '2026-12-21',
       total: 300000,
       days: [{ day: 'fri', meal: amala }],
     });
+
     expect(
       await getTestDatabase().collection('meal-plans').countDocuments(),
     ).toBe(1);

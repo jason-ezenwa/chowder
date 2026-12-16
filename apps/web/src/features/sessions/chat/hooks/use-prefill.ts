@@ -13,6 +13,7 @@ function prefillFrom(state: unknown): string | null {
 export function usePrefill(): [prefill: { text: string; key: string } | null, clear: () => void] {
   const { pathname, state, key } = useLocation()
   const navigate = useNavigate()
+
   const incoming = prefillFrom(state)
   const [prefill, setPrefill] = useState<{ text: string; key: string } | null>(null)
 

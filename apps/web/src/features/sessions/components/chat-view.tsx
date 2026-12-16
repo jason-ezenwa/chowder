@@ -35,12 +35,14 @@ function composerState(chat: SessionChatState): SessionComposerState {
 export function ChatView({ stored, fresh }: { stored: ChatResponse; fresh: boolean }) {
   const chat = useSessionChat(stored, fresh)
   const [prefill, clearPrefill] = usePrefill()
+
   const wide = useMediaQuery(WIDE_SCREEN_QUERY)
   const outputs = useOpenDocuments(chat.messages)
 
   // Open by default beside the chat on wide screens; elsewhere a card or the floating button opens it over the page.
   const [panelOpen, setPanelOpen] = useState(true)
   const [sheetOpen, setSheetOpen] = useState(false)
+
   const showing = wide ? panelOpen : sheetOpen
   const empty = chat.messages.length === 0
 

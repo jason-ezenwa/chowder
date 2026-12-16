@@ -47,6 +47,7 @@ describe('allowedDefinitions', () => {
       properties: { query: { type: 'string' } },
       required: ['query'],
     });
+
     expect(searchVendors.inputSchema.properties).not.toHaveProperty(
       'vendor_type',
     );

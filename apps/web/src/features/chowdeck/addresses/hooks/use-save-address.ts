@@ -22,6 +22,7 @@ export function useSaveAddress({ back, setAsDefault }: AddFlowState) {
     } catch {
       toast.error(DEFAULT_NOT_SET_MESSAGE)
     }
+
     return address
   }
 

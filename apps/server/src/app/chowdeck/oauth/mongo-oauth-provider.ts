@@ -163,6 +163,7 @@ export class MongoOAuthProvider implements OAuthClientProvider {
 
   async saveTokens(tokens: OAuthTokens): Promise<void> {
     const now = new Date();
+
     const stored = {
       tokens: encryptJson(this.deps.tokenKey, tokens),
       accessExpiresAt: new Date(

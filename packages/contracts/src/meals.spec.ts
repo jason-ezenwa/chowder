@@ -59,6 +59,7 @@ describe("recommendMealsInputSchema", () => {
   it("needs at least one meal and at most six", () => {
     expect(recommendMealsInputSchema.safeParse({ meals: [] }).success).toBe(false);
     expect(recommendMealsInputSchema.safeParse({ meals: [meal] }).success).toBe(true);
+
     expect(
       recommendMealsInputSchema.safeParse({ meals: Array(7).fill(meal) }).success,
     ).toBe(false);
@@ -92,6 +93,7 @@ describe("saveMealPlanInputSchema", () => {
         days: [{ day: "mon", meal }],
       }).success,
     ).toBe(false);
+
     expect(
       saveMealPlanInputSchema.safeParse({
         weekOf: "2026-12-14",
@@ -101,6 +103,7 @@ describe("saveMealPlanInputSchema", () => {
         ],
       }).success,
     ).toBe(false);
+
     expect(
       saveMealPlanInputSchema.safeParse({ weekOf: "2026-12-14", days: [] }).success,
     ).toBe(false);

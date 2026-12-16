@@ -70,6 +70,7 @@ export function needsConnecting(error: unknown): boolean {
 
 export function chowdeckErrorMessage(error: unknown): string {
   const code = chowdeckErrorCode(error)
+
   return code === 'chowdeck-unavailable' || code === 'chowdeck-request-failed'
     ? CHOWDECK_ERROR_MESSAGES[code]
     : SOMETHING_WENT_WRONG_MESSAGE

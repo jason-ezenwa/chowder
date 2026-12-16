@@ -36,11 +36,13 @@ describe('Meal plan (integration)', () => {
 
     const list = screen.getByRole('list', { name: 'Lunches' })
     const rows = within(list).getAllByRole('listitem')
+
     expect(rows.map((row) => row.textContent)).toEqual([
       'MonGrilled chicken jollof bowlEmber & Leaf₦4,200',
       'TueBeef suya saladKilo Grill₦5,000',
       'WedOfada rice with ayamaseMama Tee’s Kitchen₦4,800',
     ])
+
     expect(list.querySelector('img')).toBeNull()
   })
 
@@ -76,12 +78,14 @@ describe('Meal plan (integration)', () => {
     const user = userEvent.setup()
     signInAs()
     servePlan({ plan: PLAN })
+
     // The first read fails; MSW checks the newest handler first.
     server.use(
       http.get(apiUrl('/api/meal-plans/current'), () => HttpResponse.json({ statusCode: 400, message: 'Bad' }, { status: 400 }), {
         once: true,
       }),
     )
+
     renderRoute('/profile/meal-plan')
 
     expect(await screen.findByText("We couldn't load your meal plan. Try again.")).toBeInTheDocument()

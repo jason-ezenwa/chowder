@@ -29,6 +29,7 @@ export function AddressSearch({ addFlow }: AddressSearchProps) {
   const [sessionToken] = useState(() => crypto.randomUUID())
   const q = useDebouncedValue(text.trim(), SEARCH_DEBOUNCE_MS)
   const search = useQuery(addressSearchQueryOptions(q.length >= SEARCH_MIN_LENGTH ? q : '', sessionToken))
+
   const resolve = useResolveAddress(addFlow)
   const currentLocation = useCurrentLocation((coords) => resolve.mutate(coords))
 

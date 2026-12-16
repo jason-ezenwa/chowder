@@ -13,6 +13,7 @@ export function useStartConnect() {
       window.location.assign(authorizationUrl)
     },
   })
+
   const { reset } = mutation
 
   // Back from Chowdeck can restore this page from the bfcache, still mid-redirect, so start it fresh.
@@ -20,6 +21,7 @@ export function useStartConnect() {
     const onPageShow = (event: PageTransitionEvent) => {
       if (event.persisted) reset()
     }
+
     window.addEventListener('pageshow', onPageShow)
     return () => window.removeEventListener('pageshow', onPageShow)
   }, [reset])

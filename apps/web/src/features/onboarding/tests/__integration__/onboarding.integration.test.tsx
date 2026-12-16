@@ -167,12 +167,14 @@ describe('Onboarding (integration)', () => {
     const user = userEvent.setup()
     const redirects = captureExternalRedirects()
     let body: unknown
+
     server.use(
       http.post(apiUrl('/api/chowdeck/connect'), async ({ request }) => {
         body = await request.json()
         return HttpResponse.json({ authorizationUrl: 'https://chowdeck.test/authorize?state=abc' })
       }),
     )
+
     signInAs()
     renderRoute('/onboarding/connect')
 

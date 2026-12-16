@@ -9,11 +9,14 @@ export function SavedAddressOptions({ query, reconnectTo, placeholders = 1, ...l
   if (query.isPending) {
     return Array.from({ length: placeholders }, (_, index) => <Skeleton key={index} className="h-20 w-full rounded-3xl" />)
   }
+
   if (query.isError) {
     return <AddressesError error={query.error} reconnectTo={reconnectTo} onRetry={() => void query.refetch()} />
   }
+
   if (query.data.addresses.length === 0) {
     return <p className="px-2 text-reading text-muted-foreground">{NO_SAVED_ADDRESSES_MESSAGE}</p>
   }
+
   return <AddressRadioList addresses={query.data.addresses} {...list} />
 }

@@ -122,10 +122,12 @@ export class AgentService {
       this.logger.log('Agent turn started', context);
 
       opening = this.mcpClientService.toolsFor(context);
+
       const [history, chowdeck] = await Promise.all([
         this.sessionsService.turnHistory(turn),
         opening,
       ]);
+
       const tools = this.agentToolsFactory.build(
         context,
         turn.messageId,

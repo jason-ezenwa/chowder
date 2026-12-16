@@ -91,6 +91,7 @@ export class AgentToolsFactory {
               this.logToolCall(context, 'show_chowdeck_connect', true, {
                 reason: input.reason,
               });
+
               return { ok: true as const };
             },
           ),

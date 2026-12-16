@@ -79,6 +79,7 @@ describe('Agent with Chowdeck (integration)', () => {
         }),
       ),
     );
+
     await runTools(app, cookie, calls.slice(-1));
   }
 
@@ -94,6 +95,7 @@ describe('Agent with Chowdeck (integration)', () => {
       for (const { name } of SPIKE.tools.tools) {
         fakeChowdeck.tools[name] ??= () => FAILED_TOOL_RESULT;
       }
+
       const { cookie, userId } = await connectedUser();
 
       await runTools(app, cookie, []);
@@ -131,6 +133,7 @@ describe('Agent with Chowdeck (integration)', () => {
       ]);
 
       const [part] = await storedToolParts(userId);
+
       expect(part).toMatchObject({
         type: 'tool-get_restaurant_menu',
         state: 'output-available',
@@ -171,9 +174,11 @@ describe('Agent with Chowdeck (integration)', () => {
       const sentSchema = fakeAnthropicApi.requests[0].tools?.find(
         ({ name }) => name === 'search_vendors',
       ) as { input_schema?: { properties?: object }; description?: string };
+
       expect(sentSchema.input_schema?.properties).not.toHaveProperty(
         'vendor_type',
       );
+
       expect(sentSchema.description).toContain('only searches restaurants');
 
       expect(
@@ -193,6 +198,7 @@ describe('Agent with Chowdeck (integration)', () => {
       ]);
 
       const [part] = await storedToolParts(userId);
+
       expect(part.output).toEqual({
         ok: false,
         code: 'chowdeck-request-failed',
@@ -200,16 +206,19 @@ describe('Agent with Chowdeck (integration)', () => {
           'That step failed on our side. Tell the user and suggest trying again.',
         note: 'Something went wrong on our side',
       });
+
       expect(JSON.stringify(part)).not.toContain('Address not found');
     });
 
     it('asks for a new sign-in when Chowdeck refuses the grant mid-turn', async () => {
       const { cookie, userId } = await connectedUser();
+
       fakeChowdeck.tools.search_restaurants = () => {
         fakeChowdeck.expireAccessTokens();
         fakeChowdeck.refuseRefresh = true;
         return FAILED_TOOL_RESULT;
       };
+
       fakeChowdeck.tools.get_restaurant_menu = () => FAILED_TOOL_RESULT;
 
       await runSteps(cookie, [
@@ -218,10 +227,12 @@ describe('Agent with Chowdeck (integration)', () => {
       ]);
 
       const [, menu] = await storedToolParts(userId);
+
       expect(menu.output).toMatchObject({
         ok: false,
         code: 'chowdeck-reconnect-required',
       });
+
       await expect(findConnection(userId)).resolves.toMatchObject({
         status: 'reconnect-required',
         tokens: null,
@@ -230,6 +241,7 @@ describe('Agent with Chowdeck (integration)', () => {
 
     it('forgets a default deleted on Chowdeck once the agent lists the addresses', async () => {
       const { cookie, userId } = await connectedUser();
+
       await setConnection(userId, {
         defaultAddress: { id: 777, label: 'Deleted on Chowdeck' },
       });
@@ -241,15 +253,18 @@ describe('Agent with Chowdeck (integration)', () => {
       const addresses = fakeAnthropicApi.requests[0].tools?.find(
         ({ name }) => name === 'get_saved_addresses',
       );
+
       expect(addresses?.description).toContain(
         'when a search on the default address fails',
       );
+
       await expect(findConnection(userId)).resolves.toMatchObject({
         defaultAddress: null,
       });
 
       const nextTurn = fakeAnthropicApi.requests.length;
       await runTools(app, cookie, []);
+
       expect(sentSystem(nextTurn)[2]).toContain(
         'No default delivery address is set yet.',
       );
@@ -270,6 +285,7 @@ describe('Agent with Chowdeck (integration)', () => {
       expect(fakeChowdeck.requests).toHaveLength(0);
 
       const [part] = await storedToolParts(userId);
+
       expect(part).toMatchObject({
         type: 'tool-show_chowdeck_connect',
         input: { reason: 'connect' },
@@ -305,6 +321,7 @@ describe('Agent with Chowdeck (integration)', () => {
 
       expect(sentTools()).toEqual(OUR_TOOLS);
       expect(sentSystem()[2]).toContain('Chowdeck needs reconnecting');
+
       await expect(findConnection(userId)).resolves.toMatchObject({
         status: 'reconnect-required',
       });
@@ -329,6 +346,7 @@ describe('Agent with Chowdeck (integration)', () => {
 
     it('answers a tool that times out mid-turn as unavailable', async () => {
       const { cookie, userId } = await connectedUser();
+
       fakeChowdeck.tools.search_restaurants = () => {
         fakeChowdeck.mcpFailure = 'hang';
         return FAILED_TOOL_RESULT;
@@ -340,11 +358,13 @@ describe('Agent with Chowdeck (integration)', () => {
       ]);
 
       const [, menu] = await storedToolParts(userId);
+
       expect(menu.output).toMatchObject({
         ok: false,
         code: 'chowdeck-unavailable',
         note: "Chowdeck isn't responding",
       });
+
       await expect(findConnection(userId)).resolves.toMatchObject({
         status: 'connected',
       });

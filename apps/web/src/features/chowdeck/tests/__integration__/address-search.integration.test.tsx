@@ -15,6 +15,7 @@ function recordSearches() {
   server.use(
     http.get(apiUrl('/api/chowdeck/addresses/search'), ({ request }) => {
       searches.push(new URL(request.url).searchParams)
+
       return HttpResponse.json({
         suggestions: [
           { placeId: 'place-1', description: '12 Admiralty Way, Lekki Phase 1, Lagos' },
@@ -36,7 +37,9 @@ function grantLocation(latitude: number, longitude: number) {
   const geolocation: Pick<Geolocation, 'getCurrentPosition'> = {
     getCurrentPosition: (success) => success({ coords: { latitude, longitude } } as GeolocationPosition),
   }
+
   Object.defineProperty(navigator, 'geolocation', { value: geolocation, configurable: true })
+
   onTestFinished(() => {
     Reflect.deleteProperty(navigator, 'geolocation')
   })
@@ -103,9 +106,11 @@ describe('Address search (integration)', () => {
 
   it('sends the user to connect again when Chowdeck signed them out', async () => {
     const user = userEvent.setup()
+
     server.use(
       http.get(apiUrl('/api/chowdeck/addresses/search'), () => chowdeckError('chowdeck-reconnect-required', 409)),
     )
+
     const { router, search } = await openSearch()
 
     await user.type(search, '12 Admiralty')

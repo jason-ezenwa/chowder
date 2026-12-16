@@ -636,10 +636,12 @@ describe('Chat: the conversation (integration)', () => {
         turns.push((await request.json()) as RunTurnRequest)
         const [{ message }] = turns
         const sent = userMessage(message?.id ?? '', FIRST_MESSAGE)
+
         if (turns.length === 1) {
           chat = storedChat({ messages: [sent] })
           return HttpResponse.json({ message: 'Internal server error' }, { status: 500 })
         }
+
         chat = storedChat({ messages: [sent, noteReplyMessage('msg-streamed')] })
         return uiStream(noteTurnChunks())
       }),
@@ -728,6 +730,7 @@ describe('Stopping a turn (integration)', () => {
     expect(await screen.findByText(REPLY_TEXT)).toBeInTheDocument()
     expect(screen.queryByText("Didn't finish")).not.toBeInTheDocument()
     expect(screen.queryByText('You stopped this reply.')).not.toBeInTheDocument()
+
     expect(state.turns).toEqual([
       { message: { id: expect.any(String), text: FIRST_MESSAGE } },
       { message: { id: expect.any(String), text: 'Keep it short' } },

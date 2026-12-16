@@ -58,5 +58,6 @@ export class ChowdeckConnection {
 }
 
 export type ChowdeckConnectionDocument = HydratedDocument<ChowdeckConnection>;
+
 export const ChowdeckConnectionSchema =
   SchemaFactory.createForClass(ChowdeckConnection);

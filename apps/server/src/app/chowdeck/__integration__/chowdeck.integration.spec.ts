@@ -34,6 +34,7 @@ describe('Chowdeck (integration)', () => {
 
   beforeEach(async () => {
     ({ cookie, userId } = await signUp(app));
+
     await send('post', '/api/profiles', {
       diets: [],
       leaveOut: [],
@@ -56,13 +57,16 @@ describe('Chowdeck (integration)', () => {
 
   const connections = () =>
     getTestDatabase().collection('chowdeck-connections');
+
   const pendingSignIns = () =>
     getTestDatabase().collection('chowdeck-oauth-states');
+
   const connectionOf = () =>
     connections().findOne({ user: new Types.ObjectId(userId) });
 
   async function storedRefreshToken(): Promise<string | undefined> {
     const connection = await connectionOf();
+
     return connection?.tokens
       ? decryptJson<{ refresh_token?: string }>(TOKEN_KEY, connection.tokens)
           .refresh_token
@@ -90,9 +94,11 @@ describe('Chowdeck (integration)', () => {
       }).expect(200);
 
       const authorizationUrl = new URL(started.body.authorizationUrl);
+
       expect(authorizationUrl.origin + authorizationUrl.pathname).toBe(
         'https://mcp.chowdeck.test/oauth/authorize',
       );
+
       expect(Object.fromEntries(authorizationUrl.searchParams)).toMatchObject({
         client_id: CLIENT_ID,
         redirect_uri: REDIRECT_URI,
@@ -105,6 +111,7 @@ describe('Chowdeck (integration)', () => {
       const { code, state } = fakeChowdeck.approve(
         started.body.authorizationUrl,
       );
+
       const finished = await send('post', '/api/chowdeck/callback', {
         code,
         state,
@@ -115,6 +122,7 @@ describe('Chowdeck (integration)', () => {
       const connection = await send('get', '/api/chowdeck/connection').expect(
         200,
       );
+
       expect(connection.body).toMatchObject({
         status: 'connected',
         defaultAddress: null,
@@ -122,11 +130,14 @@ describe('Chowdeck (integration)', () => {
 
       // Encrypted at rest, and the sign-in can't be used again.
       const stored = await connectionOf();
+
       expect(JSON.stringify(stored)).not.toContain(
         fakeChowdeck.latestRefreshToken,
       );
+
       expect(await storedRefreshToken()).toBe(fakeChowdeck.latestRefreshToken);
       expect(await pendingSignIns().countDocuments()).toBe(0);
+
       expect(
         stored?.grantExpiresAt.getTime() - stored?.connectedAt.getTime(),
       ).toBe(30 * 24 * 60 * 60 * 1000);
@@ -152,6 +163,7 @@ describe('Chowdeck (integration)', () => {
 
     it('refuses an expired state', async () => {
       const { code, state } = await startSignIn();
+
       await pendingSignIns().updateOne(
         { state },
         { $set: { expiresAt: new Date(Date.now() - 1000) } },
@@ -164,6 +176,7 @@ describe('Chowdeck (integration)', () => {
       const { code, state } = await startSignIn();
 
       ({ cookie } = await signUp(app, { email: 'bola@example.com' }));
+
       await send('post', '/api/profiles', {
         diets: [],
         leaveOut: [],
@@ -175,14 +188,17 @@ describe('Chowdeck (integration)', () => {
 
     it('checks the issuer Chowdeck names in its redirect', async () => {
       const wrong = await startSignIn();
+
       const refused = await send('post', '/api/chowdeck/callback', {
         ...wrong,
         iss: 'https://evil.test',
       }).expect(422);
+
       expect(refused.body.code).toBe('chowdeck-request-failed');
       expect(await connectionOf()).toBeNull();
 
       const right = await startSignIn();
+
       await send('post', '/api/chowdeck/callback', {
         ...right,
         iss: 'https://mcp.chowdeck.test',
@@ -191,6 +207,7 @@ describe('Chowdeck (integration)', () => {
 
     it('keeps the default address when the user signs in again', async () => {
       await connect();
+
       await send('patch', '/api/chowdeck/connection', {
         defaultAddressId: 502,
       }).expect(200);
@@ -200,7 +217,9 @@ describe('Chowdeck (integration)', () => {
       const connection = await send('get', '/api/chowdeck/connection').expect(
         200,
       );
+
       expect(connection.body.defaultAddress).toMatchObject({ id: 502 });
+
       expect(await connectionOf()).toMatchObject({
         generation: 2,
         createdAt: expect.any(Date),
@@ -228,12 +247,15 @@ describe('Chowdeck (integration)', () => {
         code,
         state,
       }).expect(503);
+
       expect(callback.body.code).toBe('chowdeck-unavailable');
 
       fakeChowdeck.mcpFailure = 'network';
+
       const connect = await send('post', '/api/chowdeck/connect', {
         returnTo: '/chat',
       });
+
       // Discovery reads metadata, not the MCP endpoint, so it still works.
       expect(connect.status).toBe(200);
     });
@@ -246,6 +268,7 @@ describe('Chowdeck (integration)', () => {
       const connection = await send('get', '/api/chowdeck/connection').expect(
         200,
       );
+
       expect(connection.body).toEqual({
         status: 'not-connected',
         defaultAddress: null,
@@ -257,26 +280,31 @@ describe('Chowdeck (integration)', () => {
   describe('status from our database', () => {
     it('is reconnect-required past day 30, with no call to Chowdeck', async () => {
       await connect();
+
       await connections().updateOne(
         { user: new Types.ObjectId(userId) },
         { $set: { grantExpiresAt: new Date(Date.now() - 1000) } },
       );
+
       fakeChowdeck.requests.length = 0;
 
       const connection = await send('get', '/api/chowdeck/connection').expect(
         200,
       );
+
       expect(connection.body.status).toBe('reconnect-required');
 
       const addresses = await send('get', '/api/chowdeck/addresses').expect(
         409,
       );
+
       expect(addresses.body.code).toBe('chowdeck-reconnect-required');
       expect(fakeChowdeck.requests).toEqual([]);
     });
 
     it('is not-connected for a grant from the other environment', async () => {
       await connect();
+
       await connections().updateOne(
         { user: new Types.ObjectId(userId) },
         { $set: { environment: 'sandbox' } },
@@ -285,6 +313,7 @@ describe('Chowdeck (integration)', () => {
       const connection = await send('get', '/api/chowdeck/connection').expect(
         200,
       );
+
       expect(connection.body.status).toBe('not-connected');
     });
   });
@@ -323,6 +352,7 @@ describe('Chowdeck (integration)', () => {
 
     it('asks for a new sign-in when the stored tokens can no longer be read', async () => {
       await connect();
+
       await connections().updateOne(
         { user: new Types.ObjectId(userId) },
         { $set: { 'tokens.data': Buffer.from('damaged').toString('base64') } },
@@ -331,6 +361,7 @@ describe('Chowdeck (integration)', () => {
       const response = await send('get', '/api/chowdeck/addresses').expect(409);
 
       expect(response.body.code).toBe('chowdeck-reconnect-required');
+
       expect(await connectionOf()).toMatchObject({
         status: 'reconnect-required',
         tokens: null,
@@ -345,6 +376,7 @@ describe('Chowdeck (integration)', () => {
       const response = await send('get', '/api/chowdeck/addresses').expect(409);
 
       expect(response.body.code).toBe('chowdeck-reconnect-required');
+
       expect(await connectionOf()).toMatchObject({
         status: 'reconnect-required',
         tokens: null,
@@ -353,6 +385,7 @@ describe('Chowdeck (integration)', () => {
       const connection = await send('get', '/api/chowdeck/connection').expect(
         200,
       );
+
       expect(connection.body.status).toBe('reconnect-required');
     });
 
@@ -371,6 +404,7 @@ describe('Chowdeck (integration)', () => {
 
     it('asks for a new sign-in on 403 insufficient_scope', async () => {
       await connect();
+
       fakeChowdeck.mcpFailure = {
         status: 403,
         wwwAuthenticate:
@@ -413,6 +447,7 @@ describe('Chowdeck (integration)', () => {
         state: 'Lagos',
         country: 'Nigeria',
       });
+
       expect(fakeChowdeck.toolCalls).toEqual([
         { name: 'get_saved_addresses', args: {} },
       ]);
@@ -425,6 +460,7 @@ describe('Chowdeck (integration)', () => {
         'get',
         '/api/chowdeck/addresses/search?q=12%20Admiralty&sessionToken=search-1',
       ).expect(200);
+
       expect(search.body.suggestions).toEqual([
         {
           placeId: 'place-1',
@@ -444,6 +480,7 @@ describe('Chowdeck (integration)', () => {
       }).expect(201);
 
       expect(saved.body.address).toMatchObject({ id: 503, tag: 'Home' });
+
       expect(fakeChowdeck.toolCalls.map((call) => call.args)).toEqual([
         { query: '12 Admiralty', session_token: 'search-1' },
         { place_id: 'place-1', session_token: 'search-1' },
@@ -462,10 +499,13 @@ describe('Chowdeck (integration)', () => {
         'get',
         '/api/chowdeck/addresses/search?q=&sessionToken=s',
       ).expect(400);
+
       await send('post', '/api/chowdeck/addresses/resolve', {}).expect(400);
+
       await send('post', '/api/chowdeck/addresses', { street: 'x' }).expect(
         400,
       );
+
       expect(fakeChowdeck.toolCalls).toEqual([]);
     });
 
@@ -475,6 +515,7 @@ describe('Chowdeck (integration)', () => {
       const updated = await send('patch', '/api/chowdeck/connection', {
         defaultAddressId: 502,
       }).expect(200);
+
       expect(updated.body.defaultAddress).toEqual({
         id: 502,
         label: '3 Alfred Rewane Road, Ikoyi',
@@ -483,17 +524,20 @@ describe('Chowdeck (integration)', () => {
       const refused = await send('patch', '/api/chowdeck/connection', {
         defaultAddressId: 999,
       }).expect(422);
+
       expect(refused.body.code).toBe('chowdeck-request-failed');
     });
 
     it('forgets a default the user deleted on Chowdeck, and keeps one still saved', async () => {
       await connect();
+
       await send('patch', '/api/chowdeck/connection', {
         defaultAddressId: 502,
       }).expect(200);
 
       await send('get', '/api/chowdeck/addresses').expect(200);
       const kept = await send('get', '/api/chowdeck/connection').expect(200);
+
       expect(kept.body.defaultAddress).toEqual({
         id: 502,
         label: '3 Alfred Rewane Road, Ikoyi',
@@ -503,6 +547,7 @@ describe('Chowdeck (integration)', () => {
         { user: new Types.ObjectId(userId) },
         { $set: { defaultAddress: { id: 777, label: 'Deleted on Chowdeck' } } },
       );
+
       await send('get', '/api/chowdeck/addresses').expect(200);
 
       const cleared = await send('get', '/api/chowdeck/connection').expect(200);
@@ -550,6 +595,7 @@ describe('Chowdeck (integration)', () => {
 
     it('gives 422 when a result says it failed without isError', async () => {
       await connect();
+
       fakeChowdeck.tools.get_saved_addresses = () => ({
         content: [{ type: 'text', text: JSON.stringify({ status: 'failed' }) }],
       });

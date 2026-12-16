@@ -49,11 +49,13 @@ async function openConfirm(back: string, setAsDefault = false) {
   signInAs()
   serveConnection(connection('connected'))
   serveSavedAddresses([HOME_ADDRESS])
+
   const router = renderRoute('/profile/delivery-addresses/add/confirm', {
     back,
     setAsDefault,
     address: RESOLVED_ADDRESS,
   })
+
   await screen.findByRole('button', { name: 'Save address' })
   return router
 }

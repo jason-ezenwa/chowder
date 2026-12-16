@@ -19,12 +19,14 @@ describe('Connect screen (integration)', () => {
     const user = userEvent.setup()
     const redirects = captureExternalRedirects()
     let body: unknown
+
     server.use(
       http.post(apiUrl('/api/chowdeck/connect'), async ({ request }) => {
         body = await request.json()
         return HttpResponse.json({ authorizationUrl: 'https://chowdeck.test/authorize' })
       }),
     )
+
     await openConnect('/connect/chowdeck?returnTo=/profile/connected-apps')
 
     await user.click(screen.getByRole('button', { name: 'Continue to Chowdeck' }))
@@ -36,9 +38,11 @@ describe('Connect screen (integration)', () => {
   it('can start again when the browser restores the page after Back from Chowdeck', async () => {
     const user = userEvent.setup()
     const redirects = captureExternalRedirects()
+
     server.use(
       http.post(apiUrl('/api/chowdeck/connect'), () => HttpResponse.json({ authorizationUrl: 'https://chowdeck.test/authorize' })),
     )
+
     await openConnect('/connect/chowdeck?returnTo=/profile/connected-apps')
     const button = screen.getByRole('button', { name: 'Continue to Chowdeck' })
 

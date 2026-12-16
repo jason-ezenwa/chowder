@@ -19,6 +19,7 @@ export async function finishConnectLoader({ request }: LoaderFunctionArgs): Prom
   if (!code || !state) return { failure: 'failed', returnTo }
 
   let finishedReturnTo
+
   try {
     finishedReturnTo = (await finishConnect({ code, state, iss })).returnTo
   } catch (error) {
