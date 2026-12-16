@@ -549,10 +549,17 @@ describe('Sessions (integration)', () => {
 
       expect(sent.system?.[2].cache_control).toBeUndefined();
 
+      // Chowdeck's tools are offered even before connecting; they say so when called.
       expect(sent.tools?.map(({ name }) => name).sort()).toEqual([
+        'get_restaurant_menu',
+        'get_saved_addresses',
+        'get_vendor_catalog',
         'recommend_meals',
         'save_meal_plan',
         'save_note',
+        'search_products',
+        'search_restaurants',
+        'search_vendors',
         'show_chowdeck_connect',
       ]);
 
