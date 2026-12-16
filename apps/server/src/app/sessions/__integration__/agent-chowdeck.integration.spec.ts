@@ -280,7 +280,7 @@ describe('Agent with Chowdeck (integration)', () => {
       ]);
 
       expect(sentTools()).toEqual(OUR_TOOLS);
-      expect(sentSystem()[2]).toContain('Chowdeck is not connected.');
+      expect(sentSystem()[2]).toContain('Chowdeck is not connected');
       expect(sentSystem()[2]).toMatch(/Today is \w+day, \d{4}-\d{2}-\d{2}\./);
       expect(fakeChowdeck.requests).toHaveLength(0);
 
