@@ -43,7 +43,11 @@ test('a new visitor signs up, verifies, picks their tastes and gets a reply', as
   await page.getByRole('group', { name: 'Leave out' }).getByRole('button', { name: 'Pork' }).click()
   await page.getByRole('radio', { name: '₦5k' }).click()
 
-  await page.getByRole('button', { name: 'Get started' }).click()
+  await page.getByRole('button', { name: 'Continue' }).click()
+
+  // Step 3 offers Chowdeck; skipping it lands in the chat.
+  await expect(page.getByRole('heading', { name: 'Connect Chowdeck' })).toBeVisible()
+  await page.getByRole('button', { name: 'Not now' }).click()
 
   await page.waitForURL('**/chat')
   await expect(page.getByRole('heading', { name: 'What are you in the mood for?' })).toBeVisible()

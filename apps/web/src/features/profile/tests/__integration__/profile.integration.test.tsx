@@ -3,6 +3,7 @@ import { screen, within } from '@testing-library/react'
 import userEvent from '@testing-library/user-event'
 import { delay, http, HttpResponse } from 'msw'
 import { describe, expect, it, vi } from 'vitest'
+import { connection, HOME_ADDRESS, serveConnection } from '@/features/chowdeck/tests/__integration__/chowdeck-fixtures'
 import { apiUrl } from '@/test/integration/handlers'
 import { renderRoute, signInAs, TEST_PROFILE } from '@/test/integration/render-route'
 import { server } from '@/test/integration/server'
@@ -44,6 +45,38 @@ describe('Profile (integration)', () => {
     const preferences = await screen.findByRole('link', { name: /Preferences/ })
     expect(preferences).toHaveAttribute('href', '/profile/preferences')
     expect(within(preferences).getByText('Halal · no pork · ₦5k')).toBeInTheDocument()
+  })
+
+  it.each([
+    ['connected', 'Chowdeck · Connected'],
+    ['reconnect-required', 'Chowdeck · Reconnect'],
+    ['not-connected', 'Chowdeck · Not connected'],
+  ] as const)('shows Chowdeck as %s on the Connected apps row', async (status, description) => {
+    signInAs()
+    serveConnection(connection(status))
+    renderRoute('/profile')
+
+    const apps = await screen.findByRole('link', { name: /Connected apps/ })
+    expect(apps).toHaveAttribute('href', '/profile/connected-apps')
+    expect(await within(apps).findByText(description)).toBeInTheDocument()
+  })
+
+  it('shows the default delivery address', async () => {
+    signInAs()
+    serveConnection(connection('connected', { id: HOME_ADDRESS.id, label: 'Home' }))
+    renderRoute('/profile')
+
+    const addresses = await screen.findByRole('link', { name: /Delivery addresses/ })
+    expect(addresses).toHaveAttribute('href', '/profile/delivery-addresses')
+    expect(await within(addresses).findByText('Home')).toBeInTheDocument()
+  })
+
+  it('hints at connecting Chowdeck when there is no delivery address', async () => {
+    signInAs()
+    renderRoute('/profile')
+
+    const addresses = await screen.findByRole('link', { name: /Delivery addresses/ })
+    expect(await within(addresses).findByText('Connect Chowdeck to add one')).toBeInTheDocument()
   })
 
   it('saves a changed taste with only that field, and the profile shows it', async () => {

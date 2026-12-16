@@ -14,8 +14,18 @@ export const PATHS = {
   signIn: '/sign-in',
   signUp: '/sign-up',
   onboarding: '/onboarding',
+  // Onboarding step 3: connect Chowdeck, or skip to the chat.
+  onboardingConnect: '/onboarding/connect',
   profile: '/profile',
   preferences: '/profile/preferences',
+  connectedApps: '/profile/connected-apps',
+  deliveryAddresses: '/profile/delivery-addresses',
+  addAddress: '/profile/delivery-addresses/add',
+  confirmAddress: '/profile/delivery-addresses/add/confirm',
+  // The connect flow: the Connect screen, Chowdeck's redirect back, then the address picker.
+  connectChowdeck: '/connect/chowdeck',
+  chowdeckCallback: '/connect/chowdeck/callback',
+  chowdeckAddress: '/connect/chowdeck/address',
   verifyEmail: '/verify-email',
   emailVerified: '/email-verified',
   forgotPassword: '/forgot-password',

@@ -2,7 +2,7 @@ import type { ChatResponse, ProfileResponse } from '@chowder/contracts'
 import { QueryClientProvider } from '@tanstack/react-query'
 import { render } from '@testing-library/react'
 import { http, HttpResponse } from 'msw'
-import { createMemoryRouter, RouterProvider } from 'react-router'
+import { createMemoryRouter, parsePath, RouterProvider } from 'react-router'
 import { queryClient } from '../../lib/query-client'
 import { routes } from '../../routes'
 import { apiUrl } from './handlers'
@@ -66,13 +66,17 @@ export function signInAs({ profile = true, user = TEST_USER }: { profile?: boole
     ),
     // No chat yet; tests that need one override this.
     http.get(apiUrl('/api/chat'), () => HttpResponse.json(emptyChat())),
+    // Chowdeck isn't connected; tests that need it connected override this.
+    http.get(apiUrl('/api/chowdeck/connection'), () =>
+      HttpResponse.json({ status: 'not-connected', defaultAddress: null, connectedAt: null }),
+    ),
   )
 }
 
 // Renders the app's real route tree at `path`, loaders included.
 // `state`: router state the page opens with, as a navigation inside the app would pass it.
 export function renderRoute(path: string, state?: unknown) {
-  const router = createMemoryRouter(routes, { initialEntries: [state === undefined ? path : { pathname: path, state }] })
+  const router = createMemoryRouter(routes, { initialEntries: [state === undefined ? path : { ...parsePath(path), state }] })
 
   render(
     <QueryClientProvider client={queryClient}>

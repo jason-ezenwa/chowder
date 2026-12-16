@@ -10,7 +10,7 @@ import { queryClient } from '@/lib/query-client'
 import { EMPTY_TASTES } from '../onboarding.constants'
 import type { OnboardingFormProps } from '../onboarding.types'
 
-// Step 2 of 2: the tastes Chowder picks around. Every question can be left as it is.
+// Step 2 of 3: the tastes Chowder picks around. Every question can be left as it is.
 export function OnboardingForm({ onDone }: OnboardingFormProps) {
   const [tastes, setTastes] = useState<Tastes>(EMPTY_TASTES)
   const [saving, setSaving] = useState(false)
@@ -52,7 +52,7 @@ export function OnboardingForm({ onDone }: OnboardingFormProps) {
       </div>
       <div className="mt-auto">
         <Button type="submit" variant="primary" loading={saving} className="w-full">
-          Get started
+          Continue
         </Button>
       </div>
     </form>

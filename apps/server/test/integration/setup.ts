@@ -5,6 +5,7 @@ import {
   disconnectTestDatabase,
 } from './database';
 import { fakeAnthropicApi } from './fake-anthropic-api';
+import { fakeChowdeck } from './fake-chowdeck';
 import { fakeR2 } from './fake-r2';
 import { fakeResend } from './fake-resend';
 import { listenToNetwork, mswServer } from './msw-server';
@@ -21,6 +22,7 @@ afterEach(async () => {
   fakeAnthropicApi.reset();
   fakeR2.reset();
   fakeResend.reset();
+  fakeChowdeck.reset();
   await clearTestDatabase();
 });
 

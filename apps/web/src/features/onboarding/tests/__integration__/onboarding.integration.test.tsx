@@ -1,12 +1,14 @@
 import { screen, within } from '@testing-library/react'
 import userEvent from '@testing-library/user-event'
 import { http, HttpResponse } from 'msw'
-import { describe, expect, it } from 'vitest'
+import { describe, expect, it, vi } from 'vitest'
+import { captureExternalRedirects } from '@/features/chowdeck/tests/__integration__/chowdeck-fixtures'
 import { apiUrl } from '@/test/integration/handlers'
 import { renderRoute, signInAs, TEST_PROFILE } from '@/test/integration/render-route'
 import { server } from '@/test/integration/server'
 
 const HOME_HEADING = 'What are you in the mood for?'
+const CONNECT_HEADING = 'Connect Chowdeck'
 
 // Records the profile the form saves, and how many times it tried.
 function recordSaves() {
@@ -44,7 +46,7 @@ describe('Onboarding (integration)', () => {
     const router = renderRoute('/chat')
 
     expect(await screen.findByRole('heading', { name: 'What should I know?' })).toBeInTheDocument()
-    expect(screen.getByText('Step 2 of 2')).toBeInTheDocument()
+    expect(screen.getByText('Step 2 of 3')).toBeInTheDocument()
     expect(router.state.location.pathname).toBe('/onboarding')
   })
 
@@ -90,7 +92,7 @@ describe('Onboarding (integration)', () => {
     expect(chip('Diet', 'Halal')).toHaveAttribute('aria-pressed', 'false')
   })
 
-  it('saves the tastes picked and opens the chat', async () => {
+  it('saves the tastes picked and goes on to connecting Chowdeck', async () => {
     const user = userEvent.setup()
     const saves = recordSaves()
     const router = await openOnboarding()
@@ -100,10 +102,11 @@ describe('Onboarding (integration)', () => {
     await user.click(chip('Leave out', 'Okra'))
 
     await user.click(screen.getByRole('radio', { name: '₦5k' }))
-    await user.click(screen.getByRole('button', { name: 'Get started' }))
+    await user.click(screen.getByRole('button', { name: 'Continue' }))
 
-    expect(await screen.findByRole('heading', { name: HOME_HEADING })).toBeInTheDocument()
-    expect(router.state.location.pathname).toBe('/chat')
+    expect(await screen.findByRole('heading', { name: CONNECT_HEADING })).toBeInTheDocument()
+    expect(screen.getByText('Step 3 of 3')).toBeInTheDocument()
+    expect(router.state.location.pathname).toBe('/onboarding/connect')
     expect(saves.body).toEqual({ diets: ['halal'], leaveOut: ['pork', 'okra'], usualSpend: '5k' })
   })
 
@@ -112,9 +115,9 @@ describe('Onboarding (integration)', () => {
     const saves = recordSaves()
     await openOnboarding()
 
-    await user.click(screen.getByRole('button', { name: 'Get started' }))
+    await user.click(screen.getByRole('button', { name: 'Continue' }))
 
-    expect(await screen.findByRole('heading', { name: HOME_HEADING })).toBeInTheDocument()
+    expect(await screen.findByRole('heading', { name: CONNECT_HEADING })).toBeInTheDocument()
     expect(saves.body).toEqual({ diets: [], leaveOut: [], usualSpend: 'any' })
   })
 
@@ -124,15 +127,15 @@ describe('Onboarding (integration)', () => {
     const router = await openOnboarding()
 
     await user.click(chip('Leave out', 'Shellfish'))
-    await user.click(screen.getByRole('button', { name: 'Get started' }))
+    await user.click(screen.getByRole('button', { name: 'Continue' }))
 
     expect(await screen.findByText("We couldn't save your tastes. Try again.")).toBeInTheDocument()
     expect(chip('Leave out', 'Shellfish')).toHaveAttribute('aria-pressed', 'true')
-    expect(screen.getByRole('button', { name: 'Get started' })).toBeEnabled()
+    expect(screen.getByRole('button', { name: 'Continue' })).toBeEnabled()
     expect(router.state.location.pathname).toBe('/onboarding')
   })
 
-  it('goes home when the profile was already created, for example in another tab', async () => {
+  it('goes on to connecting Chowdeck when the profile was already created, for example in another tab', async () => {
     const user = userEvent.setup()
 
     server.use(
@@ -143,9 +146,47 @@ describe('Onboarding (integration)', () => {
     )
     const router = await openOnboarding()
 
-    await user.click(screen.getByRole('button', { name: 'Get started' }))
+    await user.click(screen.getByRole('button', { name: 'Continue' }))
+
+    expect(await screen.findByRole('heading', { name: CONNECT_HEADING })).toBeInTheDocument()
+    expect(router.state.location.pathname).toBe('/onboarding/connect')
+  })
+
+  it('skips connecting Chowdeck with "Not now" and opens the chat', async () => {
+    const user = userEvent.setup()
+    signInAs()
+    const router = renderRoute('/onboarding/connect')
+
+    await user.click(await screen.findByRole('button', { name: 'Not now' }))
 
     expect(await screen.findByRole('heading', { name: HOME_HEADING })).toBeInTheDocument()
     expect(router.state.location.pathname).toBe('/chat')
+  })
+
+  it('sends the user to sign in on Chowdeck, to come back to onboarding', async () => {
+    const user = userEvent.setup()
+    const redirects = captureExternalRedirects()
+    let body: unknown
+    server.use(
+      http.post(apiUrl('/api/chowdeck/connect'), async ({ request }) => {
+        body = await request.json()
+        return HttpResponse.json({ authorizationUrl: 'https://chowdeck.test/authorize?state=abc' })
+      }),
+    )
+    signInAs()
+    renderRoute('/onboarding/connect')
+
+    await user.click(await screen.findByRole('button', { name: 'Continue to Chowdeck' }))
+
+    await vi.waitFor(() => expect(redirects).toEqual(['https://chowdeck.test/authorize?state=abc']))
+    expect(body).toEqual({ returnTo: '/onboarding/connect' })
+  })
+
+  it('sends a user who has not finished their tastes back to step 2', async () => {
+    signInAs({ profile: false })
+
+    const router = renderRoute('/onboarding/connect')
+
+    await vi.waitFor(() => expect(router.state.location.pathname).toBe('/onboarding'))
   })
 })

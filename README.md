@@ -37,6 +37,7 @@ See [AGENTS.md](AGENTS.md).
 | Command | What it does |
 | --- | --- |
 | `pnpm dev` | Pending migrations, then server and web app in watch mode |
+| `pnpm dev:tunnel` | The same, behind a Cloudflare quick tunnel, so you can connect Chowdeck. See [docs/chowdeck-dev.md](docs/chowdeck-dev.md) |
 | `pnpm dev:https` | The same, with the web app on HTTPS across your network and the API proxied through it, to test on a phone (Safari only allows dictation on HTTPS). Open the Network address and accept the certificate warning once |
 | `pnpm build` | Build every workspace |
 | `pnpm lint` | oxlint in every workspace |
@@ -109,6 +110,7 @@ Choices that shape how Chowder runs, and where to change them.
 | Model disclosure | The agent may say it is built on Anthropic's technology only when asked | `AGENT_PERSONA` in `app-config.ts` |
 | Tastes | Diets, things to leave out and a usual spend per meal (₦3k, ₦5k, ₦8k or any) | `packages/contracts/src/profile.ts` |
 | Uploads | Groundwork only: a photo purpose (PNG or JPEG up to 5 MB) in Cloudflare R2, which nothing uploads yet | `UPLOAD_PURPOSES` in `packages/contracts/src/uploads.ts`, [docs/r2-setup.md](docs/r2-setup.md) |
+| Chowdeck | Users connect their own Chowdeck account through its MCP server (OAuth with a CIMD client id). Production Chowdeck until a sandbox account exists | `CHOWDECK_MCP_URL`, `CHOWDECK_TOKEN_KEY`, `CHOWDER_PUBLIC_URL`; [docs/chowdeck-dev.md](docs/chowdeck-dev.md) |
 | Email | Resend, from `APP_CONFIG.email.from` (`noreply@chowder.chukwuemelie.com`, a domain verified in Resend); `EMAIL_FROM` overrides it. Strict verification: no session until verified | `apps/server/src/lib/email`, `apps/server/src/lib/auth.ts` |
 
 ## License
