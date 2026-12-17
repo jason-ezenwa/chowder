@@ -51,13 +51,13 @@ jobs:
       - run: pnpm install --frozen-lockfile
 
       # Without it a deploy would ship a bundle that calls localhost.
-      - if: github.event_name != 'pull_request' && vars.CLOUDFLARE_PAGES_PROJECT != ''
+      - if: github.event_name != 'pull_request'
         run: test -n "$VITE_API_URL" || { echo "Set the VITE_API_URL repository variable"; exit 1; }
         env:
           VITE_API_URL: ${{ vars.VITE_API_URL }}
 
       # Without it the deploy has no Chowdeck client metadata, so Connect fails.
-      - if: github.event_name != 'pull_request' && vars.CLOUDFLARE_PAGES_PROJECT != ''
+      - if: github.event_name != 'pull_request'
         run: test -n "$CHOWDER_PUBLIC_URL" || { echo "Set the CHOWDER_PUBLIC_URL repository variable"; exit 1; }
         env:
           CHOWDER_PUBLIC_URL: ${{ vars.CHOWDER_PUBLIC_URL }}
@@ -75,7 +75,7 @@ jobs:
 
       - run: pnpm turbo run test:integration --filter=web
 
-      - if: github.event_name != 'pull_request' && vars.CLOUDFLARE_PAGES_PROJECT != ''
+      - if: github.event_name != 'pull_request'
         uses: actions/upload-artifact@v4
         with:
           name: web-dist
@@ -85,8 +85,7 @@ jobs:
   deploy:
     name: Deploy web
     needs: checks
-    # Off until the CLOUDFLARE_PAGES_PROJECT repository variable names a Pages project.
-    if: github.event_name != 'pull_request' && github.ref == 'refs/heads/main' && vars.CLOUDFLARE_PAGES_PROJECT != ''
+    if: github.event_name != 'pull_request' && github.ref == 'refs/heads/main'
     runs-on: ubuntu-latest
     steps:
       - uses: actions/setup-node@v4
@@ -101,14 +100,13 @@ jobs:
       # Through env, not inline, so a commit message can't inject shell.
       - name: Deploy to Cloudflare Pages
         run: |
-          args=(--project-name="$PAGES_PROJECT" --branch=main --commit-hash="$COMMIT_HASH" --commit-dirty=true)
+          args=(--project-name=chowder --branch=main --commit-hash="$COMMIT_HASH" --commit-dirty=true)
           message="${COMMIT_MESSAGE%%$'\n'*}"
           if [ -n "$message" ]; then args+=(--commit-message="$message"); fi
           npx --yes wrangler@4.159.0 pages deploy dist "${args[@]}"
         env:
           CLOUDFLARE_API_TOKEN: ${{ secrets.CLOUDFLARE_API_TOKEN }}
           CLOUDFLARE_ACCOUNT_ID: ${{ secrets.CLOUDFLARE_ACCOUNT_ID }}
-          PAGES_PROJECT: ${{ vars.CLOUDFLARE_PAGES_PROJECT }}
           COMMIT_HASH: ${{ github.sha }}
           # Empty for a manual run, so it's left out.
           COMMIT_MESSAGE: ${{ github.event.head_commit.message }}
