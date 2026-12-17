@@ -101,7 +101,7 @@ Choices that shape how Chowder runs, and where to change them.
 
 | Choice | Value | Where |
 | --- | --- | --- |
-| CI deploys | Web on Cloudflare Pages through `wrangler` once checks pass (skipped until `CLOUDFLARE_PAGES_PROJECT` is set); API on Render, which deploys after checks pass | `.github/workflows/web.yml`, [docs/web-deploy.md](docs/web-deploy.md) |
+| CI deploys | Web on Cloudflare Pages through `wrangler` (project `chowder`) once checks pass; API on Render, which deploys after checks pass | `.github/workflows/web.yml`, [docs/web-deploy.md](docs/web-deploy.md) |
 | Usage caps | One chat per user; 300 user messages per UTC month | `SESSION_LIMITS` in `packages/contracts/src/sessions.ts` |
 | Rate limits | Sign-up, verification resends and password resets: 3 per 15 minutes per IP | `apps/server/src/lib/auth-rate-limit.constants.ts` |
 | Client IP | Read from the header named by `TRUSTED_CLIENT_IP_HEADER` (`cf-connecting-ip` on Render) | `apps/server/src/lib/client-ip` |
