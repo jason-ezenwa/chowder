@@ -1,6 +1,6 @@
 import type { UIMessage } from 'ai'
 import { describe, expect, it } from 'vitest'
-import { answeredTexts, latestDocuments, messageBlocks, replyIsThinking, toolStepFor, withLatestPage } from './session-parts'
+import { answeredTexts, messageBlocks, replyIsThinking, toolStepFor, withLatestPage } from './session-parts'
 
 type ToolPart = Parameters<typeof toolStepFor>[0]
 
@@ -11,26 +11,6 @@ function toolPart(toolCallId: string, output: unknown, state = 'output-available
 function assistant(id: string, parts: UIMessage['parts']): UIMessage {
   return { id, role: 'assistant', parts }
 }
-
-describe('latestDocuments', () => {
-  it('keeps the newest document of each kind and ignores outputs without a valid document', () => {
-    const messages = [
-      assistant('a', [
-        toolPart('1', { document: { kind: 'note', id: 'note-1', name: 'First' } }),
-      ]),
-      assistant('b', [
-        toolPart('3', { document: { kind: 'note', id: 'note-2', name: 'Second' } }),
-        toolPart('4', { document: { kind: 'unknown', id: 'x', name: 'Nope' } }),
-        toolPart('5', { ok: false }),
-        toolPart('6', undefined, 'input-available'),
-      ]),
-    ]
-
-    const latest = latestDocuments(messages)
-
-    expect(latest.note).toMatchObject({ id: 'note-2', messageId: 'b' })
-  })
-})
 
 describe('messageBlocks', () => {
   it('groups consecutive tool calls, skips reasoning and hides compaction', () => {
@@ -102,23 +82,8 @@ describe('withLatestPage', () => {
   })
 })
 
-describe('messageBlocks documents', () => {
-  it('puts the documents a run of steps saved right after it, before the text written later', () => {
-    const blocks = messageBlocks(
-      assistant('m', [
-        toolPart('1', { document: { kind: 'note', id: 'note-1', name: 'Plan' } }),
-        toolPart('2', { document: { kind: 'note', id: 'note-2', name: 'Ideas' } }),
-        { type: 'text', text: 'Both are ready.' },
-      ]),
-    )
-
-    expect(blocks.map((block) => block.kind)).toEqual(['steps', 'documents', 'text'])
-    expect(blocks[1]).toMatchObject({ documents: [{ id: 'note-1', messageId: 'm' }, { id: 'note-2', messageId: 'm' }] })
-  })
-})
-
 describe('replyIsThinking', () => {
-  const saved = toolPart('1', { document: { kind: 'note', id: 'note-1', name: 'Plan' } })
+  const saved = toolPart('1', { ok: true })
 
   it('is true for a live reply whose last step has finished and whose next words have not started', () => {
     expect(replyIsThinking(assistant('m', []), true)).toBe(true)

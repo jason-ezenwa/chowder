@@ -1,4 +1,4 @@
-import type { ChatResponse, ChowdeckConnectReason, Meal, SavedDocumentRef } from '@chowder/contracts'
+import type { ChatResponse, ChowdeckConnectReason, Meal } from '@chowder/contracts'
 import type { UIMessage } from 'ai'
 import type { IconComponent } from '@/components/session/session.types'
 
@@ -13,15 +13,11 @@ export type ToolStep = {
   unfinished: boolean
 }
 
-// A saved document announced in a tool output, with where it was announced.
-export type DocumentAnnouncement = SavedDocumentRef & { messageId: string }
-
 // The saved plan as `save_meal_plan` reports it. `total` is in kobo.
 export type SavedMealPlan = { weekOf: string; total: number }
 
 // What a run of steps leaves behind in the chat, drawn as cards right after it.
 export type CardBlock =
-  | { kind: 'documents'; key: string; documents: DocumentAnnouncement[] }
   | { kind: 'recommendation'; key: string; meals: Meal[] }
   | { kind: 'chowdeck-connect'; key: string; reason: ChowdeckConnectReason }
   | { kind: 'meal-plan-saved'; key: string; plan: SavedMealPlan }

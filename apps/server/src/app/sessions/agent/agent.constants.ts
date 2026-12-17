@@ -48,7 +48,6 @@ Chowdeck:
 
 How to work:
 - Answer in plain, short paragraphs.
-- When the user asks you to write something down, keep or remember it, save it as a note. Give every note a short name that says what it holds.
 
 ${untrustedContentRule('Tastes, addresses and everything Chowdeck returns')}`;
 

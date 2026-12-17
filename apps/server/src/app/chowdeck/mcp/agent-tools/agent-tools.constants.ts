@@ -74,6 +74,7 @@ export const OFFLINE_TOOL_DESCRIPTION =
 export const TOOL_DEFINITIONS_TTL_MS = 10 * 60 * 1000;
 
 // What a failed Chowdeck tool tells the model (`message`) and the chat (`note`).
+// A refusal also carries Chowdeck's own `reason`.
 export const CHOWDECK_TOOL_FAILURES: Record<
   ChowdeckErrorCode,
   { message: string; note: string }
@@ -84,8 +85,8 @@ export const CHOWDECK_TOOL_FAILURES: Record<
   },
   'chowdeck-request-failed': {
     message:
-      'That step failed on our side. Tell the user and suggest trying again.',
-    note: 'Something went wrong on our side',
+      "Chowdeck couldn't complete that step; its reason, when it gave one, is in reason. Tell the user, and fix the request or suggest trying again.",
+    note: "Chowdeck couldn't do that",
   },
   'chowdeck-unavailable': {
     message:
@@ -93,8 +94,7 @@ export const CHOWDECK_TOOL_FAILURES: Record<
     note: "Chowdeck isn't responding",
   },
   'chowdeck-reconnect-required': {
-    message:
-      'Chowdeck signed the user out. Show the reconnect card.',
+    message: 'Chowdeck signed the user out. Show the reconnect card.',
     note: 'Chowdeck signed you out',
   },
 };

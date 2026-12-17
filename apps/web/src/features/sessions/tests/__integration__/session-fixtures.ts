@@ -3,9 +3,6 @@ import {
   type ChatResponse,
   type ChowdeckConnectReason,
   type Meal,
-  type DocumentResponse,
-  type NoteDocumentResponse,
-  type SavedDocumentRef,
   type SessionMessage,
 } from '@chowder/contracts'
 import type { UIMessageChunk } from 'ai'
@@ -15,34 +12,32 @@ import { emptyChat } from '@/test/integration/render-route'
 import { server } from '@/test/integration/server'
 
 export const SESSION_ID = 'session-abc'
-export const NOTE_ID = 'note-1'
 export const FIRST_MESSAGE = 'Help me plan a launch for next week.'
 
 export function userMessage(id: string, text: string): SessionMessage {
   return { id, role: 'user', parts: [{ type: 'text', text }] }
 }
 
-export const NOTE_METADATA = { icon: 'note', active: 'Saving a note', done: 'Saved a note', failed: "Couldn't save the note" }
-
-export function noteDocument(id = NOTE_ID, name = 'Launch plan') {
-  return { kind: 'note', id, name } as const satisfies SavedDocumentRef
+export const SEARCH_METADATA = {
+  icon: 'storefront',
+  active: 'Searching restaurants',
+  done: 'Searched restaurants',
+  failed: "Couldn't search restaurants",
 }
 
-// What a reply that saved `document` says after the save.
-export function savedText(document: SavedDocumentRef): string {
-  return `Saved ${document.name}.`
-}
+// What a searching reply says after the search.
+export const REPLY_TEXT = 'Found three spots near you.'
 
-// A stored reply that saved a note, then said so.
-export function noteReplyMessage(id = 'msg-reply', document: SavedDocumentRef = noteDocument()): SessionMessage {
+// A stored reply that searched restaurants, then said `text`.
+export function searchReplyMessage(id = 'msg-reply', text = REPLY_TEXT): SessionMessage {
   return {
     id,
     role: 'assistant',
     parts: [
       { type: 'step-start' },
-      { type: 'tool-save_note', toolCallId: `${id}-save`, state: 'output-available', input: {}, output: { document }, toolMetadata: NOTE_METADATA },
+      { type: 'tool-search_restaurants', toolCallId: `${id}-search`, state: 'output-available', input: {}, output: { ok: true }, toolMetadata: SEARCH_METADATA },
       { type: 'step-start' },
-      { type: 'text', text: savedText(document), state: 'done' },
+      { type: 'text', text, state: 'done' },
     ],
   }
 }
@@ -98,7 +93,7 @@ export function storedChat(overrides: Partial<StoredChat> = {}): StoredChat {
   return {
     ...emptyChat(),
     id: SESSION_ID,
-    messages: [userMessage('msg-1', FIRST_MESSAGE), noteReplyMessage()],
+    messages: [userMessage('msg-1', FIRST_MESSAGE), searchReplyMessage()],
     ...overrides,
   }
 }
@@ -117,28 +112,17 @@ export function history(count: number): SessionMessage[] {
   })
 }
 
-export function note(overrides: Partial<NoteDocumentResponse> = {}): NoteDocumentResponse {
-  return {
-    id: NOTE_ID,
-    kind: 'note',
-    name: 'Launch plan',
-    body: '## Monday\n\n- Draft the post\n- Book the review',
-    createdAt: '2026-11-22T10:01:00.000Z',
-    ...overrides,
-  }
-}
-
-// The chunks a turn streams: it saves a note, then says so.
-export function noteTurnChunks(document: SavedDocumentRef = noteDocument(), messageId = 'msg-streamed'): UIMessageChunk[] {
+// The chunks a turn streams: it searches restaurants, then says `text`.
+export function searchTurnChunks(messageId = 'msg-streamed', text = REPLY_TEXT): UIMessageChunk[] {
   return [
     { type: 'start', messageId },
     { type: 'start-step' },
-    { type: 'tool-input-available', toolCallId: 'call-save', toolName: 'save_note', input: {}, toolMetadata: NOTE_METADATA },
-    { type: 'tool-output-available', toolCallId: 'call-save', output: { document } },
+    { type: 'tool-input-available', toolCallId: 'call-search', toolName: 'search_restaurants', input: {}, toolMetadata: SEARCH_METADATA },
+    { type: 'tool-output-available', toolCallId: 'call-search', output: { ok: true } },
     { type: 'finish-step' },
     { type: 'start-step' },
     { type: 'text-start', id: 'text-1' },
-    { type: 'text-delta', id: 'text-1', delta: savedText(document) },
+    { type: 'text-delta', id: 'text-1', delta: text },
     { type: 'text-end', id: 'text-1' },
     { type: 'finish-step' },
     { type: 'finish' },
@@ -180,19 +164,14 @@ export function openUiStream(chunks: UIMessageChunk[]) {
   return new HttpResponse(body, { headers: STREAM_HEADERS })
 }
 
-// `documentReads` holds the id of every document fetched, in order; `earlierReads`, each `before` asked for.
-type Recorded = { turns: unknown[]; chatReads: number; documentReads: string[]; earlierReads: string[] }
+// `earlierReads` holds each `before` asked for, in order.
+type Recorded = { turns: unknown[]; chatReads: number; earlierReads: string[] }
 
 // One in-memory chat; a turn appends its reply as the server saves it, and creates the chat if it is new.
-// `documents` are served by id, other note ids get the default note, and `holdFinish` is passed to uiStream.
-export function serveChat(
-  initial: StoredChat,
-  turnChunks: UIMessageChunk[] = noteTurnChunks(),
-  documents: DocumentResponse[] = [],
-  holdFinish?: Promise<void>,
-): Recorded {
+// `holdFinish` is passed to uiStream.
+export function serveChat(initial: StoredChat, turnChunks: UIMessageChunk[] = searchTurnChunks(), holdFinish?: Promise<void>): Recorded {
   let chat = initial
-  const recorded: Recorded = { turns: [], chatReads: 0, documentReads: [], earlierReads: [] }
+  const recorded: Recorded = { turns: [], chatReads: 0, earlierReads: [] }
 
   server.use(
     http.get(apiUrl('/api/chat'), () => {
@@ -211,16 +190,10 @@ export function serveChat(
       recorded.turns.push(body)
       const sent = body.message ? [userMessage(body.message.id, body.message.text)] : []
 
-      // Saved as streamed: same id, same document.
+      // Saved as streamed: same id, same text.
       const start = turnChunks.find((chunk) => chunk.type === 'start')
-
-      const output = turnChunks.find(
-        (chunk): chunk is Extract<UIMessageChunk, { type: 'tool-output-available' }> =>
-          chunk.type === 'tool-output-available' && typeof chunk.output === 'object' && chunk.output !== null && 'document' in chunk.output,
-      )
-
-      const document = (output?.output as { document: SavedDocumentRef } | undefined)?.document
-      const reply = noteReplyMessage(start?.messageId ?? `reply-${recorded.turns.length}`, document)
+      const text = turnChunks.flatMap((chunk) => (chunk.type === 'text-delta' ? [chunk.delta] : [])).join('')
+      const reply = searchReplyMessage(start?.messageId ?? `reply-${recorded.turns.length}`, text || REPLY_TEXT)
 
       chat = {
         ...chat,
@@ -230,15 +203,6 @@ export function serveChat(
       }
 
       return uiStream(turnChunks, holdFinish)
-    }),
-    http.get(apiUrl('/api/chat/documents/:kind/:documentId'), ({ params }) => {
-      const id = String(params.documentId)
-      recorded.documentReads.push(id)
-
-      const found = documents.find((document) => document.kind === params.kind && document.id === id)
-      if (found) return HttpResponse.json(found)
-      if (params.kind === 'note' && id.startsWith('note-')) return HttpResponse.json(note({ id }))
-      return HttpResponse.json({ statusCode: 404, message: 'Not found' }, { status: 404 })
     }),
   )
 

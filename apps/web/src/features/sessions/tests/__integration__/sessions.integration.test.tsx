@@ -11,13 +11,11 @@ import {
   chatResponse,
   FIRST_MESSAGE,
   history,
-  note,
-  NOTE_METADATA,
-  noteDocument,
-  noteReplyMessage,
-  noteTurnChunks,
   openUiStream,
-  savedText,
+  REPLY_TEXT,
+  SEARCH_METADATA,
+  searchReplyMessage,
+  searchTurnChunks,
   serveChat,
   storedChat,
   uiStream,
@@ -26,7 +24,6 @@ import {
 } from './session-fixtures'
 
 const TURNS_URL = apiUrl('/api/chat/turns')
-const REPLY_TEXT = savedText(noteDocument())
 const AGENT_NAME = APP_CONFIG.agent.name
 const RESETS_AT = '2026-12-01T00:00:00.000Z'
 
@@ -44,7 +41,7 @@ async function send(text: string) {
 }
 
 describe('Chat: the empty chat (integration)', () => {
-  it('sends the first message from the empty chat and streams its reply to a saved note', async () => {
+  it('sends the first message from the empty chat and streams its reply', async () => {
     setViewport('desktop')
     signInAs()
     const recorded = serveChat(newChat())
@@ -56,11 +53,7 @@ describe('Chat: the empty chat (integration)', () => {
     expect(await screen.findByText(REPLY_TEXT)).toBeInTheDocument()
     expect(router.state.location.pathname).toBe('/chat')
     expect(recorded.turns).toEqual([{ message: { id: expect.any(String), text: FIRST_MESSAGE } }])
-    expect(screen.getByRole('button', { name: 'Open note: Launch plan' })).toBeInTheDocument()
-    // The panel is open by default on desktop, on the new note, once the new chat's id is known.
-    const panel = screen.getByRole('complementary', { name: 'Output' })
-    expect(await within(panel).findByRole('article', { name: 'Note: Launch plan' })).toBeInTheDocument()
-    expect(within(panel).getByText('Book the review')).toBeInTheDocument()
+    expect(screen.getByText('Searched restaurants')).toBeInTheDocument()
   })
 
   it('greets the person by first name and asks what they are in the mood for', async () => {
@@ -235,20 +228,15 @@ describe('Chat: the conversation (integration)', () => {
   it('sends only the new message and shows the reply', async () => {
     setViewport('desktop')
     signInAs()
-    const recorded = serveChat(storedChat(), noteTurnChunks(noteDocument('note-2', 'Shorter plan')))
+    const recorded = serveChat(storedChat(), searchTurnChunks('msg-streamed', 'Two cheaper spots.'))
     renderRoute('/chat')
 
     const composer = await screen.findByRole('textbox', { name: 'Message' })
-    await waitFor(() => expect(recorded.documentReads).toHaveLength(1))
-    const chatReads = recorded.chatReads
-    await userEvent.type(composer, 'Make it shorter{Enter}')
+    await userEvent.type(composer, 'Make it cheaper{Enter}')
 
-    expect(await screen.findByText('Saved Shorter plan.')).toBeInTheDocument()
-    expect(recorded.turns).toEqual([{ message: { id: expect.any(String), text: 'Make it shorter' } }])
-    expect(screen.getByText('Make it shorter')).toBeInTheDocument()
-    // Refreshing the chat after the turn leaves documents already fetched alone.
-    await waitFor(() => expect(recorded.chatReads).toBeGreaterThan(chatReads))
-    await waitFor(() => expect(recorded.documentReads).toEqual(['note-1', 'note-2']))
+    expect(await screen.findByText('Two cheaper spots.')).toBeInTheDocument()
+    expect(recorded.turns).toEqual([{ message: { id: expect.any(String), text: 'Make it cheaper' } }])
+    expect(screen.getByText('Make it cheaper')).toBeInTheDocument()
   })
 
   it('draws the reply Markdown instead of showing its symbols', async () => {
@@ -278,9 +266,9 @@ describe('Chat: the conversation (integration)', () => {
       id: 'msg-reply',
       role: 'assistant' as const,
       parts: [
-        { type: 'tool-save_note', toolCallId: 'a', state: 'output-available', input: {}, output: { note: 'Launch plan' }, toolMetadata: NOTE_METADATA },
+        { type: 'tool-search_restaurants', toolCallId: 'a', state: 'output-available', input: {}, output: { note: 'Lekki' }, toolMetadata: SEARCH_METADATA },
         { type: 'tool-mystery', toolCallId: 'b', state: 'output-available', input: {}, output: {} },
-        { type: 'tool-save_note', toolCallId: 'd', state: 'output-available', input: {}, output: { ok: false, note: 'Something went wrong on our side' }, toolMetadata: NOTE_METADATA },
+        { type: 'tool-search_restaurants', toolCallId: 'd', state: 'output-available', input: {}, output: { ok: false, note: 'Something went wrong on our side' }, toolMetadata: SEARCH_METADATA },
         { type: 'tool-odd_icon', toolCallId: 'c', state: 'output-available', input: {}, output: {}, toolMetadata: { icon: 'not-an-icon', active: 'Doing', done: 'Did' } },
         { type: 'text', text: 'Done.' },
       ],
@@ -291,9 +279,9 @@ describe('Chat: the conversation (integration)', () => {
 
     await userEvent.click(await screen.findByRole('button', { name: '4 steps' }))
 
-    expect(screen.getByText('Saved a note')).toBeInTheDocument()
-    expect(screen.getByText('Launch plan')).toBeInTheDocument()
-    expect(screen.getByText("Couldn't save the note")).toBeInTheDocument()
+    expect(screen.getByText('Searched restaurants')).toBeInTheDocument()
+    expect(screen.getByText('Lekki')).toBeInTheDocument()
+    expect(screen.getByText("Couldn't search restaurants")).toBeInTheDocument()
     expect(screen.getByText('Something went wrong on our side')).toBeInTheDocument()
     expect(screen.getAllByText('Worked')).toHaveLength(2)
     expect(screen.queryByText('Did')).not.toBeInTheDocument()
@@ -306,7 +294,7 @@ describe('Chat: the conversation (integration)', () => {
       id: 'msg-reply',
       role: 'assistant' as const,
       parts: [
-        { type: 'tool-save_note', toolCallId: 'a', state: 'output-available', input: {}, output: { note: 'Launch plan' }, toolMetadata: NOTE_METADATA },
+        { type: 'tool-search_restaurants', toolCallId: 'a', state: 'output-available', input: {}, output: { note: 'Lekki' }, toolMetadata: SEARCH_METADATA },
         { type: 'text', text: 'Done.' },
       ],
     }
@@ -314,126 +302,18 @@ describe('Chat: the conversation (integration)', () => {
     serveChat(storedChat({ messages: [userMessage('msg-1', 'Hi'), reply] }))
     renderRoute('/chat')
 
-    expect(await screen.findByText('Saved a note')).toBeInTheDocument()
-    expect(screen.getByText('Launch plan')).toBeInTheDocument()
+    expect(await screen.findByText('Searched restaurants')).toBeInTheDocument()
+    expect(screen.getByText('Lekki')).toBeInTheDocument()
     expect(screen.queryByRole('button', { name: '1 step' })).not.toBeInTheDocument()
   })
 
-  it('opens each note from its own card, and a new note takes over the tab as it streams in', async () => {
-    setViewport('desktop')
-    signInAs()
-    const first = noteDocument('note-1', 'Launch plan')
-    const second = noteDocument('note-2', 'Packing list')
-    const shorter = noteDocument('note-3', 'Shorter plan')
-    let finishTurn = () => {}
-
-    const turnFinished = new Promise<void>((resolve) => {
-      finishTurn = resolve
-    })
-
-    serveChat(
-      storedChat({
-        messages: [
-          ...storedChat().messages,
-          userMessage('msg-2', 'And a packing list'),
-          noteReplyMessage('msg-3', second),
-        ],
-      }),
-      noteTurnChunks(shorter),
-      [
-        note({ id: first.id, name: first.name }),
-        note({ id: second.id, name: second.name, body: 'Laptop and charger.' }),
-        note({ id: shorter.id, name: shorter.name, body: 'Post on Monday.' }),
-      ],
-      turnFinished,
-    )
-
-    renderRoute('/chat')
-
-    // The newest note shows first.
-    const panel = await screen.findByRole('complementary', { name: 'Output' })
-    expect(await within(panel).findByRole('article', { name: 'Note: Packing list' })).toBeInTheDocument()
-
-    await userEvent.click(screen.getByRole('button', { name: 'Open note: Launch plan' }))
-    expect(await within(panel).findByRole('article', { name: 'Note: Launch plan' })).toBeInTheDocument()
-    expect(screen.getByRole('button', { name: 'Open note: Launch plan' })).toHaveAttribute('aria-pressed', 'true')
-
-    // The new note shows while its reply is still streaming, even though the first was opened from its card.
-    await userEvent.type(screen.getByRole('textbox', { name: 'Message' }), 'Make it shorter{Enter}')
-    expect(await within(panel).findByRole('article', { name: 'Note: Shorter plan' })).toBeInTheDocument()
-    expect(within(panel).getByText('Post on Monday.')).toBeInTheDocument()
-    expect(screen.getByRole('button', { name: 'Open note: Shorter plan' })).toHaveAttribute('aria-pressed', 'true')
-    finishTurn()
-
-    await userEvent.click(screen.getByRole('button', { name: 'Open note: Packing list' }))
-    expect(await within(panel).findByRole('article', { name: 'Note: Packing list' })).toBeInTheDocument()
-    expect(within(panel).getByText('Laptop and charger.')).toBeInTheDocument()
-  })
-
-  it('opens a document full screen on a phone', async () => {
-    setViewport('phone')
+  it('titles the chat with the app name', async () => {
     signInAs()
     serveChat(storedChat())
     renderRoute('/chat')
 
     expect(await screen.findByText(REPLY_TEXT)).toBeInTheDocument()
-    expect(screen.queryByRole('complementary', { name: 'Output' })).not.toBeInTheDocument()
-
-    await userEvent.click(screen.getByRole('button', { name: 'Open note: Launch plan' }))
-
-    const dialog = await screen.findByRole('dialog', { name: 'Outputs' })
-    expect(await within(dialog).findByRole('article', { name: 'Note: Launch plan' })).toBeInTheDocument()
-    await userEvent.click(within(dialog).getByRole('button', { name: 'Close' }))
-    await waitFor(() => expect(screen.queryByRole('dialog')).not.toBeInTheDocument())
-  })
-
-  it('opens the outputs from the page header on a phone, without a card, showing the latest document', async () => {
-    setViewport('phone')
-    signInAs()
-    serveChat(storedChat())
-    renderRoute('/chat')
-
-    await userEvent.click(await screen.findByRole('button', { name: 'Open panel' }))
-
-    const dialog = await screen.findByRole('dialog', { name: 'Outputs' })
-    expect(within(dialog).getByRole('tab', { name: 'Note' })).toHaveAttribute('aria-selected', 'true')
-    expect(await within(dialog).findByRole('article', { name: 'Note: Launch plan' })).toBeInTheDocument()
-  })
-
-  it('closes the panel beside the chat and opens it again from the page header', async () => {
-    setViewport('desktop')
-    signInAs()
-    serveChat(storedChat())
-    renderRoute('/chat')
-
-    const panel = await screen.findByRole('complementary', { name: 'Output' })
-    expect(screen.queryByRole('button', { name: 'Open panel' })).not.toBeInTheDocument()
-
-    await userEvent.click(within(panel).getByRole('button', { name: 'Close panel' }))
-    expect(screen.queryByRole('complementary', { name: 'Output' })).not.toBeInTheDocument()
-
-    await userEvent.click(screen.getByRole('button', { name: 'Open panel' }))
-    expect(await screen.findByRole('complementary', { name: 'Output' })).toBeInTheDocument()
-    expect(screen.queryByRole('button', { name: 'Open panel' })).not.toBeInTheDocument()
-  })
-
-  it('says when a note could not load', async () => {
-    setViewport('desktop')
-    signInAs()
-    serveChat(storedChat({ messages: [...storedChat().messages, noteReplyMessage('msg-3', noteDocument('missing', 'Gone'))] }))
-    renderRoute('/chat')
-
-    const panel = await screen.findByRole('complementary', { name: 'Output' })
-    expect(await within(panel).findByText("We couldn't load this note.")).toBeInTheDocument()
-  })
-
-  it('says where notes will show before any is saved', async () => {
-    setViewport('desktop')
-    signInAs()
-    serveChat(storedChat({ messages: [userMessage('msg-1', 'Hi'), { id: 'reply', role: 'assistant', parts: [{ type: 'text', text: 'Hello.' }] }] }))
-    renderRoute('/chat')
-
-    expect(await within(await screen.findByRole('complementary', { name: 'Output' })).findByText('Ask for a note and it shows here.')).toBeInTheDocument()
+    expect(screen.getByText(APP_CONFIG.name, { selector: 'header' })).toBeInTheDocument()
   })
 
   it('shows the working state for a turn running elsewhere, then the reply once it lands', async () => {
@@ -561,8 +441,8 @@ describe('Chat: the conversation (integration)', () => {
           ])
         }
 
-        chat = storedChat({ messages: [...chat.messages, noteReplyMessage('msg-streamed')] })
-        return uiStream(noteTurnChunks())
+        chat = storedChat({ messages: [...chat.messages, searchReplyMessage('msg-streamed')] })
+        return uiStream(searchTurnChunks())
       }),
     )
 
@@ -642,8 +522,8 @@ describe('Chat: the conversation (integration)', () => {
           return HttpResponse.json({ message: 'Internal server error' }, { status: 500 })
         }
 
-        chat = storedChat({ messages: [sent, noteReplyMessage('msg-streamed')] })
-        return uiStream(noteTurnChunks())
+        chat = storedChat({ messages: [sent, searchReplyMessage('msg-streamed')] })
+        return uiStream(searchTurnChunks())
       }),
     )
 
@@ -658,8 +538,8 @@ describe('Chat: the conversation (integration)', () => {
 })
 
 describe('Stopping a turn (integration)', () => {
-  // The reply has started saving a note when it is stopped.
-  const runningChunks = () => noteTurnChunks().slice(0, 3)
+  // The reply has started a search when it is stopped.
+  const runningChunks = () => searchTurnChunks().slice(0, 3)
 
   // A new chat whose turns store the sent message. The first stays open on `runningChunks`; later ones
   // finish with a saved reply.
@@ -674,8 +554,8 @@ describe('Stopping a turn (integration)', () => {
         const sent = body.message ? [userMessage(body.message.id, body.message.text)] : []
         state.chat = storedChat({ messages: [...state.chat.messages, ...sent] })
         if (state.turns.length === 1) return openUiStream(runningChunks())
-        state.chat = { ...state.chat, messages: [...state.chat.messages, noteReplyMessage('msg-streamed')] }
-        return uiStream(noteTurnChunks())
+        state.chat = { ...state.chat, messages: [...state.chat.messages, searchReplyMessage('msg-streamed')] }
+        return uiStream(searchTurnChunks())
       }),
     )
 
@@ -743,7 +623,7 @@ describe('Stopping a turn (integration)', () => {
 
     server.use(
       http.post(`${TURNS_URL}/stop`, () => {
-        state.chat = { ...state.chat, messages: [...state.chat.messages, noteReplyMessage('msg-streamed')] }
+        state.chat = { ...state.chat, messages: [...state.chat.messages, searchReplyMessage('msg-streamed')] }
         return new HttpResponse(null, { status: 204 })
       }),
     )
@@ -784,7 +664,7 @@ describe('Stopping a turn (integration)', () => {
         state.chat = { ...state.chat, status: 'working' }
 
         setTimeout(() => {
-          state.chat = { ...state.chat, status: 'ready', messages: [...state.chat.messages, noteReplyMessage('msg-streamed')] }
+          state.chat = { ...state.chat, status: 'ready', messages: [...state.chat.messages, searchReplyMessage('msg-streamed')] }
         }, 500)
 
         return HttpResponse.json({ message: 'Internal server error' }, { status: 500 })

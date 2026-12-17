@@ -1,5 +1,5 @@
-// Every icon a tool may name. The web app maps each to a drawn icon, so a
-// name missing on either side fails to compile.
+// Every icon a tool may name, each drawn by the web app. `note` stays for the
+// steps of notes saved before notes were removed.
 export const TOOL_ICONS = [
   "note",
   "pencil",

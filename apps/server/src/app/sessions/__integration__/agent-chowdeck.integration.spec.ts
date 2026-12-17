@@ -29,7 +29,6 @@ import { signUp } from '../../../lib/__integration__/sign-up.fixture';
 const OUR_TOOLS = [
   'recommend_meals',
   'save_meal_plan',
-  'save_note',
   'show_chowdeck_connect',
 ];
 
@@ -86,7 +85,9 @@ describe('Agent with Chowdeck (integration)', () => {
       ...calls.slice(0, -1).map(
         ({ name, input }, index): AnthropicReply => ({
           kind: 'stream',
-          blocks: [{ type: 'tool_use', id: `toolu_step_${index}`, name, input }],
+          blocks: [
+            { type: 'tool_use', id: `toolu_step_${index}`, name, input },
+          ],
           stopReason: 'tool_use',
         }),
       ),
@@ -96,7 +97,9 @@ describe('Agent with Chowdeck (integration)', () => {
   }
 
   const sentTools = (index = 0) =>
-    (fakeAnthropicApi.requests[index].tools ?? []).map(({ name }) => name).sort();
+    (fakeAnthropicApi.requests[index].tools ?? [])
+      .map(({ name }) => name)
+      .sort();
 
   const sentSystem = (index = 0) =>
     (fakeAnthropicApi.requests[index].system ?? []).map(({ text }) => text);
@@ -191,7 +194,7 @@ describe('Agent with Chowdeck (integration)', () => {
       });
     });
 
-    it('answers a failed Chowdeck result with the fixed failure', async () => {
+    it("answers a failed Chowdeck result with the fixed failure and Chowdeck's reason", async () => {
       const { cookie, userId } = await connectedUser();
       fakeChowdeck.tools.search_restaurants = () => FAILED_TOOL_RESULT;
 
@@ -205,11 +208,10 @@ describe('Agent with Chowdeck (integration)', () => {
         ok: false,
         code: 'chowdeck-request-failed',
         message:
-          'That step failed on our side. Tell the user and suggest trying again.',
-        note: 'Something went wrong on our side',
+          "Chowdeck couldn't complete that step; its reason, when it gave one, is in reason. Tell the user, and fix the request or suggest trying again.",
+        note: "Chowdeck couldn't do that",
+        reason: 'Address not found',
       });
-
-      expect(JSON.stringify(part)).not.toContain('Address not found');
     });
 
     it('asks for a new sign-in when Chowdeck refuses the grant mid-turn', async () => {
@@ -248,9 +250,7 @@ describe('Agent with Chowdeck (integration)', () => {
         defaultAddress: { id: 777, label: 'Deleted on Chowdeck' },
       });
 
-      await runTools(app, cookie, [
-        { name: 'get_saved_addresses', input: {} },
-      ]);
+      await runTools(app, cookie, [{ name: 'get_saved_addresses', input: {} }]);
 
       const addresses = fakeAnthropicApi.requests[0].tools?.find(
         ({ name }) => name === 'get_saved_addresses',

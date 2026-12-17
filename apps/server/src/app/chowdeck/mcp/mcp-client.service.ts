@@ -1,6 +1,7 @@
 import { Injectable, Logger } from '@nestjs/common';
 import {
   createMCPClient,
+  type CallToolResult,
   type ListToolsResult,
   type MCPClient,
 } from '@ai-sdk/mcp';
@@ -8,7 +9,9 @@ import { tool, type FlexibleSchema, type ToolSet } from 'ai';
 import { Types } from 'mongoose';
 import type { SessionContext } from '../../common/common.types';
 import { errorName } from '../../common/error-name';
+import { toSavedAddresses } from '../addresses/addresses.utils';
 import { chowdeckError } from '../chowdeck-errors';
+import { CHOWDECK_TOOLS } from '../chowdeck.constants';
 import { ChowdeckService } from '../chowdeck.service';
 import type { ChowdeckTool } from '../chowdeck.types';
 import { chowdeckFailureCode } from '../chowdeck.utils';
@@ -23,7 +26,7 @@ import type {
   ChowdeckTurn,
 } from './agent-tools/agent-tools.types';
 import { allowedDefinitions } from './agent-tools/agent-tools.utils';
-import { AGENT_TRIMS, toAgentAddresses } from './agent-tools/agent-trims';
+import { AGENT_TRIMS } from './agent-tools/agent-trims';
 import { trackedFetch } from './chowdeck-fetch';
 import type {
   AgentToolCallContext,
@@ -31,7 +34,12 @@ import type {
   ToolCallOutcome,
   TrackedFetch,
 } from './mcp.types';
-import { isFailedResult, toolResultData } from './mcp.utils';
+import {
+  failureReason,
+  isFailedResult,
+  refusalMessage,
+  toolResultData,
+} from './mcp.utils';
 
 // Calls Chowdeck's MCP tools for one user, through a client that signs in
 // with their stored grant and refreshes it on a 401.
@@ -61,8 +69,12 @@ export class McpClientService {
       client = await this.openClient(tracked, authProvider);
 
       const data = this.resultData(
+        userId,
+        name,
         await client.callTool({ name, arguments: args }),
       );
+
+      await this.forgetStaleDefault(userId, name, data);
 
       this.logToolCall(userId, name, startedAt, {
         ok: true,
@@ -251,24 +263,20 @@ export class McpClientService {
   ) {
     const startedAt = Date.now();
     tracked.reset();
+    let result: CallToolResult | undefined;
 
     try {
-      const data = this.resultData(
-        await client.callTool({
-          name,
-          arguments: { ...args, ...allowed.fixedArgs },
-          options: { signal: abortSignal },
-        }),
-      );
+      result = await client.callTool({
+        name,
+        arguments: { ...args, ...allowed.fixedArgs },
+        options: { signal: abortSignal },
+      });
+
+      const data = this.resultData(context.userId, name, result);
 
       const trimmed = AGENT_TRIMS[allowed.trim](data);
 
-      if (allowed.trim === 'addresses') {
-        await this.chowdeckService.dropStaleDefault(
-          context.userId,
-          toAgentAddresses(data).flatMap(({ id }) => (id === null ? [] : [id])),
-        );
-      }
+      await this.forgetStaleDefault(context.userId, name, data);
 
       this.logToolCall(context.userId, name, startedAt, {
         ok: true,
@@ -288,17 +296,51 @@ export class McpClientService {
         sessionId: context.sessionId,
       });
 
-      return { ok: false as const, code, ...CHOWDECK_TOOL_FAILURES[code] };
+      // Chowdeck's own reason goes along, as it would to any MCP client.
+      const reason =
+        code === 'chowdeck-request-failed' && result
+          ? refusalMessage(result)
+          : null;
+
+      return {
+        ok: false as const,
+        code,
+        ...CHOWDECK_TOOL_FAILURES[code],
+        ...(reason && { reason }),
+      };
     }
+  }
+
+  // Listing the saved addresses, from the screen or the agent, forgets a
+  // default the user deleted on Chowdeck.
+  private async forgetStaleDefault(
+    userId: string,
+    tool: string,
+    data: unknown,
+  ): Promise<void> {
+    if (tool !== CHOWDECK_TOOLS.savedAddresses) return;
+
+    await this.chowdeckService.dropStaleDefault(
+      userId,
+      toSavedAddresses(data).map(({ id }) => id),
+    );
   }
 
   // Any failed result is request-failed, whatever else it carries.
   private resultData(
+    userId: string,
+    tool: string,
     result: Awaited<ReturnType<MCPClient['callTool']>>,
   ): unknown {
     const data = toolResultData(result);
 
     if (result.isError || isFailedResult(data)) {
+      this.logger.warn('Chowdeck tool refused', {
+        userId,
+        tool,
+        reason: failureReason(result),
+      });
+
       throw chowdeckError('chowdeck-request-failed');
     }
 

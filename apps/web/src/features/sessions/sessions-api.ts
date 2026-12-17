@@ -1,4 +1,4 @@
-import type { ChatMessagesPage, ChatResponse, DocumentKind, DocumentResponse } from '@chowder/contracts'
+import type { ChatMessagesPage, ChatResponse } from '@chowder/contracts'
 import { queryOptions } from '@tanstack/react-query'
 import { apiFetch } from '@/lib/api/api-fetch'
 import { SESSION_QUERY_KEYS, TURN_POLL_INTERVAL_MS } from './sessions.constants'
@@ -17,16 +17,6 @@ export function chatQueryOptions(pollWhileWorking = false) {
 // The page of messages before `messageId`, oldest first.
 export function fetchEarlierMessages(messageId: string): Promise<ChatMessagesPage> {
   return apiFetch<ChatMessagesPage>(`/api/chat/messages?${new URLSearchParams({ before: messageId }).toString()}`)
-}
-
-// A saved document in the chat. It never changes, so it is fetched once.
-export function documentQueryOptions<Kind extends DocumentKind>(kind: Kind, documentId: string) {
-  return queryOptions({
-    queryKey: SESSION_QUERY_KEYS.document(kind, documentId),
-    queryFn: () =>
-      apiFetch<Extract<DocumentResponse, { kind: Kind }>>(`/api/chat/documents/${kind}/${encodeURIComponent(documentId)}`),
-    staleTime: Infinity,
-  })
 }
 
 // Stops the turn answering `messageId`. Resolves once the server has dropped its reply and released the chat.

@@ -12,7 +12,7 @@ export function ChatEmpty({ disabled, onSend }: ChatEmptyProps) {
   const [openedAt] = useState(() => new Date())
 
   return (
-    <section aria-labelledby="chat-empty-title" className="flex flex-1 justify-center overflow-y-auto px-6 pt-17 pb-4 md:px-9">
+    <section aria-labelledby="chat-empty-title" className="flex flex-1 justify-center overflow-y-auto px-6 pt-3 pb-4 md:px-9">
       <div className="flex w-full max-w-(--session-column) flex-col justify-end">
         <p className="text-reading text-muted-foreground">{greeting(openedAt, firstName)}</p>
         <h1 id="chat-empty-title" className="mt-1 text-headline">

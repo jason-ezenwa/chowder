@@ -1,7 +1,5 @@
 export * from "./app-config.js";
 export * from "./chowdeck.js";
-export * from "./document-name.js";
-export * from "./documents.js";
 export * from "./is-one-of.js";
 export * from "./meals.js";
 export * from "./profile.js";

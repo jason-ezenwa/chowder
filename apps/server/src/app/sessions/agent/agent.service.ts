@@ -261,7 +261,7 @@ export class AgentService {
   }
 
   // Saves the reply, or drops it whole and says why: a failed one may hold
-  // unsigned thinking that breaks later requests. Saved documents stay.
+  // unsigned thinking that breaks later requests. A saved meal plan stays.
   private async saveReply(
     turn: ClaimedTurn,
     result: TurnResult,
