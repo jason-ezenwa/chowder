@@ -1,30 +1,22 @@
-import type {
-  DocumentResponse,
-  NoteDocumentResponse,
-  SavedDocumentRef,
-  SessionDetail,
-  SessionMessage,
-  SessionSummary,
+import {
+  SESSION_LIMITS,
+  type ChatResponse,
+  type ChowdeckConnectReason,
+  type Meal,
+  type DocumentResponse,
+  type NoteDocumentResponse,
+  type SavedDocumentRef,
+  type SessionMessage,
 } from '@chowder/contracts'
 import type { UIMessageChunk } from 'ai'
 import { http, HttpResponse } from 'msw'
 import { apiUrl } from '@/test/integration/handlers'
+import { emptyChat } from '@/test/integration/render-route'
 import { server } from '@/test/integration/server'
 
 export const SESSION_ID = 'session-abc'
 export const NOTE_ID = 'note-1'
 export const FIRST_MESSAGE = 'Help me plan a launch for next week.'
-
-export function summary(overrides: Partial<SessionSummary> = {}): SessionSummary {
-  return {
-    id: SESSION_ID,
-    title: 'Plan the launch',
-    status: 'ready',
-    archivedAt: null,
-    createdAt: '2026-11-22T10:00:00.000Z',
-    ...overrides,
-  }
-}
 
 export function userMessage(id: string, text: string): SessionMessage {
   return { id, role: 'user', parts: [{ type: 'text', text }] }
@@ -55,17 +47,74 @@ export function noteReplyMessage(id = 'msg-reply', document: SavedDocumentRef = 
   }
 }
 
-export function detail(overrides: Partial<SessionDetail> = {}): SessionDetail {
+export const CHOWDECK_PHOTO = 'https://files.chowdeck.com/menu/jollof-bowl.jpg'
+
+export function meal(overrides: Partial<Meal> = {}): Meal {
   return {
+    title: 'Grilled chicken jollof bowl',
+    restaurant: 'Ember & Leaf',
+    price: 420000,
+    image: CHOWDECK_PHOTO,
+    vendorId: 11,
+    itemId: 21,
+    ...overrides,
+  }
+}
+
+const RECOMMEND_METADATA = { icon: 'bowl', active: 'Picking dishes', done: 'Picked dishes', failed: "Couldn't pick dishes" }
+const CONNECT_METADATA = { icon: 'plug', active: 'Checking Chowdeck', done: 'Checked Chowdeck', failed: "Couldn't check Chowdeck" }
+const PLAN_METADATA = { icon: 'calendar', active: 'Saving your meal plan', done: 'Saved your meal plan', failed: "Couldn't save your meal plan" }
+
+// A stored reply that ran one tool, then said `text`.
+function toolReplyMessage(id: string, tool: string, input: unknown, output: unknown, toolMetadata: unknown, text: string): SessionMessage {
+  return {
+    id,
+    role: 'assistant',
+    parts: [
+      { type: 'step-start' },
+      { type: `tool-${tool}`, toolCallId: `${id}-${tool}`, state: 'output-available', input, output, toolMetadata },
+      { type: 'step-start' },
+      { type: 'text', text, state: 'done' },
+    ],
+  }
+}
+
+export function recommendReplyMessage(meals: Meal[], id = 'msg-recommend'): SessionMessage {
+  return toolReplyMessage(id, 'recommend_meals', { meals }, { ok: true }, RECOMMEND_METADATA, 'Which one should I go for?')
+}
+
+export function connectReplyMessage(reason: ChowdeckConnectReason, id = 'msg-connect'): SessionMessage {
+  return toolReplyMessage(id, 'show_chowdeck_connect', { reason }, { ok: true }, CONNECT_METADATA, 'I need Chowdeck for that.')
+}
+
+export function planReplyMessage(plan: { weekOf: string; total: number }, id = 'msg-plan'): SessionMessage {
+  return toolReplyMessage(id, 'save_meal_plan', {}, { ok: true, plan }, PLAN_METADATA, 'Your week is planned.')
+}
+
+// The chat as the server keeps it: its whole history, of which GET /chat sends the latest page.
+export type StoredChat = Omit<ChatResponse, 'hasEarlier'>
+
+export function storedChat(overrides: Partial<StoredChat> = {}): StoredChat {
+  return {
+    ...emptyChat(),
     id: SESSION_ID,
-    title: 'Plan the launch',
-    status: 'ready',
-    archivedAt: null,
-    userMessageCount: 1,
-    messageLimit: 40,
     messages: [userMessage('msg-1', FIRST_MESSAGE), noteReplyMessage()],
     ...overrides,
   }
+}
+
+// GET /chat's answer for `chat`: its latest page, oldest first.
+export function chatResponse(chat: StoredChat): ChatResponse {
+  const start = Math.max(0, chat.messages.length - SESSION_LIMITS.chatPageSize)
+  return { ...chat, messages: chat.messages.slice(start), hasEarlier: start > 0 }
+}
+
+// `count` messages taking turns between the user and the agent, `msg-1` first.
+export function history(count: number): SessionMessage[] {
+  return Array.from({ length: count }, (_, index) => {
+    const id = `msg-${index + 1}`
+    return index % 2 === 0 ? userMessage(id, `Question ${index + 1}`) : { id, role: 'assistant', parts: [{ type: 'text', text: `Answer ${index + 1}` }] }
+  })
 }
 
 export function note(overrides: Partial<NoteDocumentResponse> = {}): NoteDocumentResponse {
@@ -131,41 +180,33 @@ export function openUiStream(chunks: UIMessageChunk[]) {
   return new HttpResponse(body, { headers: STREAM_HEADERS })
 }
 
-// `documentReads` holds the id of every document fetched, in order.
-type Recorded = { turns: unknown[]; patches: unknown[]; sessionReads: number; documentReads: string[] }
+// `documentReads` holds the id of every document fetched, in order; `earlierReads`, each `before` asked for.
+type Recorded = { turns: unknown[]; chatReads: number; documentReads: string[]; earlierReads: string[] }
 
-// One in-memory session; a turn appends its reply as the server saves it. `documents` are served by
-// id, other note ids get the default note, and `holdFinish` is passed to uiStream.
-export function serveSession(
-  initial: SessionDetail,
+// One in-memory chat; a turn appends its reply as the server saves it, and creates the chat if it is new.
+// `documents` are served by id, other note ids get the default note, and `holdFinish` is passed to uiStream.
+export function serveChat(
+  initial: StoredChat,
   turnChunks: UIMessageChunk[] = noteTurnChunks(),
   documents: DocumentResponse[] = [],
   holdFinish?: Promise<void>,
 ): Recorded {
-  let session = initial
-  const recorded: Recorded = { turns: [], patches: [], sessionReads: 0, documentReads: [] }
+  let chat = initial
+  const recorded: Recorded = { turns: [], chatReads: 0, documentReads: [], earlierReads: [] }
 
   server.use(
-    http.get(apiUrl(`/api/sessions/${SESSION_ID}`), () => {
-      recorded.sessionReads += 1
-      return HttpResponse.json(session)
+    http.get(apiUrl('/api/chat'), () => {
+      recorded.chatReads += 1
+      return HttpResponse.json(chatResponse(chat))
     }),
-    http.get(apiUrl('/api/sessions'), ({ request }) => {
-      const archived = new URL(request.url).searchParams.get('archived') === 'true'
-
-      const items = Boolean(session.archivedAt) === archived
-        ? [summary({ title: session.title, archivedAt: session.archivedAt, status: session.status })]
-        : []
-
-      return HttpResponse.json({ items, nextCursor: null })
+    http.get(apiUrl('/api/chat/messages'), ({ request }) => {
+      const before = new URL(request.url).searchParams.get('before') ?? ''
+      recorded.earlierReads.push(before)
+      const end = chat.messages.findIndex((message) => message.id === before)
+      const start = Math.max(0, end - SESSION_LIMITS.chatPageSize)
+      return HttpResponse.json({ messages: chat.messages.slice(start, end), hasEarlier: start > 0 })
     }),
-    http.patch(apiUrl(`/api/sessions/${SESSION_ID}`), async ({ request }) => {
-      const body = (await request.json()) as { archived: boolean }
-      recorded.patches.push(body)
-      session = { ...session, archivedAt: body.archived ? '2026-11-24T10:00:00.000Z' : null }
-      return HttpResponse.json(summary({ archivedAt: session.archivedAt }))
-    }),
-    http.post(apiUrl(`/api/sessions/${SESSION_ID}/turns`), async ({ request }) => {
+    http.post(apiUrl('/api/chat/turns'), async ({ request }) => {
       const body = (await request.json()) as { message?: { id: string; text: string } }
       recorded.turns.push(body)
       const sent = body.message ? [userMessage(body.message.id, body.message.text)] : []
@@ -181,15 +222,16 @@ export function serveSession(
       const document = (output?.output as { document: SavedDocumentRef } | undefined)?.document
       const reply = noteReplyMessage(start?.messageId ?? `reply-${recorded.turns.length}`, document)
 
-      session = {
-        ...session,
-        userMessageCount: session.userMessageCount + sent.length,
-        messages: [...session.messages, ...sent, reply],
+      chat = {
+        ...chat,
+        id: SESSION_ID,
+        usage: { ...chat.usage, used: chat.usage.used + sent.length },
+        messages: [...chat.messages, ...sent, reply],
       }
 
       return uiStream(turnChunks, holdFinish)
     }),
-    http.get(apiUrl(`/api/sessions/${SESSION_ID}/documents/:kind/:documentId`), ({ params }) => {
+    http.get(apiUrl('/api/chat/documents/:kind/:documentId'), ({ params }) => {
       const id = String(params.documentId)
       recorded.documentReads.push(id)
 

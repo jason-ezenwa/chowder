@@ -29,6 +29,9 @@ importers:
       '@ai-sdk/anthropic':
         specifier: ^4.0.121
         version: 4.0.121(zod@4.6.7)
+      '@ai-sdk/mcp':
+        specifier: 2.0.117
+        version: 2.0.117(zod@4.6.7)
       '@aws-sdk/client-s3':
         specifier: ^3.1175.0
         version: 3.1175.0
@@ -38,6 +41,9 @@ importers:
       '@chowder/contracts':
         specifier: workspace:*
         version: link:../../packages/contracts
+      '@date-fns/tz':
+        specifier: ^1.5.0
+        version: 1.5.0
       '@date-fns/utc':
         specifier: ^2.1.1
         version: 2.1.1
@@ -180,6 +186,9 @@ importers:
       '@chowder/contracts':
         specifier: workspace:*
         version: link:../../packages/contracts
+      '@date-fns/tz':
+        specifier: ^1.5.0
+        version: 1.5.0
       '@date-fns/utc':
         specifier: ^2.1.1
         version: 2.1.1
@@ -301,6 +310,9 @@ importers:
 
   packages/contracts:
     dependencies:
+      date-fns:
+        specifier: ^4.4.0
+        version: 4.4.0
       zod:
         specifier: ^4.6.7
         version: 4.6.7
@@ -355,6 +367,12 @@ packages:
     peerDependencies:
       zod: ^3.25.76 || ^4.1.8
 
+  '@ai-sdk/mcp@2.0.117':
+    resolution: {integrity: sha512-gB6EuJ4Hsj5gUTilHK3lJXKaWwwa2BWWOx2OKCQHt2h6ZErREKhqMAymVezByrmfcX8RQzJRZZloid5pyVc+DA==}
+    engines: {node: '>=22'}
+    peerDependencies:
+      zod: ^3.25.76 || ^4.1.8
+
   '@ai-sdk/provider-utils@5.0.83':
     resolution: {integrity: sha512-5lInsmNnh64eKi2L3fQjPy5VnV2y69lwyGnZ3vfz82Tlkgy8pWsvYueUrSJGxi8gXOM67jB9tN7LtDjjEFsNLQ==}
     engines: {node: '>=22'}
@@ -367,12 +385,22 @@ packages:
     peerDependencies:
       zod: ^3.25.76 || ^4.1.8
 
+  '@ai-sdk/provider-utils@5.0.94':
+    resolution: {integrity: sha512-ssahqh7KLM2iph6modE1FEYnkL2gV9L4vk9Gp9CEU3RwQCxWpvVjM5EnPRkcTNMwT4I2xjQvVnEF0UJpRMRXIQ==}
+    engines: {node: '>=22'}
+    peerDependencies:
+      zod: ^3.25.76 || ^4.1.8
+
   '@ai-sdk/provider@4.0.39':
     resolution: {integrity: sha512-jRvAhvW23+TeMGVCME2WGejP/TjzyDg7TplUep3t8HcEYnC2/8zqhCy9RRrjjVs1ljcygABZ8pQ21MbCRdF01w==}
     engines: {node: '>=22'}
 
   '@ai-sdk/provider@4.0.41':
     resolution: {integrity: sha512-C2Wb6SWavyql/QIN08f0DQy6h+1RPTIg9ux0t4WTb6t8DI12M30Lwg1lEGJ/WpLUu2Kclnt1jbex8B39tP0BZQ==}
+    engines: {node: '>=22'}
+
+  '@ai-sdk/provider@4.0.42':
+    resolution: {integrity: sha512-hfYfaDo18341zYMhsVHZdM6B0RpLxts4Cc45855/PI+LGRVIbebPvpqpsbGtHpMOsL3hMHw8EKDG+wXPinl0vw==}
     engines: {node: '>=22'}
 
   '@ai-sdk/react@4.0.186':
@@ -755,6 +783,9 @@ packages:
   '@csstools/css-tokenizer@4.0.3':
     resolution: {integrity: sha512-gdkFe/Z4KU1q8Y5S3GYScXGcOnO56dgWwIs5+97Ij1VIKISItOIUlCXUq4VLbdnRclF+SSQ49sLsn3KeV111AA==}
     engines: {node: '>=20.19.0'}
+
+  '@date-fns/tz@1.5.0':
+    resolution: {integrity: sha512-lwYN/vDPeNRULcepoE/LO2Pgx+7/RV+S9ARfbc9lr2DtGkOD7pAiruHvbR1RX3Qyf6ja47EWJDMsNK5vK08DJg==}
 
   '@date-fns/utc@2.1.1':
     resolution: {integrity: sha512-SlJDfG6RPeEX8wEVv6ZB3kak4MmbtyiI2qX/5zuKdordbrhB/iaJ58GVMZgJ6P1sJaM1gMgENFYYeg1JWrCFrA==}
@@ -5728,6 +5759,14 @@ snapshots:
       pkce-challenge: 5.0.2
       zod: 4.6.7
 
+  '@ai-sdk/mcp@2.0.117(zod@4.6.7)':
+    dependencies:
+      '@ai-sdk/provider': 4.0.42
+      '@ai-sdk/provider-utils': 5.0.94(zod@4.6.7)
+      cross-spawn: 7.0.6
+      pkce-challenge: 5.0.2
+      zod: 4.6.7
+
   '@ai-sdk/provider-utils@5.0.83(zod@4.6.7)':
     dependencies:
       '@ai-sdk/provider': 4.0.39
@@ -5744,11 +5783,23 @@ snapshots:
       eventsource-parser: 3.1.1
       zod: 4.6.7
 
+  '@ai-sdk/provider-utils@5.0.94(zod@4.6.7)':
+    dependencies:
+      '@ai-sdk/provider': 4.0.42
+      '@standard-schema/spec': 1.1.0
+      '@workflow/serde': 4.1.0
+      eventsource-parser: 3.1.1
+      zod: 4.6.7
+
   '@ai-sdk/provider@4.0.39':
     dependencies:
       json-schema: 0.4.0
 
   '@ai-sdk/provider@4.0.41':
+    dependencies:
+      json-schema: 0.4.0
+
+  '@ai-sdk/provider@4.0.42':
     dependencies:
       json-schema: 0.4.0
 
@@ -6284,6 +6335,8 @@ snapshots:
       css-tree: 3.2.1
 
   '@csstools/css-tokenizer@4.0.3': {}
+
+  '@date-fns/tz@1.5.0': {}
 
   '@date-fns/utc@2.1.1': {}
 

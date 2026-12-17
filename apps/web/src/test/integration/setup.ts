@@ -27,6 +27,7 @@ afterEach(() => {
   cleanup()
   server.resetHandlers()
   queryClient.clear()
+  sessionStorage.clear()
   resetViewport()
 
   const requests = unhandledRequests.splice(0)

@@ -4,19 +4,31 @@ import { OutputCardList } from '@/components/session/output-card'
 import { SessionThread, SessionThreadFollow } from '@/components/session/session-chat'
 import { Button } from '@/components/ui/button'
 import { Callout, CalloutActions, CalloutContent, CalloutTitle } from '@/components/ui/callout'
-import { messageBlocks, messageText, replyIsThinking } from '../../session-parts'
+import { answeredTexts, messageBlocks, messageText, replyIsThinking } from '../../session-parts'
 import { CHAT_ERRORS, RETRYABLE_CHAT_ERRORS } from '../chat.constants'
 import type { ChatErrorCode, DocumentCardProps } from '../chat.types'
-import { AgentSteps, AgentThinking } from './agent-steps'
 import { DocumentCard } from '../../documents/components/document-card'
+import { AgentSteps, AgentThinking } from './agent-steps'
+import { ChowdeckConnectCard } from './chowdeck-connect-card'
+import { MealPlanSaved } from './meal-plan-saved'
+import { RecommendationCard } from './recommendation-card'
 
-// Blocks in the order they were written: steps, the cards for what they saved, then text. While
-// the agent thinks with nothing else moving, a thinking line shows where its next words will land.
-function AgentReply({ message, live, activeDocumentId, onOpenDocument }: DocumentCardProps & { message: UIMessage; live: boolean }) {
+// Blocks in the order written: steps, the cards they left, then text. While the agent thinks with nothing
+// else moving, a thinking line shows where its next words will land. `answering`: the message it answers.
+function AgentReply({
+  message,
+  live,
+  answering,
+  activeDocumentId,
+  onOpenDocument,
+}: DocumentCardProps & { message: UIMessage; live: boolean; answering: string | undefined }) {
   return (
     <AgentTurn>
       {messageBlocks(message, live).map((block) => {
         if (block.kind === 'steps') return <AgentSteps key={block.key} steps={block.steps} />
+        if (block.kind === 'recommendation') return <RecommendationCard key={block.key} meals={block.meals} />
+        if (block.kind === 'chowdeck-connect') return <ChowdeckConnectCard key={block.key} reason={block.reason} answering={answering} />
+        if (block.kind === 'meal-plan-saved') return <MealPlanSaved key={block.key} plan={block.plan} />
 
         if (block.kind === 'documents') {
           return (
@@ -63,7 +75,7 @@ export function TurnError({ error, onRetry }: { error: ChatErrorCode; onRetry: (
 }
 
 // The conversation. Each reply shows its tool steps, its text and a card for every document it saved.
-// Sending a message takes the reader back to the bottom.
+// Sending a message takes the reader back to the bottom; older messages loaded above keep the reader's place.
 export function SessionConversation({
   messages,
   working,
@@ -79,10 +91,12 @@ export function SessionConversation({
   onRetry: () => void
 }) {
   const waitingForReply = working && messages.at(-1)?.role !== 'assistant'
-  const sentCount = messages.filter((message) => message.role === 'user').length
+  // Changes when the reader sends, never when older messages load above.
+  const lastSent = messages.findLast((message) => message.role === 'user')?.id
+  const answered = answeredTexts(messages)
 
   return (
-    <SessionThread>
+    <SessionThread topKey={messages[0]?.id}>
       {messages.map((message, index) =>
         message.role === 'user' ? (
           <UserMessage key={message.id}>{messageText(message)}</UserMessage>
@@ -91,6 +105,7 @@ export function SessionConversation({
             key={message.id}
             message={message}
             live={working && index === messages.length - 1}
+            answering={answered[index]}
             activeDocumentId={activeDocumentId}
             onOpenDocument={onOpenDocument}
           />
@@ -98,7 +113,7 @@ export function SessionConversation({
       )}
       {waitingForReply ? <AgentThinking /> : null}
       {error ? <TurnError error={error} onRetry={onRetry} /> : null}
-      <SessionThreadFollow resetKey={sentCount} />
+      <SessionThreadFollow resetKey={lastSent} />
     </SessionThread>
   )
 }

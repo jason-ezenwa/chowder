@@ -1,4 +1,5 @@
 import type { SessionContext } from '../common/common.types';
+import type { MessageDocument } from './message.schema';
 import type { MESSAGE_ROLES } from './sessions.constants';
 
 export type MonthlyPeriod = {
@@ -13,7 +14,9 @@ export type ClaimedTurn = SessionContext & {
   messageId: string;
 };
 
-// The turn lock, held by a turn or by other work on the session.
+// The turn lock a turn holds, identified by its own stamp.
 export type ClaimedLock = Pick<ClaimedTurn, 'sessionId' | 'startedAt'>;
 
 export type MessageRole = (typeof MESSAGE_ROLES)[number];
+
+export type MessagePosition = Pick<MessageDocument, '_id' | 'createdAt'>;

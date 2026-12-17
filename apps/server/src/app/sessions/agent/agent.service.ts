@@ -22,6 +22,9 @@ import {
 } from 'ai';
 import type { ServerResponse } from 'node:http';
 import { ANTHROPIC } from '../../ai/ai.constants';
+import { McpClientService } from '../../chowdeck/mcp/mcp-client.service';
+import type { ChowdeckTurn } from '../../chowdeck/mcp/agent-tools/agent-tools.types';
+import { offlineChowdeckTools } from '../../chowdeck/mcp/agent-tools/agent-tools.utils';
 import { errorName } from '../../common/error-name';
 import { ProfileService } from '../../profile/profile.service';
 import { MessageUsage } from '../message.schema';
@@ -31,6 +34,7 @@ import { isCompactionPart } from '../sessions.utils';
 import { AgentToolsFactory } from './agent-tools.factory';
 import {
   AGENT_EFFORT,
+  OFFLINE_CODES,
   AGENT_MAX_STEPS,
   AGENT_MODEL,
   AGENT_SYSTEM_PROMPT,
@@ -40,7 +44,12 @@ import {
   REPLY_FAILED_TEXT,
 } from './agent.constants';
 import type { RunningTurn, TurnFailure, TurnResult } from './agent.types';
-import { droppedThinking, profileSystemMessage } from './agent.utils';
+import {
+  droppedThinking,
+  profileSystemMessage,
+  recommendationShown,
+  turnSystemMessage,
+} from './agent.utils';
 
 const generateMessageId = createIdGenerator({ prefix: 'msg', size: 16 });
 
@@ -53,21 +62,20 @@ function closeAfter(
     async flush(controller) {
       const failure = await settled.catch(() => 'empty-reply' as const);
 
-      if (
-        failure === 'declined-and-withdrawn' ||
-        failure === 'declined-and-kept'
-      ) {
-        const errorText: SessionErrorCode =
-          failure === 'declined-and-kept'
-            ? 'first-message-declined'
-            : 'reply-declined';
-
+      if (failure === 'declined') {
+        const errorText: SessionErrorCode = 'reply-declined';
         controller.enqueue({ type: 'error', errorText });
       } else if (failure === 'empty-reply') {
         controller.enqueue({ type: 'error', errorText: REPLY_FAILED_TEXT });
       }
     },
   });
+}
+
+// Closes the turn's Chowdeck client, whenever and however its opening ends.
+async function closeChowdeck(opening: Promise<ChowdeckTurn>): Promise<void> {
+  const chowdeck = await opening.catch(() => null);
+  if (chowdeck?.status === 'connected') await chowdeck.close();
 }
 
 // Something the user sees: text other than a compaction summary, or a tool step.
@@ -92,6 +100,7 @@ export class AgentService {
     private readonly sessionsService: SessionsService,
     private readonly profileService: ProfileService,
     private readonly agentToolsFactory: AgentToolsFactory,
+    private readonly mcpClientService: McpClientService,
   ) {}
 
   // Streams the reply to `response` while consuming a copy here, so the
@@ -103,6 +112,7 @@ export class AgentService {
     let settled: Promise<TurnFailure | null> | undefined;
     const stop = new AbortController();
     let markDone!: () => void;
+    let opening: Promise<ChowdeckTurn> | undefined;
 
     const done = new Promise<void>((resolve) => {
       markDone = resolve;
@@ -114,18 +124,30 @@ export class AgentService {
     try {
       this.logger.log('Agent turn started', context);
 
-      const history = await this.sessionsService.turnHistory(turn);
-      const tools = this.agentToolsFactory.build(context);
+      opening = this.mcpClientService.toolsFor(context);
+
+      const [history, chowdeck] = await Promise.all([
+        this.sessionsService.turnHistory(turn),
+        opening,
+      ]);
+
+      const tools = this.agentToolsFactory.build(
+        context,
+        turn.messageId,
+        chowdeck.status === 'connected'
+          ? chowdeck.tools
+          : offlineChowdeckTools(OFFLINE_CODES[chowdeck.status]),
+      );
 
       let stopReason: string | undefined;
 
       const result = streamText({
         model: this.anthropic(AGENT_MODEL),
-        instructions: await this.systemMessages(turn),
+        instructions: await this.systemMessages(turn, chowdeck),
         messages: await convertToModelMessages(history, { tools }),
         tools,
         toolChoice: 'auto',
-        stopWhen: isStepCount(AGENT_MAX_STEPS),
+        stopWhen: [isStepCount(AGENT_MAX_STEPS), recommendationShown],
         abortSignal: stop.signal,
         // Evens out the model's bursts into a steady word-by-word stream.
         experimental_transform: smoothStream(),
@@ -143,6 +165,9 @@ export class AgentService {
         providerOptions: {
           anthropic: {
             effort: AGENT_EFFORT,
+            // Caches the history up to the last block, so each step of a turn
+            // (and a reply within five minutes) reads it at a tenth of the price.
+            cacheControl: { type: 'ephemeral' },
             // Saved thinking is bound to the prompt and tools it was written
             // under; after a change, unmatched blocks are left out, not rejected.
             thinking: {
@@ -211,6 +236,7 @@ export class AgentService {
 
       if (!response.headersSent) response.writeHead(500).end();
     } finally {
+      if (opening) await closeChowdeck(opening);
       if (!settled) await this.sessionsService.releaseTurn(turn);
 
       if (this.running.get(turn.sessionId) === running) {
@@ -223,12 +249,8 @@ export class AgentService {
 
   // Stops the turn answering `messageId`, if it is running, and waits until
   // its lock is released. Unlike a disconnect, a stop saves none of the reply.
-  async stopTurn(
-    userId: string,
-    sessionId: string,
-    messageId: string,
-  ): Promise<void> {
-    await this.sessionsService.assertOwned(userId, sessionId);
+  async stopTurn(userId: string, messageId: string): Promise<void> {
+    const sessionId = await this.sessionsService.chatId(userId);
 
     const running = this.running.get(sessionId);
     if (running?.messageId !== messageId) return;
@@ -305,8 +327,8 @@ export class AgentService {
     return null;
   }
 
-  // Why a finished reply can't be kept. A declined message is taken back (not the
-  // first, nor one whose tools already saved something) or later turns fail too.
+  // Why a finished reply can't be kept. A declined message is taken back (unless
+  // its tools already saved something) or later turns fail too.
   private async unanswered(
     turn: ClaimedTurn,
     reply: UIMessage | null,
@@ -315,17 +337,18 @@ export class AgentService {
     const ranTools = reply?.parts.some(isToolUIPart) ?? false;
 
     if (finishReason === 'content-filter' && !ranTools) {
-      return (await this.sessionsService.withdrawUserMessage(turn))
-        ? 'declined-and-withdrawn'
-        : 'declined-and-kept';
+      await this.sessionsService.withdrawUserMessage(turn);
+      return 'declined';
     }
 
     return reply?.parts.some(isAnswerPart) ? null : 'empty-reply';
   }
 
-  // Static prompt, then the profile, each with its own cache marker.
+  // Static prompt, then the profile, each with its own cache marker, then
+  // today's date and the Chowdeck connection, which change between turns.
   private async systemMessages(
     turn: ClaimedTurn,
+    chowdeck: ChowdeckTurn,
   ): Promise<SystemModelMessage[]> {
     const profile = await this.profileService.findByUserId(turn.userId);
 
@@ -338,6 +361,7 @@ export class AgentService {
         content: profileSystemMessage(profile),
         providerOptions: CACHED,
       },
+      { role: 'system', content: turnSystemMessage(new Date(), chowdeck) },
     ];
   }
 

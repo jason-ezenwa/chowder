@@ -1,8 +1,8 @@
-import type { ProfileResponse } from '@chowder/contracts'
+import type { ChatResponse, ProfileResponse } from '@chowder/contracts'
 import { QueryClientProvider } from '@tanstack/react-query'
 import { render } from '@testing-library/react'
 import { http, HttpResponse } from 'msw'
-import { createMemoryRouter, RouterProvider } from 'react-router'
+import { createMemoryRouter, parsePath, RouterProvider } from 'react-router'
 import { queryClient } from '../../lib/query-client'
 import { routes } from '../../routes'
 import { apiUrl } from './handlers'
@@ -42,6 +42,17 @@ export const TEST_PROFILE: ProfileResponse = {
   updatedAt: '2026-01-02T00:00:00.000Z',
 }
 
+// The chat before its first message.
+export function emptyChat(): ChatResponse {
+  return {
+    id: null,
+    status: 'ready',
+    messages: [],
+    hasEarlier: false,
+    usage: { used: 0, limit: 300, resetsAt: '2026-12-01T00:00:00.000Z' },
+  }
+}
+
 // Signs the visitor in; `profile: false` is a user who hasn't finished onboarding.
 // The email defaults to verified.
 export function signInAs({ profile = true, user = TEST_USER }: { profile?: boolean; user?: TestUser } = {}) {
@@ -53,20 +64,21 @@ export function signInAs({ profile = true, user = TEST_USER }: { profile?: boole
         ? HttpResponse.json(TEST_PROFILE)
         : HttpResponse.json({ message: 'Profile not found', statusCode: 404 }, { status: 404 }),
     ),
-    // No sessions yet; tests that need some override these.
-    http.get(apiUrl('/api/sessions'), () => HttpResponse.json({ items: [], nextCursor: null })),
-    http.get(apiUrl('/api/usage'), () =>
-      HttpResponse.json({
-        sessions: { used: 0, limit: 10, resetsAt: '2026-12-01T00:00:00.000Z' },
-      }),
+    // No chat yet; tests that need one override this.
+    http.get(apiUrl('/api/chat'), () => HttpResponse.json(emptyChat())),
+    // Chowdeck isn't connected; tests that need it connected override this.
+    http.get(apiUrl('/api/chowdeck/connection'), () =>
+      HttpResponse.json({ status: 'not-connected', defaultAddress: null, connectedAt: null }),
     ),
+    // No meal plan yet; tests that need one override this.
+    http.get(apiUrl('/api/meal-plans/current'), () => HttpResponse.json({ plan: null })),
   )
 }
 
 // Renders the app's real route tree at `path`, loaders included.
 // `state`: router state the page opens with, as a navigation inside the app would pass it.
 export function renderRoute(path: string, state?: unknown) {
-  const router = createMemoryRouter(routes, { initialEntries: [state === undefined ? path : { pathname: path, state }] })
+  const router = createMemoryRouter(routes, { initialEntries: [state === undefined ? path : { ...parsePath(path), state }] })
 
   render(
     <QueryClientProvider client={queryClient}>

@@ -62,7 +62,7 @@ export function SignUpPage() {
 
   return (
     <AuthCard
-      barTitle="Step 1 of 2"
+      barTitle="Step 1 of 3"
       title="Create your account"
       description={`So ${APP_CONFIG.name} can remember what you like.`}
       submitLabel="Create account"

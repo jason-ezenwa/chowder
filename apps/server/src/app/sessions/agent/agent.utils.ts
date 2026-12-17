@@ -1,5 +1,9 @@
 import { dietLabel, leaveOutLabel, usualSpendLabel } from '@chowder/contracts';
-import type { ProviderMetadata } from 'ai';
+import { TZDate } from '@date-fns/tz';
+import { format, startOfWeek } from 'date-fns';
+import type { ProviderMetadata, StopCondition, ToolSet } from 'ai';
+import type { ChowdeckTurn } from '../../chowdeck/mcp/agent-tools/agent-tools.types';
+import { AGENT_TIME_ZONE, CHOWDECK_STATE_LINES } from './agent.constants';
 import type { Profile } from '../../profile/profile.schema';
 
 // The second system message: rebuilt every turn, so a taste edited on the
@@ -39,3 +43,36 @@ export function droppedThinking(metadata: ProviderMetadata | undefined): {
 
   return { blocks: reasons.length, reasons: [...new Set(reasons)] };
 }
+
+// The third system message: today's date where the user is, and the
+// Chowdeck connection. Only the default address's id and label reach the model.
+export function turnSystemMessage(now: Date, chowdeck: ChowdeckTurn): string {
+  return `<today>\n${todayLine(now)}\n</today>\n<chowdeck>\n${chowdeckLines(chowdeck)}\n</chowdeck>`;
+}
+
+function chowdeckLines(chowdeck: ChowdeckTurn): string {
+  if (chowdeck.status !== 'connected')
+    return CHOWDECK_STATE_LINES[chowdeck.status];
+
+  const address = chowdeck.defaultAddress
+    ? `The default delivery address: ${JSON.stringify(chowdeck.defaultAddress)}`
+    : 'No default delivery address is set yet.';
+
+  return `${CHOWDECK_STATE_LINES.connected}\n${address}`;
+}
+
+// "Wednesday, 2026-12-16. This week's Monday is 2026-12-14.", in Lagos time.
+export function todayLine(now: Date): string {
+  const today = new TZDate(now, AGENT_TIME_ZONE);
+  const monday = startOfWeek(today, { weekStartsOn: 1 });
+
+  return `Today is ${format(today, 'EEEE, yyyy-MM-dd')}. This week's Monday is ${format(monday, 'yyyy-MM-dd')}.`;
+}
+
+// Nothing follows the recommendation card. A failed call doesn't end the turn,
+// so the model can still fix its input.
+export const recommendationShown: StopCondition<ToolSet> = ({ steps }) =>
+  steps
+    .at(-1)
+    ?.toolResults.some((result) => result.toolName === 'recommend_meals') ??
+  false;

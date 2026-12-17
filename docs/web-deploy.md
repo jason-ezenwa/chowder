@@ -23,6 +23,7 @@ previews: production builds run in GitHub Actions (section 4).
 | Variable | Value |
 | --- | --- |
 | `VITE_API_URL` | The API's origin, e.g. `https://api.app.example.com` (no trailing slash, no `/api`) |
+| `CHOWDER_PUBLIC_URL` | The web origin, e.g. `https://app.example.com`. The build writes the Chowdeck client metadata document (`/oauth/client-metadata.json`) for it |
 | `NODE_VERSION` | `24` |
 | `PNPM_VERSION` | `10.20.0` |
 | `MONGOMS_DISABLE_POSTINSTALL` | `1` (skips the 120 MB test MongoDB download) |
@@ -45,6 +46,12 @@ add the CNAME Render shows at your DNS provider. Then set on Render:
 - `FRONTEND_URL` to the web origin, e.g. `https://app.example.com`. CORS
   and Better Auth only accept requests from it.
 - `BETTER_AUTH_URL` to the API origin, e.g. `https://api.app.example.com`.
+- `CHOWDER_PUBLIC_URL` to the web origin, `CHOWDECK_MCP_URL` to Chowdeck's MCP
+  server and `CHOWDECK_TOKEN_KEY` to 32 random bytes, base64
+  (`openssl rand -base64 32`). See [chowdeck-dev.md](chowdeck-dev.md).
+
+The production build in CI (section 4) reads `CHOWDER_PUBLIC_URL` from the
+repository variables, like `VITE_API_URL`.
 
 ## Why one domain
 

@@ -1,0 +1,794 @@
+{
+ "tools": [
+  {
+   "name": "claim_voucher",
+   "description": "Claim a voucher into the customer\u2019s balance. This consumes a redemption slot and counts toward their daily AI-agent claim limit. Ask the customer for any required security answer; never guess it. A claimed balance can be spent through any supported channel. Use get_voucher_balances to recover an existing claim after a retry. Use display_amount verbatim for the customer-facing amount, including on voucher cards and claim buttons.",
+   "inputSchema": {
+    "$schema": "http://json-schema.org/draft-07/schema#",
+    "properties": {
+     "code": {
+      "maxLength": 100,
+      "minLength": 1,
+      "type": "string"
+     },
+     "currency": {
+      "default": "NGN",
+      "enum": [
+       "GHS",
+       "NGN",
+       "XAF",
+       "XOF"
+      ],
+      "type": "string"
+     },
+     "security_answer": {
+      "maxLength": 255,
+      "minLength": 1,
+      "type": "string"
+     }
+    },
+    "required": [
+     "code"
+    ],
+    "type": "object"
+   }
+  },
+  {
+   "name": "confirm_checkout",
+   "description": "Place and pay for the exact checkout only after the customer explicitly confirms its total, address and payment option. Each confirmation can be submitted only once. After a timeout, check existing orders; do not prepare a new checkout to retry.",
+   "inputSchema": {
+    "$schema": "http://json-schema.org/draft-07/schema#",
+    "properties": {
+     "checkout_id": {
+      "maxLength": 16384,
+      "pattern": "^[A-Za-z0-9_-]+\\.[A-Za-z0-9_-]{43}$",
+      "type": "string"
+     },
+     "confirmed": {
+      "const": true,
+      "type": "boolean"
+     },
+     "fingerprint": {
+      "pattern": "^[a-f0-9]{64}$",
+      "type": "string"
+     }
+    },
+    "required": [
+     "checkout_id",
+     "fingerprint",
+     "confirmed"
+    ],
+    "type": "object"
+   }
+  },
+  {
+   "name": "create_cart",
+   "description": "Create a delivery cart with items and modifiers.",
+   "inputSchema": {
+    "$schema": "http://json-schema.org/draft-07/schema#",
+    "properties": {
+     "address_id": {
+      "exclusiveMinimum": 0,
+      "maximum": 9007199254740991,
+      "type": "integer"
+     },
+     "customer_delivery_note": {
+      "maxLength": 500,
+      "type": "string"
+     },
+     "customer_vendor_note": {
+      "maxLength": 500,
+      "type": "string"
+     },
+     "items": {
+      "items": {
+       "additionalProperties": false,
+       "properties": {
+        "item_id": {
+         "exclusiveMinimum": 0,
+         "maximum": 9007199254740991,
+         "type": "integer"
+        },
+        "modifiers": {
+         "items": {
+          "additionalProperties": false,
+          "properties": {
+           "id": {
+            "exclusiveMinimum": 0,
+            "maximum": 9007199254740991,
+            "type": "integer"
+           },
+           "menu_group_id": {
+            "exclusiveMinimum": 0,
+            "maximum": 9007199254740991,
+            "type": "integer"
+           },
+           "quantity": {
+            "maximum": 50,
+            "minimum": 1,
+            "type": "integer"
+           }
+          },
+          "required": [
+           "id",
+           "quantity",
+           "menu_group_id"
+          ],
+          "type": "object"
+         },
+         "maxItems": 30,
+         "type": "array"
+        },
+        "pack_reference": {
+         "maxLength": 100,
+         "minLength": 1,
+         "type": "string"
+        },
+        "quantity": {
+         "maximum": 50,
+         "minimum": 1,
+         "type": "integer"
+        },
+        "type": {
+         "const": "menu",
+         "type": "string"
+        }
+       },
+       "required": [
+        "item_id",
+        "type",
+        "quantity"
+       ],
+       "type": "object"
+      },
+      "maxItems": 100,
+      "minItems": 1,
+      "type": "array"
+     },
+     "vendor_id": {
+      "exclusiveMinimum": 0,
+      "maximum": 9007199254740991,
+      "type": "integer"
+     }
+    },
+    "required": [
+     "vendor_id",
+     "address_id",
+     "items"
+    ],
+    "type": "object"
+   }
+  },
+  {
+   "name": "discover_vouchers",
+   "description": "Find available vouchers the customer has not claimed, optionally for a vendor. Discovery does not claim a voucher or reserve a slot. Offers may require a security answer and remain subject to claim limits. After claiming, use the returned code in prepare_checkout. Use display_amount verbatim for the customer-facing amount, including on voucher cards and claim buttons.",
+   "inputSchema": {
+    "$schema": "http://json-schema.org/draft-07/schema#",
+    "properties": {
+     "currency": {
+      "default": "NGN",
+      "enum": [
+       "GHS",
+       "NGN",
+       "XAF",
+       "XOF"
+      ],
+      "type": "string"
+     },
+     "page": {
+      "maximum": 10000,
+      "minimum": 1,
+      "type": "integer"
+     },
+     "per_page": {
+      "maximum": 50,
+      "minimum": 1,
+      "type": "integer"
+     },
+     "vendor_id": {
+      "exclusiveMinimum": 0,
+      "maximum": 9007199254740991,
+      "type": "integer"
+     }
+    },
+    "type": "object"
+   }
+  },
+  {
+   "name": "get_cart",
+   "description": "Review your current restaurant cart.",
+   "inputSchema": {
+    "$schema": "http://json-schema.org/draft-07/schema#",
+    "properties": {
+     "vendor_id": {
+      "exclusiveMinimum": 0,
+      "maximum": 9007199254740991,
+      "type": "integer"
+     }
+    },
+    "required": [
+     "vendor_id"
+    ],
+    "type": "object"
+   }
+  },
+  {
+   "name": "get_checkout_status",
+   "description": "Check payment status for an existing order using its order_id. Do not submit another order after a timeout.",
+   "inputSchema": {
+    "$schema": "http://json-schema.org/draft-07/schema#",
+    "properties": {
+     "order_id": {
+      "exclusiveMinimum": 0,
+      "maximum": 9007199254740991,
+      "type": "integer"
+     }
+    },
+    "required": [
+     "order_id"
+    ],
+    "type": "object"
+   }
+  },
+  {
+   "name": "get_order_status",
+   "description": "Check payment and fulfillment status for your order.",
+   "inputSchema": {
+    "$schema": "http://json-schema.org/draft-07/schema#",
+    "properties": {
+     "order_id": {
+      "exclusiveMinimum": 0,
+      "maximum": 9007199254740991,
+      "type": "integer"
+     }
+    },
+    "required": [
+     "order_id"
+    ],
+    "type": "object"
+   }
+  },
+  {
+   "name": "get_order_timeline",
+   "description": "Read your order\u2019s customer timeline, including stages, descriptions, stage ETA estimates in minutes and timestamps. A null timestamp marks an upcoming milestone, not a completed event. This is a snapshot; call again for updates.",
+   "inputSchema": {
+    "$schema": "http://json-schema.org/draft-07/schema#",
+    "properties": {
+     "order_id": {
+      "exclusiveMinimum": 0,
+      "maximum": 9007199254740991,
+      "type": "integer"
+     }
+    },
+    "required": [
+     "order_id"
+    ],
+    "type": "object"
+   }
+  },
+  {
+   "name": "get_payment_options",
+   "description": "List your eligible payment options and masked saved cards.",
+   "inputSchema": {
+    "$schema": "http://json-schema.org/draft-07/schema#",
+    "properties": {
+     "amount": {
+      "maximum": 9007199254740991,
+      "minimum": 0,
+      "type": "integer"
+     },
+     "currency": {
+      "enum": [
+       "GHS",
+       "NGN",
+       "XAF",
+       "XOF"
+      ],
+      "type": "string"
+     }
+    },
+    "required": [
+     "currency",
+     "amount"
+    ],
+    "type": "object"
+   }
+  },
+  {
+   "name": "get_restaurant_menu",
+   "description": "Browse available menu items and their required options.",
+   "inputSchema": {
+    "$schema": "http://json-schema.org/draft-07/schema#",
+    "properties": {
+     "menu_category_id": {
+      "exclusiveMinimum": 0,
+      "maximum": 9007199254740991,
+      "type": "integer"
+     },
+     "vendor_id": {
+      "exclusiveMinimum": 0,
+      "maximum": 9007199254740991,
+      "type": "integer"
+     }
+    },
+    "required": [
+     "vendor_id"
+    ],
+    "type": "object"
+   }
+  },
+  {
+   "name": "get_saved_addresses",
+   "description": "List your saved delivery addresses.",
+   "inputSchema": {
+    "$schema": "http://json-schema.org/draft-07/schema#",
+    "properties": {},
+    "type": "object"
+   }
+  },
+  {
+   "name": "get_vendor_catalog",
+   "description": "Browse available products or menu items and required options from a vendor. Use page and per_page to browse larger catalogs.",
+   "inputSchema": {
+    "$schema": "http://json-schema.org/draft-07/schema#",
+    "properties": {
+     "menu_category_id": {
+      "exclusiveMinimum": 0,
+      "maximum": 9007199254740991,
+      "type": "integer"
+     },
+     "page": {
+      "default": 1,
+      "maximum": 10000,
+      "minimum": 1,
+      "type": "integer"
+     },
+     "per_page": {
+      "default": 20,
+      "maximum": 50,
+      "minimum": 1,
+      "type": "integer"
+     },
+     "vendor_id": {
+      "exclusiveMinimum": 0,
+      "maximum": 9007199254740991,
+      "type": "integer"
+     }
+    },
+    "required": [
+     "vendor_id"
+    ],
+    "type": "object"
+   }
+  },
+  {
+   "name": "get_voucher_balances",
+   "description": "List the customer\u2019s active voucher balances, including vouchers claimed outside this agent. Use a returned code in prepare_checkout. A claim is not required again for an existing balance; checkout validates vendor eligibility and available funds. Use display_amount verbatim for the customer-facing amount, including on voucher cards and claim buttons.",
+   "inputSchema": {
+    "$schema": "http://json-schema.org/draft-07/schema#",
+    "properties": {
+     "currency": {
+      "default": "NGN",
+      "enum": [
+       "GHS",
+       "NGN",
+       "XAF",
+       "XOF"
+      ],
+      "type": "string"
+     },
+     "page": {
+      "maximum": 10000,
+      "minimum": 1,
+      "type": "integer"
+     },
+     "per_page": {
+      "maximum": 50,
+      "minimum": 1,
+      "type": "integer"
+     }
+    },
+    "type": "object"
+   }
+  },
+  {
+   "name": "prepare_checkout",
+   "description": "Prepare a final quote with the selected payment option; review it with the customer.",
+   "inputSchema": {
+    "$schema": "http://json-schema.org/draft-07/schema#",
+    "properties": {
+     "address_id": {
+      "exclusiveMinimum": 0,
+      "maximum": 9007199254740991,
+      "type": "integer"
+     },
+     "cart_id": {
+      "exclusiveMinimum": 0,
+      "maximum": 9007199254740991,
+      "type": "integer"
+     },
+     "payment_method": {
+      "enum": [
+       "wallet",
+       "card"
+      ],
+      "type": "string"
+     },
+     "payment_method_id": {
+      "exclusiveMinimum": 0,
+      "maximum": 9007199254740991,
+      "type": "integer"
+     },
+     "promo_codes": {
+      "items": {
+       "maxLength": 100,
+       "minLength": 1,
+       "type": "string"
+      },
+      "maxItems": 10,
+      "type": "array"
+     },
+     "split_payment_with_wallet": {
+      "type": "boolean"
+     },
+     "tip": {
+      "maximum": 9007199254740991,
+      "minimum": 0,
+      "type": "integer"
+     },
+     "webhook_url": {
+      "maxLength": 2048,
+      "type": "string"
+     }
+    },
+    "required": [
+     "cart_id",
+     "address_id",
+     "payment_method"
+    ],
+    "type": "object"
+   }
+  },
+  {
+   "name": "resolve_address",
+   "description": "Resolve either a place_id or latitude and longitude into address details. Ask the customer to confirm and complete the delivery details before saving.",
+   "inputSchema": {
+    "$schema": "http://json-schema.org/draft-07/schema#",
+    "properties": {
+     "latitude": {
+      "maximum": 90,
+      "minimum": -90,
+      "type": "number"
+     },
+     "longitude": {
+      "maximum": 180,
+      "minimum": -180,
+      "type": "number"
+     },
+     "place_id": {
+      "maxLength": 300,
+      "minLength": 1,
+      "type": "string"
+     },
+     "session_token": {
+      "pattern": "^[A-Za-z0-9._~-]{8,128}$",
+      "type": "string"
+     }
+    },
+    "type": "object"
+   }
+  },
+  {
+   "name": "save_address",
+   "description": "Save a delivery address only after the customer explicitly confirms the location and delivery details. This does not change the default address.",
+   "inputSchema": {
+    "$schema": "http://json-schema.org/draft-07/schema#",
+    "properties": {
+     "city": {
+      "maxLength": 255,
+      "minLength": 1,
+      "type": "string"
+     },
+     "confirmed": {
+      "const": true,
+      "type": "boolean"
+     },
+     "country": {
+      "maxLength": 255,
+      "minLength": 1,
+      "type": "string"
+     },
+     "direction": {
+      "maxLength": 255,
+      "minLength": 1,
+      "type": "string"
+     },
+     "floor": {
+      "maxLength": 255,
+      "minLength": 1,
+      "type": "string"
+     },
+     "house_number": {
+      "maxLength": 255,
+      "minLength": 1,
+      "type": "string"
+     },
+     "latitude": {
+      "maximum": 90,
+      "minimum": -90,
+      "type": "number"
+     },
+     "longitude": {
+      "maximum": 180,
+      "minimum": -180,
+      "type": "number"
+     },
+     "pretty_name": {
+      "maxLength": 255,
+      "minLength": 1,
+      "type": "string"
+     },
+     "state": {
+      "maxLength": 255,
+      "minLength": 1,
+      "type": "string"
+     },
+     "street": {
+      "maxLength": 255,
+      "minLength": 1,
+      "type": "string"
+     },
+     "tag": {
+      "maxLength": 100,
+      "minLength": 1,
+      "type": "string"
+     }
+    },
+    "required": [
+     "street",
+     "pretty_name",
+     "city",
+     "state",
+     "country",
+     "latitude",
+     "longitude",
+     "confirmed"
+    ],
+    "type": "object"
+   }
+  },
+  {
+   "name": "search_addresses",
+   "description": "Search for a delivery address or landmark. Reuse a unique session_token during one address search and its place resolution, then discard it.",
+   "inputSchema": {
+    "$schema": "http://json-schema.org/draft-07/schema#",
+    "properties": {
+     "query": {
+      "maxLength": 200,
+      "minLength": 1,
+      "type": "string"
+     },
+     "session_token": {
+      "pattern": "^[A-Za-z0-9._~-]{8,128}$",
+      "type": "string"
+     }
+    },
+    "required": [
+     "query"
+    ],
+    "type": "object"
+   }
+  },
+  {
+   "name": "search_products",
+   "description": "Search available products and menu items for your selected address, optionally by vendor type. Results include vendor IDs, products and pagination metadata. Pass next_cursor as cursor to continue, keeping query, address, vendor type and per_page unchanged.",
+   "inputSchema": {
+    "$schema": "http://json-schema.org/draft-07/schema#",
+    "properties": {
+     "address_id": {
+      "exclusiveMinimum": 0,
+      "maximum": 9007199254740991,
+      "type": "integer"
+     },
+     "cursor": {
+      "maximum": 500000,
+      "minimum": 0,
+      "type": "integer"
+     },
+     "page": {
+      "default": 1,
+      "maximum": 10000,
+      "minimum": 1,
+      "type": "integer"
+     },
+     "per_page": {
+      "default": 20,
+      "maximum": 50,
+      "minimum": 1,
+      "type": "integer"
+     },
+     "query": {
+      "maxLength": 200,
+      "minLength": 1,
+      "type": "string"
+     },
+     "vendor_type": {
+      "enum": [
+       "restaurant",
+       "supermarket",
+       "pharmacy",
+       "local-market",
+       "herbal",
+       "api",
+       "chowstore"
+      ],
+      "type": "string"
+     }
+    },
+    "required": [
+     "query",
+     "address_id"
+    ],
+    "type": "object"
+   }
+  },
+  {
+   "name": "search_restaurants",
+   "description": "Find restaurants serving your selected address.",
+   "inputSchema": {
+    "$schema": "http://json-schema.org/draft-07/schema#",
+    "properties": {
+     "address_id": {
+      "exclusiveMinimum": 0,
+      "maximum": 9007199254740991,
+      "type": "integer"
+     },
+     "query": {
+      "maxLength": 200,
+      "minLength": 1,
+      "type": "string"
+     }
+    },
+    "required": [
+     "query",
+     "address_id"
+    ],
+    "type": "object"
+   }
+  },
+  {
+   "name": "search_vendors",
+   "description": "Find vendors serving your selected address. Omit vendor_type to search all supported categories.",
+   "inputSchema": {
+    "$schema": "http://json-schema.org/draft-07/schema#",
+    "properties": {
+     "address_id": {
+      "exclusiveMinimum": 0,
+      "maximum": 9007199254740991,
+      "type": "integer"
+     },
+     "query": {
+      "maxLength": 200,
+      "minLength": 1,
+      "type": "string"
+     },
+     "vendor_type": {
+      "enum": [
+       "restaurant",
+       "supermarket",
+       "pharmacy",
+       "local-market",
+       "herbal",
+       "api",
+       "chowstore"
+      ],
+      "type": "string"
+     }
+    },
+    "required": [
+     "query",
+     "address_id"
+    ],
+    "type": "object"
+   }
+  },
+  {
+   "name": "update_cart",
+   "description": "Update items and instructions in your vendor cart.",
+   "inputSchema": {
+    "$schema": "http://json-schema.org/draft-07/schema#",
+    "properties": {
+     "address_id": {
+      "exclusiveMinimum": 0,
+      "maximum": 9007199254740991,
+      "type": "integer"
+     },
+     "customer_delivery_note": {
+      "maxLength": 500,
+      "type": "string"
+     },
+     "customer_vendor_note": {
+      "maxLength": 500,
+      "type": "string"
+     },
+     "items": {
+      "items": {
+       "additionalProperties": false,
+       "properties": {
+        "item_id": {
+         "exclusiveMinimum": 0,
+         "maximum": 9007199254740991,
+         "type": "integer"
+        },
+        "modifiers": {
+         "items": {
+          "additionalProperties": false,
+          "properties": {
+           "id": {
+            "exclusiveMinimum": 0,
+            "maximum": 9007199254740991,
+            "type": "integer"
+           },
+           "menu_group_id": {
+            "exclusiveMinimum": 0,
+            "maximum": 9007199254740991,
+            "type": "integer"
+           },
+           "quantity": {
+            "maximum": 50,
+            "minimum": 1,
+            "type": "integer"
+           }
+          },
+          "required": [
+           "id",
+           "quantity",
+           "menu_group_id"
+          ],
+          "type": "object"
+         },
+         "maxItems": 30,
+         "type": "array"
+        },
+        "pack_reference": {
+         "maxLength": 100,
+         "minLength": 1,
+         "type": "string"
+        },
+        "quantity": {
+         "maximum": 50,
+         "minimum": 0,
+         "type": "integer"
+        },
+        "type": {
+         "const": "menu",
+         "type": "string"
+        }
+       },
+       "required": [
+        "item_id",
+        "type",
+        "quantity"
+       ],
+       "type": "object"
+      },
+      "maxItems": 100,
+      "minItems": 1,
+      "type": "array"
+     },
+     "vendor_id": {
+      "exclusiveMinimum": 0,
+      "maximum": 9007199254740991,
+      "type": "integer"
+     }
+    },
+    "required": [
+     "vendor_id",
+     "address_id",
+     "items"
+    ],
+    "type": "object"
+   }
+  }
+ ]
+}

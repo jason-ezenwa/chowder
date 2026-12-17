@@ -18,3 +18,9 @@ process.env.R2_BUCKET_NAME = R2_TEST_CONFIG.bucketName;
 // Resend is faked with MSW in fake-resend.ts.
 process.env.RESEND_API_KEY = 'test-resend-key';
 process.env.EMAIL_FROM = 'Test App <noreply@app.test>';
+// Chowdeck is faked with MSW in fake-chowdeck.ts.
+process.env.CHOWDECK_MCP_URL = 'https://mcp.chowdeck.test/mcp';
+process.env.CHOWDER_PUBLIC_URL = 'https://chowder.app.test';
+process.env.CHOWDECK_TOKEN_KEY = Buffer.alloc(32, 7).toString('base64');
+// Short, so a test of a hung request doesn't wait long.
+process.env.CHOWDECK_TIMEOUT_MS = '1000';
