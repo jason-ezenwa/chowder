@@ -3,7 +3,7 @@ import userEvent from '@testing-library/user-event'
 import { afterEach, describe, expect, it, vi } from 'vitest'
 import { renderRoute, signInAs } from '@/test/integration/render-route'
 import { setViewport } from '@/test/integration/viewport'
-import { detail, SESSION_ID, serveSession } from './session-fixtures'
+import { serveChat, storedChat } from './session-fixtures'
 
 // jsdom has no speech recognition, so this stands in for the browser's: the test says what was heard.
 class FakeSpeechRecognition {
@@ -52,7 +52,6 @@ function recognition(): FakeSpeechRecognition {
   return current
 }
 
-const SESSION_PATH = `/sessions/${SESSION_ID}`
 const messageField = () => screen.findByRole('textbox', { name: 'Message' })
 const dictateButton = () => screen.findByRole('button', { name: 'Dictate' })
 
@@ -65,9 +64,9 @@ describe('Composer dictation (integration)', () => {
   it('has no dictate button where the browser cannot recognise speech', async () => {
     setViewport('desktop')
     signInAs()
-    serveSession(detail())
+    serveChat(storedChat())
 
-    renderRoute(SESSION_PATH)
+    renderRoute('/chat')
 
     await messageField()
     expect(screen.queryByRole('button', { name: 'Dictate' })).not.toBeInTheDocument()
@@ -77,9 +76,9 @@ describe('Composer dictation (integration)', () => {
     vi.stubGlobal('webkitSpeechRecognition', FakeSpeechRecognition)
     setViewport('desktop')
     signInAs()
-    const recorded = serveSession(detail())
+    const recorded = serveChat(storedChat())
 
-    renderRoute(SESSION_PATH)
+    renderRoute('/chat')
 
     const field = await messageField()
     await userEvent.type(field, 'In short,')
@@ -105,9 +104,9 @@ describe('Composer dictation (integration)', () => {
     vi.stubGlobal('webkitSpeechRecognition', FakeSpeechRecognition)
     setViewport('desktop')
     signInAs()
-    serveSession(detail())
+    serveChat(storedChat())
 
-    renderRoute(SESSION_PATH)
+    renderRoute('/chat')
 
     const field = await messageField()
     await userEvent.click(await dictateButton())
@@ -125,9 +124,9 @@ describe('Composer dictation (integration)', () => {
     vi.stubGlobal('webkitSpeechRecognition', FakeSpeechRecognition)
     setViewport('desktop')
     signInAs()
-    serveSession(detail())
+    serveChat(storedChat())
 
-    renderRoute(SESSION_PATH)
+    renderRoute('/chat')
 
     await userEvent.click(await dictateButton())
     recognition().fail('not-allowed')

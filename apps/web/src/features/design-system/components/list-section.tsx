@@ -1,3 +1,4 @@
+import { BowlFoodIcon } from '@phosphor-icons/react/dist/csr/BowlFood'
 import { CaretRightIcon } from '@phosphor-icons/react/dist/csr/CaretRight'
 import { Avatar, AvatarFallback } from '@/components/ui/avatar'
 import {
@@ -11,7 +12,7 @@ import {
   ListRowValue,
 } from '@/components/ui/list'
 import { WELCOME_POINTS } from '@/features/landing/landing.constants'
-import { profileRows, settingRows } from '../design-system.constants'
+import { dishRows, profileRows, settingRows } from '../design-system.constants'
 import { Section, Specimen } from './section.tsx'
 
 export function ListSection() {
@@ -82,6 +83,22 @@ export function ListSection() {
                 <ListRowContent>
                   <ListRowTitle className="text-reading">{label}</ListRowTitle>
                 </ListRowContent>
+              </ListRow>
+            ))}
+          </List>
+        </Specimen>
+        <Specimen label="Dishes: a 56px thumb, or the bowl when there's no photo, and the price in full ink">
+          <List>
+            {dishRows.map((row) => (
+              <ListRow key={row.title}>
+                <ListRowIcon variant="thumb">
+                  <BowlFoodIcon />
+                </ListRowIcon>
+                <ListRowContent>
+                  <ListRowTitle>{row.title}</ListRowTitle>
+                  <ListRowDescription>{row.restaurant}</ListRowDescription>
+                </ListRowContent>
+                <ListRowValue variant="figure">{row.price}</ListRowValue>
               </ListRow>
             ))}
           </List>

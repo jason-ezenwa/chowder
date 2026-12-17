@@ -3,7 +3,9 @@ import type { FormEventHandler, ReactNode } from 'react'
 export type AuthShellProps = {
   // Where the top bar's back button goes; false leaves it out.
   back?: string | false
-  // The top bar's title, such as "Step 1 of 2".
+  // Router state for the back link, such as where a multi-step flow started.
+  backState?: unknown
+  // The top bar's title, such as "Step 1 of 3".
   barTitle?: string
   children: ReactNode
 }

@@ -55,18 +55,24 @@ describe('Documents (integration)', () => {
     return user;
   };
 
+  // The user's chat, started by a turn that saves nothing.
   const startSession = async (cookie: string[]) => {
-    const created = await request(app.getHttpServer())
-      .post('/api/sessions')
+    fakeAnthropicApi.reply({
+      kind: 'stream',
+      blocks: [{ type: 'text', text: 'Hello.' }],
+    });
+
+    await request(app.getHttpServer())
+      .post('/api/chat/turns')
       .set('Origin', TEST_ORIGIN)
       .set('Cookie', cookie)
-      .send({ message: 'Help me plan a launch.' });
+      .send({ message: { id: 'msg-first', text: 'Help me plan a launch.' } });
 
-    return created.body.id as string;
+    return (await get('/chat', cookie)).body.id as string;
   };
 
-  const runTools = (cookie: string[], sessionId: string, calls: ToolCall[]) =>
-    runToolsIn(app, cookie, sessionId, calls);
+  const runTools = (cookie: string[], calls: ToolCall[]) =>
+    runToolsIn(app, cookie, calls);
 
   // The tool results the app sent back to Claude after the latest tool step.
   const lastToolResults = () => {
@@ -105,7 +111,7 @@ describe('Documents (integration)', () => {
     sessionId: string,
     input: NoteInput = note,
   ) => {
-    await runTools(cookie, sessionId, [{ name: 'save_note', input }]);
+    await runTools(cookie, [{ name: 'save_note', input }]);
 
     const saved = await notes(sessionId);
 
@@ -134,10 +140,7 @@ describe('Documents (integration)', () => {
         },
       });
 
-      const response = await get(
-        `/sessions/${sessionId}/documents/note/${noteId}`,
-        cookie,
-      );
+      const response = await get(`/chat/documents/note/${noteId}`, cookie);
 
       expect(response.status).toBe(200);
 
@@ -184,7 +187,7 @@ describe('Documents (integration)', () => {
         const { cookie } = await onboardedUser();
         const sessionId = await startSession(cookie);
 
-        await runTools(cookie, sessionId, [{ name: 'save_note', input }]);
+        await runTools(cookie, [{ name: 'save_note', input }]);
 
         expect(await notes(sessionId)).toHaveLength(0);
 
@@ -211,29 +214,25 @@ describe('Documents (integration)', () => {
       const sessionId = await startSession(cookie);
       const noteId = await saveNote(cookie, sessionId);
 
-      const response = await get(
-        `/sessions/${sessionId}/documents/essay/${noteId}`,
-        cookie,
-      );
+      const response = await get(`/chat/documents/essay/${noteId}`, cookie);
 
       expect(response.status).toBe(400);
     });
 
-    it('returns 404 for a document from another session or user, or an id that is not one', async () => {
+    it("returns 404 for another user's document, or an id that is not one", async () => {
       const { cookie } = await onboardedUser();
       const sessionId = await startSession(cookie);
       const noteId = await saveNote(cookie, sessionId);
 
-      const otherSessionId = await startSession(cookie);
       const stranger = await onboardedUser('bola@example.com');
+      await startSession(stranger.cookie);
 
       const statuses = await Promise.all(
         [
-          [`/sessions/${otherSessionId}/documents/note/${noteId}`, cookie],
-          [`/sessions/${sessionId}/documents/note/${noteId}`, stranger.cookie],
-          [`/sessions/${sessionId}/documents/note/not-an-id`, cookie],
+          [`/chat/documents/note/${noteId}`, stranger.cookie],
+          [`/chat/documents/note/not-an-id`, cookie],
           [
-            `/sessions/${sessionId}/documents/note/${new Types.ObjectId().toHexString()}`,
+            `/chat/documents/note/${new Types.ObjectId().toHexString()}`,
             cookie,
           ],
         ].map(
@@ -242,14 +241,14 @@ describe('Documents (integration)', () => {
         ),
       );
 
-      expect(statuses).toEqual([404, 404, 404, 404]);
+      expect(statuses).toEqual([404, 404, 404]);
     });
 
     it('needs a profile', async () => {
       const { cookie } = await signUp(app);
 
       const response = await get(
-        `/sessions/${new Types.ObjectId().toHexString()}/documents/note/${new Types.ObjectId().toHexString()}`,
+        `/chat/documents/note/${new Types.ObjectId().toHexString()}`,
         cookie,
       );
 

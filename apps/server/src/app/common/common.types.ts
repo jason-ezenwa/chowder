@@ -14,5 +14,4 @@ export type SessionContext = {
 export type OwnedDocumentFilter = {
   _id: Types.ObjectId;
   user: Types.ObjectId;
-  session: Types.ObjectId;
 };

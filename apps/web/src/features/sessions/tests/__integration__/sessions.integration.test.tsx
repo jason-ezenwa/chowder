@@ -1,5 +1,5 @@
-import { APP_CONFIG } from '@chowder/contracts'
-import { cleanup, screen, waitFor, within } from '@testing-library/react'
+import { APP_CONFIG, type RunTurnRequest } from '@chowder/contracts'
+import { cleanup, fireEvent, screen, waitFor, within } from '@testing-library/react'
 import userEvent from '@testing-library/user-event'
 import { http, HttpResponse } from 'msw'
 import { describe, expect, it } from 'vitest'
@@ -8,8 +8,9 @@ import { renderRoute, signInAs } from '@/test/integration/render-route'
 import { server } from '@/test/integration/server'
 import { setViewport } from '@/test/integration/viewport'
 import {
-  detail,
+  chatResponse,
   FIRST_MESSAGE,
+  history,
   note,
   NOTE_METADATA,
   noteDocument,
@@ -17,51 +18,46 @@ import {
   noteTurnChunks,
   openUiStream,
   savedText,
-  serveSession,
-  SESSION_ID,
-  summary,
+  serveChat,
+  storedChat,
   uiStream,
   userMessage,
+  type StoredChat,
 } from './session-fixtures'
 
-const SESSION_PATH = `/sessions/${SESSION_ID}`
+const TURNS_URL = apiUrl('/api/chat/turns')
 const REPLY_TEXT = savedText(noteDocument())
 const AGENT_NAME = APP_CONFIG.agent.name
+const RESETS_AT = '2026-12-01T00:00:00.000Z'
 
-// Opens a session just started from Home, which answers its first message itself.
-const openStartedSession = () => renderRoute(SESSION_PATH, { startTurn: true })
+// The chat before its first message.
+const newChat = () => storedChat({ id: null, messages: [] })
 
-// A session right after creation: the first message, not answered yet.
-function freshSession(text = FIRST_MESSAGE) {
-  return detail({ title: text, messages: [userMessage('msg-1', text)] })
+// Serves `chat` as it changes, for tests whose turns change it themselves.
+function serveChatState(read: () => StoredChat) {
+  server.use(http.get(apiUrl('/api/chat'), () => HttpResponse.json(chatResponse(read()))))
 }
 
-describe('Chat: starting a chat (integration)', () => {
-  it('starts a chat from its first message and streams the first turn to a saved note', async () => {
+// Sends `text` from the composer.
+async function send(text: string) {
+  await userEvent.type(await screen.findByRole('textbox', { name: 'Message' }), `${text}{Enter}`)
+}
+
+describe('Chat: the empty chat (integration)', () => {
+  it('sends the first message from the empty chat and streams its reply to a saved note', async () => {
     setViewport('desktop')
     signInAs()
-    const created: unknown[] = []
-
-    server.use(
-      http.post(apiUrl('/api/sessions'), async ({ request }) => {
-        created.push(await request.json())
-        return HttpResponse.json({ id: SESSION_ID }, { status: 201 })
-      }),
-    )
-
-    const recorded = serveSession(freshSession())
+    const recorded = serveChat(newChat())
     const router = renderRoute('/chat')
 
     await userEvent.type(await screen.findByRole('textbox', { name: 'Message' }), FIRST_MESSAGE)
     await userEvent.click(screen.getByRole('button', { name: 'Send' }))
 
     expect(await screen.findByText(REPLY_TEXT)).toBeInTheDocument()
-    expect(router.state.location.pathname).toBe(SESSION_PATH)
-    expect(created).toEqual([{ message: FIRST_MESSAGE }])
-    // The stored first message is answered once, with no message resent.
-    expect(recorded.turns).toEqual([{}])
+    expect(router.state.location.pathname).toBe('/chat')
+    expect(recorded.turns).toEqual([{ message: { id: expect.any(String), text: FIRST_MESSAGE } }])
     expect(screen.getByRole('button', { name: 'Open note: Launch plan' })).toBeInTheDocument()
-    // The panel is open by default on desktop, on the new note.
+    // The panel is open by default on desktop, on the new note, once the new chat's id is known.
     const panel = screen.getByRole('complementary', { name: 'Output' })
     expect(await within(panel).findByRole('article', { name: 'Note: Launch plan' })).toBeInTheDocument()
     expect(within(panel).getByText('Book the review')).toBeInTheDocument()
@@ -74,28 +70,20 @@ describe('Chat: starting a chat (integration)', () => {
 
     expect(await screen.findByRole('heading', { name: 'What are you in the mood for?' })).toBeInTheDocument()
     expect(await screen.findByText(/^Good (morning|afternoon|evening), Ada\.$/)).toBeInTheDocument()
-    expect(screen.getByRole('link', { name: 'Past chats' })).toHaveAttribute('href', '/sessions')
+    expect(screen.queryByRole('link', { name: 'Past chats' })).not.toBeInTheDocument()
+    expect(screen.queryByRole('button', { name: 'Earlier' })).not.toBeInTheDocument()
   })
 
-  it('starts a chat from a suggestion', async () => {
+  it('sends a suggestion as the first message', async () => {
     signInAs()
-    const created: unknown[] = []
-
-    server.use(
-      http.post(apiUrl('/api/sessions'), async ({ request }) => {
-        created.push(await request.json())
-        return HttpResponse.json({ id: SESSION_ID }, { status: 201 })
-      }),
-    )
-
-    serveSession(freshSession('Lunch under ₦5k'))
-    const router = renderRoute('/chat')
+    const recorded = serveChat(newChat())
+    renderRoute('/chat')
 
     const suggestions = await screen.findByRole('list', { name: 'Suggestions' })
     await userEvent.click(within(suggestions).getByRole('button', { name: 'Lunch under ₦5k' }))
 
-    await waitFor(() => expect(router.state.location.pathname).toBe(SESSION_PATH))
-    expect(created).toEqual([{ message: 'Lunch under ₦5k' }])
+    expect(await screen.findByText(REPLY_TEXT)).toBeInTheDocument()
+    expect(recorded.turns).toEqual([{ message: { id: expect.any(String), text: 'Lunch under ₦5k' } }])
   })
 
   it('keeps Send off until there is a message', async () => {
@@ -109,61 +97,165 @@ describe('Chat: starting a chat (integration)', () => {
     await userEvent.type(field, '   ')
     expect(screen.getByRole('button', { name: 'Send' })).toBeDisabled()
   })
+})
 
-  it('shows the monthly limit with the reset date, keeping the message', async () => {
+describe('Chat: the monthly message limit (integration)', () => {
+  it('shows a turn refused at the limit with the reset date, keeping the message', async () => {
     signInAs()
+    let chat = storedChat()
+    serveChatState(() => chat)
 
     server.use(
-      http.post(apiUrl('/api/sessions'), () =>
-        HttpResponse.json(
-          {
-            statusCode: 429,
-            code: 'monthly-session-limit',
-            message: 'Monthly limit reached',
-            used: 10,
-            limit: 10,
-            resetsAt: '2026-12-01T00:00:00.000Z',
-          },
+      http.post(TURNS_URL, () => {
+        chat = { ...chat, usage: { used: 300, limit: 300, resetsAt: RESETS_AT } }
+
+        return HttpResponse.json(
+          { statusCode: 429, code: 'monthly-message-limit', message: 'Monthly limit reached', used: 300, limit: 300, resetsAt: RESETS_AT },
           { status: 429 },
-        ),
-      ),
+        )
+      }),
     )
 
-    const router = renderRoute('/chat')
+    renderRoute('/chat')
+    await send('One more')
 
-    await userEvent.type(await screen.findByRole('textbox', { name: 'Message' }), `${FIRST_MESSAGE}{Enter}`)
+    expect(await screen.findByText("You've used all 300 messages this month. More on December 1.")).toBeInTheDocument()
+    expect(screen.getByRole('textbox', { name: 'Message' })).toHaveValue('One more')
+    expect(screen.getByRole('textbox', { name: 'Message' })).toBeDisabled()
+    expect(screen.queryByText('One more', { selector: 'p' })).not.toBeInTheDocument()
+  })
 
-    expect(await screen.findByText("You've used all 10 chats this month. More on December 1.")).toBeInTheDocument()
-    expect(screen.getByRole('textbox', { name: 'Message' })).toHaveValue(FIRST_MESSAGE)
-    expect(router.state.location.pathname).toBe('/chat')
+  it('closes the composer once the month is used up', async () => {
+    signInAs()
+    serveChat(storedChat({ usage: { used: 300, limit: 300, resetsAt: RESETS_AT } }))
+    renderRoute('/chat')
+
+    expect(await screen.findByText("You've used all 300 messages this month. More on December 1.")).toBeInTheDocument()
+    expect(screen.getByRole('textbox', { name: 'Message' })).toBeDisabled()
   })
 })
 
-describe('Session page (integration)', () => {
+describe('Chat: earlier messages (integration)', () => {
+  // jsdom lays nothing out, so this stands in: every message is 100px tall and the reader's place is
+  // the viewport's scrollTop.
+  function fakeLayout() {
+    const viewport = document.querySelector<HTMLElement>('[data-slot="session-thread-viewport"]')
+    if (!viewport) throw new Error('The thread has not rendered')
+    let top = 0
+
+    Object.defineProperty(viewport, 'scrollHeight', {
+      configurable: true,
+      get: () => viewport.querySelectorAll('[data-slot="user-message"], [data-slot="agent-turn"]').length * 100,
+    })
+
+    Object.defineProperty(viewport, 'scrollTop', { configurable: true, get: () => top })
+
+    viewport.scrollTo = ((options: ScrollToOptions) => {
+      top = options.top ?? top
+    }) as typeof viewport.scrollTo
+
+    return {
+      scrollTo(value: number) {
+        top = value
+        fireEvent.scroll(viewport)
+      },
+      get top() {
+        return top
+      },
+    }
+  }
+
+  it('shows the latest page, then loads the one before above it, keeping the reader in place', async () => {
+    signInAs()
+    const recorded = serveChat(storedChat({ messages: history(40) }))
+    renderRoute('/chat')
+
+    expect(await screen.findByText('Question 11')).toBeInTheDocument()
+    expect(screen.queryByText('Answer 10')).not.toBeInTheDocument()
+
+    const layout = fakeLayout()
+    layout.scrollTo(250)
+    await userEvent.click(screen.getByRole('button', { name: 'Earlier' }))
+
+    expect(await screen.findByText('Answer 10')).toBeInTheDocument()
+    expect(recorded.earlierReads).toEqual(['msg-11'])
+    // Ten messages, 1000px, came in above, so the reader still sees what they were reading.
+    expect(layout.top).toBe(1250)
+    expect(screen.getByText('Answer 10').compareDocumentPosition(screen.getByText('Question 11'))).toBe(Node.DOCUMENT_POSITION_FOLLOWING)
+    // That was the first page.
+    expect(screen.getByText('Question 1')).toBeInTheDocument()
+    expect(screen.queryByRole('button', { name: 'Earlier' })).not.toBeInTheDocument()
+  })
+
+  it('keeps earlier messages shown when a reply lands and the latest page moves on', async () => {
+    signInAs()
+    const recorded = serveChat(storedChat({ messages: history(40) }))
+    renderRoute('/chat')
+
+    await userEvent.click(await screen.findByRole('button', { name: 'Earlier' }))
+    expect(await screen.findByText('Question 1')).toBeInTheDocument()
+
+    const reads = recorded.chatReads
+    await send('And dessert?')
+
+    expect(await screen.findByText(REPLY_TEXT)).toBeInTheDocument()
+    await waitFor(() => expect(recorded.chatReads).toBeGreaterThan(reads))
+    expect(screen.getByText('Question 1')).toBeInTheDocument()
+    expect(screen.getByText('Question 11')).toBeInTheDocument()
+    expect(screen.getByText('And dessert?')).toBeInTheDocument()
+  })
+})
+
+describe('Chat: composer prefill (integration)', () => {
+  const PREFILL = 'Change my meal plan: '
+
+  it('opens with the prefill ready to finish and send, and not again on reload', async () => {
+    signInAs()
+    const recorded = serveChat(storedChat())
+    const router = renderRoute('/chat', { prefill: PREFILL })
+
+    const field = await screen.findByRole<HTMLTextAreaElement>('textbox', { name: 'Message' })
+    expect(field).toHaveValue(PREFILL)
+    await waitFor(() => expect(field).toHaveFocus())
+    expect(field.selectionStart).toBe(PREFILL.length)
+    await waitFor(() => expect(router.state.location.state).toBeNull())
+
+    await userEvent.keyboard('swap Tuesday{Enter}')
+    await waitFor(() => expect(recorded.turns).toEqual([{ message: { id: expect.any(String), text: 'Change my meal plan: swap Tuesday' } }]))
+    expect(await screen.findByRole('textbox', { name: 'Message' })).toHaveValue('')
+
+    // A reload opens the page again with the state it was left with.
+    cleanup()
+    renderRoute('/chat', router.state.location.state ?? undefined)
+    expect(await screen.findByRole('textbox', { name: 'Message' })).toHaveValue('')
+  })
+})
+
+describe('Chat: the conversation (integration)', () => {
   it('sends only the new message and shows the reply', async () => {
     setViewport('desktop')
     signInAs()
-    const recorded = serveSession(detail(), noteTurnChunks(noteDocument('note-2', 'Shorter plan')))
-    renderRoute(SESSION_PATH)
+    const recorded = serveChat(storedChat(), noteTurnChunks(noteDocument('note-2', 'Shorter plan')))
+    renderRoute('/chat')
 
     const composer = await screen.findByRole('textbox', { name: 'Message' })
     await waitFor(() => expect(recorded.documentReads).toHaveLength(1))
-    const sessionReads = recorded.sessionReads
+    const chatReads = recorded.chatReads
     await userEvent.type(composer, 'Make it shorter{Enter}')
 
     expect(await screen.findByText('Saved Shorter plan.')).toBeInTheDocument()
     expect(recorded.turns).toEqual([{ message: { id: expect.any(String), text: 'Make it shorter' } }])
     expect(screen.getByText('Make it shorter')).toBeInTheDocument()
-    // Refreshing the session after the turn leaves documents already fetched alone.
-    await waitFor(() => expect(recorded.sessionReads).toBeGreaterThan(sessionReads))
+    // Refreshing the chat after the turn leaves documents already fetched alone.
+    await waitFor(() => expect(recorded.chatReads).toBeGreaterThan(chatReads))
     await waitFor(() => expect(recorded.documentReads).toEqual(['note-1', 'note-2']))
   })
 
   it('draws the reply Markdown instead of showing its symbols', async () => {
     signInAs()
     const reply = { id: 'reply-md', role: 'assistant' as const, parts: [{ type: 'text', text: '- **Monday:** draft the post' }] }
-    serveSession(detail({ messages: [userMessage('msg-1', 'Hi'), reply] }))
-    renderRoute(SESSION_PATH)
+    serveChat(storedChat({ messages: [userMessage('msg-1', 'Hi'), reply] }))
+    renderRoute('/chat')
 
     const item = await screen.findByRole('listitem')
     expect(item).toHaveTextContent('Monday: draft the post')
@@ -172,8 +264,8 @@ describe('Session page (integration)', () => {
 
   it('does not start a turn when the last message is already answered', async () => {
     signInAs()
-    const recorded = serveSession(detail())
-    renderRoute(SESSION_PATH)
+    const recorded = serveChat(storedChat())
+    renderRoute('/chat')
 
     expect(await screen.findByText(REPLY_TEXT)).toBeInTheDocument()
     expect(recorded.turns).toEqual([])
@@ -194,8 +286,8 @@ describe('Session page (integration)', () => {
       ],
     }
 
-    serveSession(detail({ messages: [userMessage('msg-1', 'Hi'), reply] }))
-    renderRoute(SESSION_PATH)
+    serveChat(storedChat({ messages: [userMessage('msg-1', 'Hi'), reply] }))
+    renderRoute('/chat')
 
     await userEvent.click(await screen.findByRole('button', { name: '4 steps' }))
 
@@ -219,8 +311,8 @@ describe('Session page (integration)', () => {
       ],
     }
 
-    serveSession(detail({ messages: [userMessage('msg-1', 'Hi'), reply] }))
-    renderRoute(SESSION_PATH)
+    serveChat(storedChat({ messages: [userMessage('msg-1', 'Hi'), reply] }))
+    renderRoute('/chat')
 
     expect(await screen.findByText('Saved a note')).toBeInTheDocument()
     expect(screen.getByText('Launch plan')).toBeInTheDocument()
@@ -239,10 +331,10 @@ describe('Session page (integration)', () => {
       finishTurn = resolve
     })
 
-    serveSession(
-      detail({
+    serveChat(
+      storedChat({
         messages: [
-          ...detail().messages,
+          ...storedChat().messages,
           userMessage('msg-2', 'And a packing list'),
           noteReplyMessage('msg-3', second),
         ],
@@ -256,7 +348,7 @@ describe('Session page (integration)', () => {
       turnFinished,
     )
 
-    renderRoute(SESSION_PATH)
+    renderRoute('/chat')
 
     // The newest note shows first.
     const panel = await screen.findByRole('complementary', { name: 'Output' })
@@ -281,15 +373,15 @@ describe('Session page (integration)', () => {
   it('opens a document full screen on a phone', async () => {
     setViewport('phone')
     signInAs()
-    serveSession(detail())
-    renderRoute(SESSION_PATH)
+    serveChat(storedChat())
+    renderRoute('/chat')
 
     expect(await screen.findByText(REPLY_TEXT)).toBeInTheDocument()
     expect(screen.queryByRole('complementary', { name: 'Output' })).not.toBeInTheDocument()
 
     await userEvent.click(screen.getByRole('button', { name: 'Open note: Launch plan' }))
 
-    const dialog = await screen.findByRole('dialog', { name: 'Plan the launch' })
+    const dialog = await screen.findByRole('dialog', { name: 'Outputs' })
     expect(await within(dialog).findByRole('article', { name: 'Note: Launch plan' })).toBeInTheDocument()
     await userEvent.click(within(dialog).getByRole('button', { name: 'Close' }))
     await waitFor(() => expect(screen.queryByRole('dialog')).not.toBeInTheDocument())
@@ -298,12 +390,12 @@ describe('Session page (integration)', () => {
   it('opens the outputs from the page header on a phone, without a card, showing the latest document', async () => {
     setViewport('phone')
     signInAs()
-    serveSession(detail())
-    renderRoute(SESSION_PATH)
+    serveChat(storedChat())
+    renderRoute('/chat')
 
     await userEvent.click(await screen.findByRole('button', { name: 'Open panel' }))
 
-    const dialog = await screen.findByRole('dialog', { name: 'Plan the launch' })
+    const dialog = await screen.findByRole('dialog', { name: 'Outputs' })
     expect(within(dialog).getByRole('tab', { name: 'Note' })).toHaveAttribute('aria-selected', 'true')
     expect(await within(dialog).findByRole('article', { name: 'Note: Launch plan' })).toBeInTheDocument()
   })
@@ -311,8 +403,8 @@ describe('Session page (integration)', () => {
   it('closes the panel beside the chat and opens it again from the page header', async () => {
     setViewport('desktop')
     signInAs()
-    serveSession(detail())
-    renderRoute(SESSION_PATH)
+    serveChat(storedChat())
+    renderRoute('/chat')
 
     const panel = await screen.findByRole('complementary', { name: 'Output' })
     expect(screen.queryByRole('button', { name: 'Open panel' })).not.toBeInTheDocument()
@@ -328,8 +420,8 @@ describe('Session page (integration)', () => {
   it('says when a note could not load', async () => {
     setViewport('desktop')
     signInAs()
-    serveSession(detail({ messages: [...detail().messages, noteReplyMessage('msg-3', noteDocument('missing', 'Gone'))] }))
-    renderRoute(SESSION_PATH)
+    serveChat(storedChat({ messages: [...storedChat().messages, noteReplyMessage('msg-3', noteDocument('missing', 'Gone'))] }))
+    renderRoute('/chat')
 
     const panel = await screen.findByRole('complementary', { name: 'Output' })
     expect(await within(panel).findByText("We couldn't load this note.")).toBeInTheDocument()
@@ -338,44 +430,10 @@ describe('Session page (integration)', () => {
   it('says where notes will show before any is saved', async () => {
     setViewport('desktop')
     signInAs()
-    serveSession(detail({ messages: [userMessage('msg-1', 'Hi'), { id: 'reply', role: 'assistant', parts: [{ type: 'text', text: 'Hello.' }] }] }))
-    renderRoute(SESSION_PATH)
+    serveChat(storedChat({ messages: [userMessage('msg-1', 'Hi'), { id: 'reply', role: 'assistant', parts: [{ type: 'text', text: 'Hello.' }] }] }))
+    renderRoute('/chat')
 
     expect(await within(await screen.findByRole('complementary', { name: 'Output' })).findByText('Ask for a note and it shows here.')).toBeInTheDocument()
-  })
-
-  it('archives into the Archived tab with the composer closed, and unarchives back', async () => {
-    signInAs()
-    const recorded = serveSession(detail())
-    renderRoute(SESSION_PATH)
-
-    await userEvent.click(await screen.findByRole('button', { name: 'More' }))
-    await userEvent.click(await screen.findByRole('menuitem', { name: 'Archive' }))
-
-    expect(await screen.findByText(/This session is archived/)).toBeInTheDocument()
-    expect(screen.getByRole('textbox', { name: 'Message' })).toBeDisabled()
-
-    await userEvent.click(screen.getByRole('link', { name: 'Back' }))
-    expect(await screen.findByText('No chats yet.', { exact: false })).toBeInTheDocument()
-
-    await userEvent.click(screen.getByRole('tab', { name: 'Archived' }))
-    await userEvent.click(await screen.findByRole('link', { name: /Plan the launch/ }))
-
-    await userEvent.click(await screen.findByRole('button', { name: 'More' }))
-    await userEvent.click(await screen.findByRole('menuitem', { name: 'Unarchive' }))
-
-    await waitFor(() => expect(screen.getByRole('textbox', { name: 'Message' })).toBeEnabled())
-    expect(recorded.patches).toEqual([{ archived: true }, { archived: false }])
-  })
-
-  it('closes the composer at the message limit', async () => {
-    signInAs()
-    serveSession(detail({ userMessageCount: 40 }))
-    renderRoute(SESSION_PATH)
-
-    expect(await screen.findByText(/has used its 40 messages/)).toBeInTheDocument()
-    expect(screen.getByRole('textbox', { name: 'Message' })).toBeDisabled()
-    expect(screen.getByRole('link', { name: 'Start a new session' })).toHaveAttribute('href', '/chat')
   })
 
   it('shows the working state for a turn running elsewhere, then the reply once it lands', async () => {
@@ -384,17 +442,17 @@ describe('Session page (integration)', () => {
     let turnsSent = 0
 
     server.use(
-      http.get(apiUrl(`/api/sessions/${SESSION_ID}`), () => {
+      http.get(apiUrl('/api/chat'), () => {
         polls += 1
-        return HttpResponse.json(polls === 1 ? detail({ status: 'working', messages: [userMessage('msg-1', 'Hi')] }) : detail())
+        return HttpResponse.json(chatResponse(polls === 1 ? storedChat({ status: 'working', messages: [userMessage('msg-1', 'Hi')] }) : storedChat()))
       }),
-      http.post(apiUrl(`/api/sessions/${SESSION_ID}/turns`), () => {
+      http.post(TURNS_URL, () => {
         turnsSent += 1
         return HttpResponse.json({ message: 'unexpected' }, { status: 500 })
       }),
     )
 
-    renderRoute(SESSION_PATH)
+    renderRoute('/chat')
 
     expect(await screen.findByText('Thinking')).toBeInTheDocument()
     expect(await screen.findByText(REPLY_TEXT, {}, { timeout: 5000 })).toBeInTheDocument()
@@ -408,17 +466,17 @@ describe('Session page (integration)', () => {
     let turnsSent = 0
 
     server.use(
-      http.get(apiUrl(`/api/sessions/${SESSION_ID}`), () => {
+      http.get(apiUrl('/api/chat'), () => {
         polls += 1
-        return HttpResponse.json(detail({ status: polls === 1 ? 'working' : 'ready', messages: [userMessage('msg-1', 'Hi')] }))
+        return HttpResponse.json(chatResponse(storedChat({ status: polls === 1 ? 'working' : 'ready', messages: [userMessage('msg-1', 'Hi')] })))
       }),
-      http.post(apiUrl(`/api/sessions/${SESSION_ID}/turns`), () => {
+      http.post(TURNS_URL, () => {
         turnsSent += 1
         return HttpResponse.json({ message: 'unexpected' }, { status: 500 })
       }),
     )
 
-    renderRoute(SESSION_PATH)
+    renderRoute('/chat')
 
     expect(await screen.findByRole('button', { name: 'Retry' }, { timeout: 5000 })).toBeInTheDocument()
     expect(turnsSent).toBe(0)
@@ -426,20 +484,20 @@ describe('Session page (integration)', () => {
 
   it('puts a message the server never stored back in the composer when Retry finds nothing to answer', async () => {
     signInAs()
-    serveSession(detail())
+    serveChat(storedChat())
     const turns: unknown[] = []
 
     server.use(
-      http.post(apiUrl(`/api/sessions/${SESSION_ID}/turns`), async ({ request }) => {
+      http.post(TURNS_URL, async ({ request }) => {
         turns.push(await request.json())
         if (turns.length === 1) return HttpResponse.error()
         return HttpResponse.json({ statusCode: 400, code: 'nothing-to-answer', message: 'Nothing to answer' }, { status: 400 })
       }),
     )
 
-    renderRoute(SESSION_PATH)
+    renderRoute('/chat')
 
-    await userEvent.type(await screen.findByRole('textbox', { name: 'Message' }), 'Make it shorter{Enter}')
+    await send('Make it shorter')
     await userEvent.click(await screen.findByRole('button', { name: 'Retry' }))
 
     await waitFor(() => expect(screen.getByRole('textbox', { name: 'Message' })).toHaveValue('Make it shorter'))
@@ -449,29 +507,27 @@ describe('Session page (integration)', () => {
 
   it('puts a message refused because a turn is running back in the composer and says why', async () => {
     signInAs()
-    serveSession(detail())
+    serveChat(storedChat())
 
     server.use(
-      http.post(apiUrl(`/api/sessions/${SESSION_ID}/turns`), () =>
+      http.post(TURNS_URL, () =>
         HttpResponse.json({ statusCode: 409, code: 'turn-running', message: 'Refused' }, { status: 409 }),
       ),
     )
 
-    renderRoute(SESSION_PATH)
-
-    const composer = await screen.findByRole('textbox', { name: 'Message' })
-    await userEvent.type(composer, 'Make it shorter{Enter}')
+    renderRoute('/chat')
+    await send('Make it shorter')
 
     expect(await screen.findByText("Your message wasn't sent. Try sending it again.")).toBeInTheDocument()
     expect(screen.getByRole('textbox', { name: 'Message' })).toHaveValue('Make it shorter')
     expect(screen.queryByText('Make it shorter', { selector: 'p' })).not.toBeInTheDocument()
   })
 
-  it('shows Retry instead of rerunning an unanswered message when the page is reopened', async () => {
+  it('shows Retry instead of rerunning an unanswered message when the page is opened', async () => {
     signInAs()
-    const recorded = serveSession(freshSession())
+    const recorded = serveChat(storedChat({ messages: [userMessage('msg-1', FIRST_MESSAGE)] }))
 
-    renderRoute(SESSION_PATH)
+    renderRoute('/chat')
 
     expect(await screen.findByText("This message hasn't been answered.")).toBeInTheDocument()
     expect(recorded.turns).toEqual([])
@@ -482,35 +538,20 @@ describe('Session page (integration)', () => {
     expect(recorded.turns).toEqual([{}])
   })
 
-  it('answers a just-started session once, and not again on reload', async () => {
-    signInAs()
-    const recorded = serveSession(freshSession(), noteTurnChunks().slice(0, 3))
-    const router = openStartedSession()
-
-    await waitFor(() => expect(recorded.turns).toEqual([{}]))
-    await waitFor(() => expect(router.state.location.state).toBeNull())
-
-    // A reload opens the page again with the state it was left with.
-    cleanup()
-    const reads = recorded.sessionReads
-    renderRoute(SESSION_PATH, router.state.location.state ?? undefined)
-
-    await waitFor(() => expect(recorded.sessionReads).toBeGreaterThan(reads))
-    expect(await screen.findByRole('textbox')).toBeInTheDocument()
-    expect(recorded.turns).toEqual([{}])
-  })
-
   it('shows a reply that came back empty as a failed turn with Retry, not as a blank reply', async () => {
     signInAs()
-    let session = freshSession()
-    const turns: unknown[] = []
+    let chat = newChat()
+    const turns: RunTurnRequest[] = []
+    serveChatState(() => chat)
 
     server.use(
-      http.get(apiUrl(`/api/sessions/${SESSION_ID}`), () => HttpResponse.json(session)),
-      http.post(apiUrl(`/api/sessions/${SESSION_ID}/turns`), async ({ request }) => {
-        turns.push(await request.json())
+      http.post(TURNS_URL, async ({ request }) => {
+        turns.push((await request.json()) as RunTurnRequest)
+        const [{ message }] = turns
 
         if (turns.length === 1) {
+          chat = storedChat({ messages: [userMessage(message?.id ?? '', FIRST_MESSAGE)] })
+
           return uiStream([
             { type: 'start', messageId: 'msg-empty' },
             { type: 'start-step' },
@@ -520,27 +561,28 @@ describe('Session page (integration)', () => {
           ])
         }
 
-        session = detail()
+        chat = storedChat({ messages: [...chat.messages, noteReplyMessage('msg-streamed')] })
         return uiStream(noteTurnChunks())
       }),
     )
 
-    openStartedSession()
+    renderRoute('/chat')
+    await send(FIRST_MESSAGE)
 
     expect(await screen.findByText('Something went wrong. Try again.')).toBeInTheDocument()
     await userEvent.click(screen.getByRole('button', { name: 'Retry' }))
 
-    // In one check: the streamed reply is redrawn from the stored session once it lands.
+    // In one check: the streamed reply is redrawn from the stored chat once it lands.
     await waitFor(() => expect(screen.getByText(REPLY_TEXT)).toBeInTheDocument())
-    expect(turns).toEqual([{}, {}])
+    expect(turns).toEqual([{ message: { id: expect.any(String), text: FIRST_MESSAGE } }, {}])
   })
 
   it('puts a message the agent declined back in the composer and says so', async () => {
     signInAs()
-    serveSession(detail())
+    serveChat(storedChat())
 
     server.use(
-      http.post(apiUrl(`/api/sessions/${SESSION_ID}/turns`), () =>
+      http.post(TURNS_URL, () =>
         uiStream([
           { type: 'start', messageId: 'msg-declined-reply' },
           { type: 'start-step' },
@@ -551,9 +593,8 @@ describe('Session page (integration)', () => {
       ),
     )
 
-    renderRoute(SESSION_PATH)
-
-    await userEvent.type(await screen.findByRole('textbox', { name: 'Message' }), 'Something it declines{Enter}')
+    renderRoute('/chat')
+    await send('Something it declines')
 
     expect(await screen.findByText(`${AGENT_NAME} couldn't answer that message, so it's back in the box. Try rewording it.`)).toBeInTheDocument()
     expect(screen.getByRole('textbox', { name: 'Message' })).toHaveValue('Something it declines')
@@ -561,85 +602,105 @@ describe('Session page (integration)', () => {
     expect(screen.queryByRole('button', { name: 'Retry' })).not.toBeInTheDocument()
   })
 
-  it('tells the user to start over when the first message of a session is declined', async () => {
+  it('takes a declined first message back to the empty chat, ready to send again', async () => {
     signInAs()
-    serveSession(freshSession())
+    serveChat(newChat())
 
     server.use(
-      http.post(apiUrl(`/api/sessions/${SESSION_ID}/turns`), () =>
+      http.post(TURNS_URL, () =>
         uiStream([
           { type: 'start', messageId: 'msg-declined-reply' },
           { type: 'start-step' },
           { type: 'finish-step' },
           { type: 'finish' },
-          { type: 'error', errorText: 'first-message-declined' },
+          { type: 'error', errorText: 'reply-declined' },
         ]),
       ),
     )
 
-    openStartedSession()
+    renderRoute('/chat')
+    await send('Something it declines')
 
-    expect(await screen.findByText(`${AGENT_NAME} couldn't answer this. Start a new session and word it differently.`)).toBeInTheDocument()
-    expect(screen.queryByRole('button', { name: 'Retry' })).not.toBeInTheDocument()
+    expect(await screen.findByRole('heading', { name: 'What are you in the mood for?' })).toBeInTheDocument()
+    await waitFor(() => expect(screen.getByRole('textbox', { name: 'Message' })).toHaveValue('Something it declines'))
   })
 
   it('offers a retry after a failed turn, which reruns it without resending the message', async () => {
     signInAs()
-    let session = freshSession()
-    const turns: unknown[] = []
+    let chat = newChat()
+    const turns: RunTurnRequest[] = []
+    serveChatState(() => chat)
 
     server.use(
-      http.get(apiUrl(`/api/sessions/${SESSION_ID}`), () => HttpResponse.json(session)),
-      http.post(apiUrl(`/api/sessions/${SESSION_ID}/turns`), async ({ request }) => {
-        turns.push(await request.json())
-        if (turns.length === 1) return HttpResponse.json({ message: 'Internal server error' }, { status: 500 })
-        session = detail()
+      http.post(TURNS_URL, async ({ request }) => {
+        turns.push((await request.json()) as RunTurnRequest)
+        const [{ message }] = turns
+        const sent = userMessage(message?.id ?? '', FIRST_MESSAGE)
+
+        if (turns.length === 1) {
+          chat = storedChat({ messages: [sent] })
+          return HttpResponse.json({ message: 'Internal server error' }, { status: 500 })
+        }
+
+        chat = storedChat({ messages: [sent, noteReplyMessage('msg-streamed')] })
         return uiStream(noteTurnChunks())
       }),
     )
 
-    openStartedSession()
-
+    renderRoute('/chat')
+    await send(FIRST_MESSAGE)
     await userEvent.click(await screen.findByRole('button', { name: 'Retry' }))
 
-    // In one check: the streamed reply is redrawn from the stored session once it lands.
+    // In one check: the streamed reply is redrawn from the stored chat once it lands.
     await waitFor(() => expect(screen.getByText(REPLY_TEXT)).toBeInTheDocument())
-    expect(turns).toEqual([{}, {}])
+    expect(turns).toEqual([{ message: { id: expect.any(String), text: FIRST_MESSAGE } }, {}])
   })
 })
 
 describe('Stopping a turn (integration)', () => {
-  const TURNS_URL = apiUrl(`/api/sessions/${SESSION_ID}/turns`)
   // The reply has started saving a note when it is stopped.
   const runningChunks = () => noteTurnChunks().slice(0, 3)
 
+  // A new chat whose turns store the sent message. The first stays open on `runningChunks`; later ones
+  // finish with a saved reply.
+  function serveStoppable() {
+    const state = { chat: newChat(), turns: [] as RunTurnRequest[] }
+    serveChatState(() => state.chat)
+
+    server.use(
+      http.post(TURNS_URL, async ({ request }) => {
+        const body = (await request.json()) as RunTurnRequest
+        state.turns.push(body)
+        const sent = body.message ? [userMessage(body.message.id, body.message.text)] : []
+        state.chat = storedChat({ messages: [...state.chat.messages, ...sent] })
+        if (state.turns.length === 1) return openUiStream(runningChunks())
+        state.chat = { ...state.chat, messages: [...state.chat.messages, noteReplyMessage('msg-streamed')] }
+        return uiStream(noteTurnChunks())
+      }),
+    )
+
+    return state
+  }
+
   it('stops a running turn, leaves the composer usable and retries the same message', async () => {
     signInAs()
-    let session = freshSession()
-    const turns: unknown[] = []
+    const state = serveStoppable()
     const stops: unknown[] = []
 
     server.use(
-      http.get(apiUrl(`/api/sessions/${SESSION_ID}`), () => HttpResponse.json(session)),
-      http.post(TURNS_URL, async ({ request }) => {
-        turns.push(await request.json())
-        if (turns.length === 1) return openUiStream(runningChunks())
-        session = detail()
-        return uiStream(noteTurnChunks())
-      }),
       http.post(`${TURNS_URL}/stop`, async ({ request }) => {
         stops.push(await request.json())
         return new HttpResponse(null, { status: 204 })
       }),
     )
 
-    openStartedSession()
-
+    renderRoute('/chat')
+    await send(FIRST_MESSAGE)
     await userEvent.click(await screen.findByRole('button', { name: 'Stop' }))
 
     expect(await screen.findByText('You stopped this reply.')).toBeInTheDocument()
     // Names the message the stopped turn answers.
-    expect(stops).toEqual([{ messageId: 'msg-1' }])
+    expect(stops).toEqual([{ messageId: state.turns[0]?.message?.id }])
     // A lone step shows as it is, marked where the reply was cut off.
     expect(screen.getByText("Didn't finish")).toBeInTheDocument()
     expect(screen.queryByRole('button', { name: '1 step' })).not.toBeInTheDocument()
@@ -649,59 +710,46 @@ describe('Stopping a turn (integration)', () => {
 
     await userEvent.click(screen.getByRole('button', { name: 'Retry' }))
 
-    // In one check: the streamed reply is redrawn from the stored session once it lands.
+    // In one check: the streamed reply is redrawn from the stored chat once it lands.
     await waitFor(() => expect(screen.getByText(REPLY_TEXT)).toBeInTheDocument())
-    expect(turns).toEqual([{}, {}])
+    expect(state.turns).toEqual([{ message: { id: expect.any(String), text: FIRST_MESSAGE } }, {}])
     expect(screen.queryByText('You stopped this reply.')).not.toBeInTheDocument()
   })
 
   it('drops the stopped reply when a new message is sent instead', async () => {
     signInAs()
-    // The server stores each sent message, and a reply only when the turn isn't stopped.
-    let session = freshSession()
-    const turns: unknown[] = []
+    const state = serveStoppable()
+    server.use(http.post(`${TURNS_URL}/stop`, () => new HttpResponse(null, { status: 204 })))
 
-    server.use(
-      http.get(apiUrl(`/api/sessions/${SESSION_ID}`), () => HttpResponse.json(session)),
-      http.post(TURNS_URL, async ({ request }) => {
-        const body = (await request.json()) as { message?: { id: string; text: string } }
-        turns.push(body)
-        const sent = body.message ? [userMessage(body.message.id, body.message.text)] : []
-        session = { ...session, messages: [...session.messages, ...sent] }
-        if (turns.length === 1) return openUiStream(runningChunks())
-        session = detail({ messages: [...session.messages, noteReplyMessage('msg-streamed')] })
-        return uiStream(noteTurnChunks())
-      }),
-      http.post(`${TURNS_URL}/stop`, () => new HttpResponse(null, { status: 204 })),
-    )
-
-    openStartedSession()
-
+    renderRoute('/chat')
+    await send(FIRST_MESSAGE)
     await userEvent.click(await screen.findByRole('button', { name: 'Stop' }))
     await screen.findByText('You stopped this reply.')
-    await userEvent.type(screen.getByRole('textbox', { name: 'Message' }), 'Keep it short{Enter}')
+    await send('Keep it short')
 
     expect(await screen.findByText(REPLY_TEXT)).toBeInTheDocument()
     expect(screen.queryByText("Didn't finish")).not.toBeInTheDocument()
     expect(screen.queryByText('You stopped this reply.')).not.toBeInTheDocument()
-    expect(turns).toEqual([{}, { message: { id: expect.any(String), text: 'Keep it short' } }])
+
+    expect(state.turns).toEqual([
+      { message: { id: expect.any(String), text: FIRST_MESSAGE } },
+      { message: { id: expect.any(String), text: 'Keep it short' } },
+    ])
   })
 
   it('keeps a reply that was saved before the stop reached the server', async () => {
     signInAs()
-    let session = freshSession()
+    const state = serveStoppable()
 
     server.use(
-      http.get(apiUrl(`/api/sessions/${SESSION_ID}`), () => HttpResponse.json(session)),
-      http.post(TURNS_URL, () => openUiStream(runningChunks())),
       http.post(`${TURNS_URL}/stop`, () => {
-        session = detail()
+        state.chat = { ...state.chat, messages: [...state.chat.messages, noteReplyMessage('msg-streamed')] }
         return new HttpResponse(null, { status: 204 })
       }),
     )
 
-    openStartedSession()
-
+    renderRoute('/chat')
+    await send(FIRST_MESSAGE)
     await userEvent.click(await screen.findByRole('button', { name: 'Stop' }))
 
     expect(await screen.findByText(REPLY_TEXT)).toBeInTheDocument()
@@ -710,15 +758,11 @@ describe('Stopping a turn (integration)', () => {
 
   it('offers a retry when the stop ended the turn but its answer was lost', async () => {
     signInAs()
-    serveSession(freshSession(), runningChunks())
+    serveStoppable()
+    server.use(http.post(`${TURNS_URL}/stop`, () => HttpResponse.error()))
 
-    server.use(
-      http.post(TURNS_URL, () => openUiStream(runningChunks())),
-      http.post(`${TURNS_URL}/stop`, () => HttpResponse.error()),
-    )
-
-    openStartedSession()
-
+    renderRoute('/chat')
+    await send(FIRST_MESSAGE)
     await userEvent.click(await screen.findByRole('button', { name: 'Stop' }))
 
     expect(await screen.findByText('You stopped this reply.')).toBeInTheDocument()
@@ -727,60 +771,32 @@ describe('Stopping a turn (integration)', () => {
 
   it('waits for the reply when the server could not stop the turn', async () => {
     signInAs()
-    let session = freshSession()
+    const state = serveStoppable()
     let reads = 0
 
     server.use(
-      http.get(apiUrl(`/api/sessions/${SESSION_ID}`), () => {
+      http.get(apiUrl('/api/chat'), () => {
         reads += 1
-        return HttpResponse.json(session)
+        return HttpResponse.json(chatResponse(state.chat))
       }),
-      http.post(TURNS_URL, () => openUiStream(runningChunks())),
       http.post(`${TURNS_URL}/stop`, () => {
         // The turn runs on and lands a moment later.
-        session = { ...session, status: 'working' }
+        state.chat = { ...state.chat, status: 'working' }
 
         setTimeout(() => {
-          session = detail()
+          state.chat = { ...state.chat, status: 'ready', messages: [...state.chat.messages, noteReplyMessage('msg-streamed')] }
         }, 500)
 
         return HttpResponse.json({ message: 'Internal server error' }, { status: 500 })
       }),
     )
 
-    openStartedSession()
-
+    renderRoute('/chat')
+    await send(FIRST_MESSAGE)
     await userEvent.click(await screen.findByRole('button', { name: 'Stop' }))
 
     expect(await screen.findByText(REPLY_TEXT, {}, { timeout: 5000 })).toBeInTheDocument()
     expect(screen.queryByText('You stopped this reply.')).not.toBeInTheDocument()
     expect(reads).toBeGreaterThan(1)
-  })
-})
-
-describe('Sessions page (integration)', () => {
-  it('shows more sessions a page at a time', async () => {
-    signInAs()
-
-    server.use(
-      http.get(apiUrl('/api/sessions'), ({ request }) => {
-        const cursor = new URL(request.url).searchParams.get('cursor')
-
-        return HttpResponse.json(
-          cursor
-            ? { items: [summary({ id: 'older', title: 'Write the newsletter' })], nextCursor: null }
-            : { items: [summary()], nextCursor: SESSION_ID },
-        )
-      }),
-    )
-
-    renderRoute('/sessions')
-
-    const list = await screen.findByRole('tabpanel', { name: 'Active' })
-    expect(await within(list).findByRole('link', { name: /Plan the launch/ })).toBeInTheDocument()
-    await userEvent.click(within(list).getByRole('button', { name: 'Show more' }))
-
-    expect(await within(list).findByRole('link', { name: /Write the newsletter/ })).toBeInTheDocument()
-    expect(within(list).queryByRole('button', { name: 'Show more' })).not.toBeInTheDocument()
   })
 })

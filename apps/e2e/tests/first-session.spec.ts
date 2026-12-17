@@ -43,7 +43,11 @@ test('a new visitor signs up, verifies, picks their tastes and gets a reply', as
   await page.getByRole('group', { name: 'Leave out' }).getByRole('button', { name: 'Pork' }).click()
   await page.getByRole('radio', { name: '₦5k' }).click()
 
-  await page.getByRole('button', { name: 'Get started' }).click()
+  await page.getByRole('button', { name: 'Continue' }).click()
+
+  // Step 3 offers Chowdeck; skipping it lands in the chat.
+  await expect(page.getByRole('heading', { name: 'Connect Chowdeck' })).toBeVisible()
+  await page.getByRole('button', { name: 'Not now' }).click()
 
   await page.waitForURL('**/chat')
   await expect(page.getByRole('heading', { name: 'What are you in the mood for?' })).toBeVisible()
@@ -51,8 +55,9 @@ test('a new visitor signs up, verifies, picks their tastes and gets a reply', as
   await page.getByLabel('Message').fill('Save me a note with two dinner ideas.')
   await page.getByRole('button', { name: 'Send' }).click()
 
-  await page.waitForURL('**/sessions/*')
+  // The one chat answers in place.
   await expect(page.getByText(AGENT_REPLY)).toBeVisible()
+  await expect(page).toHaveURL(/\/chat$/)
   await expect(page.getByText('Saved a note')).toBeVisible()
 
   await page.getByRole('button', { name: `Open note: ${NOTE.name}` }).first().click()

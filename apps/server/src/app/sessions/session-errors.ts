@@ -1,5 +1,9 @@
 import { HttpException, HttpStatus } from '@nestjs/common';
-import type { SessionErrorCode } from '@chowder/contracts';
+import type {
+  MonthlyMessageLimitError,
+  SessionErrorCode,
+  UsageCount,
+} from '@chowder/contracts';
 
 export function sessionError(
   status: HttpStatus,
@@ -14,5 +18,32 @@ export function turnRunningError(): HttpException {
     HttpStatus.CONFLICT,
     'turn-running',
     'A reply is still being written',
+  );
+}
+
+export function nothingToAnswerError(): HttpException {
+  return sessionError(
+    HttpStatus.BAD_REQUEST,
+    'nothing-to-answer',
+    'Send a message to run a turn',
+  );
+}
+
+export function monthlyMessageLimitError({
+  used,
+  limit,
+  resetsAt,
+}: UsageCount): HttpException {
+  const body: MonthlyMessageLimitError = {
+    code: 'monthly-message-limit',
+    message: 'You have used every message for this month',
+    used,
+    limit,
+    resetsAt,
+  };
+
+  return new HttpException(
+    { statusCode: HttpStatus.TOO_MANY_REQUESTS, ...body },
+    HttpStatus.TOO_MANY_REQUESTS,
   );
 }

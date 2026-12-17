@@ -27,7 +27,7 @@ function ListRow({
     <Comp
       data-slot="list-row"
       className={cn(
-        "flex min-h-14 items-center gap-3 py-2 text-foreground outline-none not-first:border-t focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-ring has-[[data-slot=list-row-icon][data-variant=tile],[data-slot=list-row-description]]:min-h-16",
+        "flex min-h-14 items-center gap-3 py-2 text-foreground outline-none not-first:border-t focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-ring has-[[data-slot=list-row-icon][data-variant=tile],[data-slot=list-row-description]]:min-h-16 has-[[data-slot=list-row-icon][data-variant=thumb]]:py-3",
         className
       )}
       {...props}
@@ -35,13 +35,13 @@ function ListRow({
   )
 }
 
-// The 40px tile on the neutral fill that holds a row's icon. brand: the bare
-// icon in brand blue, for a short list of what the app does, as on the welcome.
+// The 40px tile on the neutral fill that holds a row's icon. brand: the bare icon in brand blue,
+// as on the welcome. thumb: a 56px photo, or its stand-in icon on the fill, as in a recommendation.
 function ListRowIcon({
   className,
   variant = "tile",
   ...props
-}: React.ComponentProps<"span"> & { variant?: "tile" | "brand" }) {
+}: React.ComponentProps<"span"> & { variant?: "tile" | "brand" | "thumb" }) {
   return (
     <span
       data-slot="list-row-icon"
@@ -49,9 +49,10 @@ function ListRowIcon({
       aria-hidden="true"
       className={cn(
         "flex shrink-0 items-center justify-center [&_svg:not([class*='size-'])]:size-5",
-        variant === "tile"
-          ? "size-10 rounded-icon-tile bg-fill text-foreground"
-          : "text-primary [&_svg:not([class*='size-'])]:size-[22px]",
+        variant === "tile" && "size-10 rounded-icon-tile bg-fill text-foreground",
+        variant === "brand" && "text-primary [&_svg:not([class*='size-'])]:size-[22px]",
+        variant === "thumb" &&
+          "size-14 overflow-hidden rounded-icon-tile bg-fill text-icon [&_img]:size-full [&_img]:object-cover [&_svg:not([class*='size-'])]:size-6",
         className
       )}
       {...props}
@@ -78,11 +79,21 @@ function ListRowDescription({ className, ...props }: React.ComponentProps<"span"
 }
 
 // A trailing value in soft ink, such as "12:30 pm", optionally followed by a caret.
-function ListRowValue({ className, ...props }: React.ComponentProps<"span">) {
+// figure: a price or total in full ink, read alongside the title.
+function ListRowValue({
+  className,
+  variant = "soft",
+  ...props
+}: React.ComponentProps<"span"> & { variant?: "soft" | "figure" }) {
   return (
     <span
       data-slot="list-row-value"
-      className={cn("flex shrink-0 items-center gap-1 text-reading text-muted-foreground [&_svg:not([class*='size-'])]:size-[18px]", className)}
+      data-variant={variant}
+      className={cn(
+        "flex shrink-0 items-center gap-1 [&_svg:not([class*='size-'])]:size-[18px]",
+        variant === "soft" ? "text-reading text-muted-foreground" : "text-reading-strong text-foreground",
+        className
+      )}
       {...props}
     />
   )

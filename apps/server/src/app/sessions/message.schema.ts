@@ -22,8 +22,8 @@ export class MessageUsage {
   cacheWriteTokens: number;
 }
 
-// Append-only: a stored message and its parts are never edited or deleted,
-// because Claude refuses a history that changed before a thinking block.
+// Append-only, since Claude refuses a history that changed before a thinking
+// block. Only a declined, still unanswered user message is ever deleted.
 @Schema({
   timestamps: { createdAt: true, updatedAt: false },
   collection: 'messages',

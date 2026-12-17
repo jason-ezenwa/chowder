@@ -1,0 +1,277 @@
+{
+ "status": "success",
+ "data": [
+  {
+   "id": 174948,
+   "name": "Rice & Co. -  Lekki",
+   "slug": "wingfest-lekkilekkiq4s5g8",
+   "logo_url": "https://files.chowdeck.com/images/2026/2026-10-15/xbPutmKvjmsPa3aDeCWDK.png",
+   "cover_images": [
+    {
+     "path": "https://files.chowdeck.com/images/2026/2026-10-15/vkPCOM0h0RCMENxJZ3jVV.png",
+     "original_filename": ""
+    }
+   ],
+   "vendor_type": "restaurant",
+   "vendor_class": "instant",
+   "average_rating": "4.58",
+   "number_of_rating": 36,
+   "location": "Lekki",
+   "minimum_order_amount": 100000,
+   "currency": "NGN",
+   "is_liked": 0,
+   "offers_pickup": true,
+   "likes": 37,
+   "liked_by_customer": 0,
+   "is_open": true,
+   "available_hours": {
+    "default": {
+     "opening": "1100",
+     "closing": "2355"
+    },
+    "monday": {
+     "opening": "1100",
+     "closing": "2355"
+    },
+    "tuesday": {
+     "opening": "1100",
+     "closing": "2355"
+    },
+    "wednesday": {
+     "opening": "1100",
+     "closing": "2355"
+    },
+    "thursday": {
+     "opening": "1100",
+     "closing": "2355"
+    },
+    "friday": {
+     "opening": "1100",
+     "closing": "2355"
+    },
+    "saturday": {
+     "opening": "1100",
+     "closing": "2355"
+    },
+    "sunday": {
+     "opening": "1200",
+     "closing": "2355"
+    },
+    "Saturday": {
+     "opening": "1100",
+     "closing": "2355"
+    },
+    "Sunday": {
+     "opening": "1200",
+     "closing": "2355"
+    },
+    "Monday": {
+     "opening": "1100",
+     "closing": "2355"
+    },
+    "Tuesday": {
+     "opening": "1100",
+     "closing": "2355"
+    },
+    "Wednesday": {
+     "opening": "1100",
+     "closing": "2355"
+    },
+    "Thursday": {
+     "opening": "1100",
+     "closing": "2355"
+    },
+    "Friday": {
+     "opening": "1100",
+     "closing": "2355"
+    }
+   },
+   "preorder_configuration": {},
+   "tag": [
+    "wings"
+   ],
+   "discounts": [],
+   "discount_text": "",
+   "is_chowpass_vendor": false,
+   "is_temporarily_unavailable": false,
+   "temporarily_unavailable_tag": "Kitchen is full",
+   "opening_time_text": null,
+   "can_pre_order": false,
+   "current_is_open_state": 1,
+   "delivery_price": 230000,
+   "minimum_delivery_time": 13,
+   "maximum_delivery_time": 23,
+   "distance": 1.5,
+   "registration_status": {
+    "bank_information": 1,
+    "menu_information": 1,
+    "basic_information": 1,
+    "operational_information": 1,
+    "incorporation_information": 0,
+    "verify_business_information": 1
+   },
+   "verification_status": "verified",
+   "is_shopper": false,
+   "free_gift_config": {
+    "enabled": false
+   }
+  },
+  {
+   "id": 123345,
+   "name": "Fruity Vault - Thomos Estate (Fruit Bowls, Juices, Parfait, pancake, rice, toast, fruit salad, Sharw",
+   "slug": "fruity-vaultlambasa9wy25n",
+   "logo_url": "https://files.chowdeck.com/images/2025/2025-08-09/OdGGNHpbJwJzS2X96XiTm.jpeg",
+   "cover_images": [
+    {
+     "path": "https://files.chowdeck.com/images/2025/2025-08-10/3Qtq3LTb85EyKEzYYTCBl.PNG",
+     "original_filename": ""
+    }
+   ],
+   "vendor_type": "restaurant",
+   "vendor_class": "instant_preorder",
+   "average_rating": "3.33",
+   "number_of_rating": 15,
+   "location": "Lekki",
+   "minimum_order_amount": 0,
+   "currency": "NGN",
+   "is_liked": 0,
+   "offers_pickup": false,
+   "likes": 31,
+   "liked_by_customer": 0,
+   "is_open": false,
+   "available_hours": {
+    "default": {
+     "opening": "0700",
+     "closing": "2100"
+    },
+    "Sunday": {
+     "opening": "1235",
+     "closing": "2100",
+     "errors": null
+    }
+   },
+   "preorder_configuration": {
+    "cutoff_order_time": "1520",
+    "menu_ready_time": "0730"
+   },
+   "tag": [
+    "Fruits"
+   ],
+   "discounts": [],
+   "discount_text": "",
+   "is_chowpass_vendor": false,
+   "is_temporarily_unavailable": false,
+   "temporarily_unavailable_tag": "Kitchen is full",
+   "opening_time_text": "Opens tomorrow at 7:00am",
+   "can_pre_order": true,
+   "current_is_open_state": 0,
+   "delivery_price": 230000,
+   "minimum_delivery_time": 41,
+   "maximum_delivery_time": 51,
+   "distance": 1.5,
+   "registration_status": {
+    "bank_information": 1,
+    "menu_information": 1,
+    "basic_information": 1,
+    "operational_information": 1,
+    "incorporation_information": 0,
+    "verify_business_information": 1
+   },
+   "verification_status": "verified",
+   "is_shopper": false,
+   "free_gift_config": {
+    "enabled": false
+   }
+  },
+  {
+   "id": 135210,
+   "name": "Mama Ebo pepper rice ",
+   "slug": "mama-ebo-pepper-rice-ikotascrj2s",
+   "logo_url": "https://files.chowdeck.com/images/2025/2025-12-04/Q6iRDQeL1vtgELIULsOOb.jpeg",
+   "cover_images": [
+    {
+     "path": "https://files.chowdeck.com/images/2025/2025-12-04/WceUZ5SGXzPgoMaCYD1Kn.jpeg",
+     "original_filename": ""
+    }
+   ],
+   "vendor_type": "restaurant",
+   "vendor_class": "instant",
+   "average_rating": "3.58",
+   "number_of_rating": 104,
+   "location": "Lekki",
+   "minimum_order_amount": 0,
+   "currency": "NGN",
+   "is_liked": 0,
+   "offers_pickup": false,
+   "likes": 127,
+   "liked_by_customer": 0,
+   "is_open": true,
+   "available_hours": {
+    "Tuesday": {
+     "opening": "0900",
+     "closing": "2100"
+    },
+    "Wednesday": {
+     "opening": "0900",
+     "closing": "2100"
+    },
+    "Thursday": {
+     "opening": "0900",
+     "closing": "2100"
+    },
+    "Friday": {
+     "opening": "0900",
+     "closing": "2100"
+    },
+    "Saturday": {
+     "opening": "0900",
+     "closing": "2100"
+    },
+    "Sunday": {
+     "opening": "0900",
+     "closing": "2100"
+    },
+    "default": {
+     "opening": 900,
+     "closing": "2100"
+    }
+   },
+   "preorder_configuration": {},
+   "tag": [
+    "Breakfast",
+    "Lunch",
+    "Dinner",
+    "Snacks",
+    "Drinks"
+   ],
+   "discounts": [],
+   "discount_text": "",
+   "is_chowpass_vendor": false,
+   "is_temporarily_unavailable": false,
+   "temporarily_unavailable_tag": "Kitchen is full",
+   "opening_time_text": null,
+   "can_pre_order": false,
+   "current_is_open_state": 1,
+   "delivery_price": 400000,
+   "minimum_delivery_time": 13,
+   "maximum_delivery_time": 23,
+   "distance": 1.5,
+   "registration_status": {
+    "basic_information": 1,
+    "bank_information": 1,
+    "incorporation_information": 1,
+    "signed_sla": 1,
+    "verify_business_information": 1,
+    "verify_phone": 1,
+    "operational_information": 1,
+    "menu_information": 1,
+    "find_new_customers": 1
+   },
+   "verification_status": "verified",
+   "is_shopper": false,
+   "free_gift_config": {
+    "enabled": false
+   }
+  }
+ ]
+}
