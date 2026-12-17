@@ -1,13 +1,12 @@
 import type { UIMessage } from 'ai'
+import type { ReactNode } from 'react'
 import { AgentMessage, AgentTurn, MessageMarkdown, UserMessage } from '@/components/session/message'
-import { OutputCardList } from '@/components/session/output-card'
 import { SessionThread, SessionThreadFollow } from '@/components/session/session-chat'
 import { Button } from '@/components/ui/button'
 import { Callout, CalloutActions, CalloutContent, CalloutTitle } from '@/components/ui/callout'
 import { answeredTexts, messageBlocks, messageText, replyIsThinking } from '../../session-parts'
 import { CHAT_ERRORS, RETRYABLE_CHAT_ERRORS } from '../chat.constants'
-import type { ChatErrorCode, DocumentCardProps } from '../chat.types'
-import { DocumentCard } from '../../documents/components/document-card'
+import type { ChatErrorCode } from '../chat.types'
 import { AgentSteps, AgentThinking } from './agent-steps'
 import { ChowdeckConnectCard } from './chowdeck-connect-card'
 import { MealPlanSaved } from './meal-plan-saved'
@@ -19,9 +18,7 @@ function AgentReply({
   message,
   live,
   answering,
-  activeDocumentId,
-  onOpenDocument,
-}: DocumentCardProps & { message: UIMessage; live: boolean; answering: string | undefined }) {
+}: { message: UIMessage; live: boolean; answering: string | undefined }) {
   return (
     <AgentTurn>
       {messageBlocks(message, live).map((block) => {
@@ -29,21 +26,6 @@ function AgentReply({
         if (block.kind === 'recommendation') return <RecommendationCard key={block.key} meals={block.meals} />
         if (block.kind === 'chowdeck-connect') return <ChowdeckConnectCard key={block.key} reason={block.reason} answering={answering} />
         if (block.kind === 'meal-plan-saved') return <MealPlanSaved key={block.key} plan={block.plan} />
-
-        if (block.kind === 'documents') {
-          return (
-            <OutputCardList key={block.key}>
-              {block.documents.map((document) => (
-                <DocumentCard
-                  key={document.id}
-                  document={document}
-                  active={document.id === activeDocumentId}
-                  onOpen={() => onOpenDocument(document)}
-                />
-              ))}
-            </OutputCardList>
-          )
-        }
 
         return (
           <AgentMessage key={block.key}>
@@ -74,21 +56,22 @@ export function TurnError({ error, onRetry }: { error: ChatErrorCode; onRetry: (
   )
 }
 
-// The conversation. Each reply shows its tool steps, its text and a card for every document it saved.
+// The conversation. Each reply shows its tool steps, its text and the cards its tools left.
 // Sending a message takes the reader back to the bottom; older messages loaded above keep the reader's place.
 export function SessionConversation({
   messages,
   working,
   error,
-  activeDocumentId,
-  onOpenDocument,
   onRetry,
-}: DocumentCardProps & {
+  earlier,
+}: {
   messages: UIMessage[]
   // A reply is on its way, here or from a turn started elsewhere.
   working: boolean
   error: ChatErrorCode | null
   onRetry: () => void
+  // Shown above the first message, such as the button that loads older ones.
+  earlier?: ReactNode
 }) {
   const waitingForReply = working && messages.at(-1)?.role !== 'assistant'
   // Changes when the reader sends, never when older messages load above.
@@ -97,6 +80,7 @@ export function SessionConversation({
 
   return (
     <SessionThread topKey={messages[0]?.id}>
+      {earlier}
       {messages.map((message, index) =>
         message.role === 'user' ? (
           <UserMessage key={message.id}>{messageText(message)}</UserMessage>
@@ -106,8 +90,6 @@ export function SessionConversation({
             message={message}
             live={working && index === messages.length - 1}
             answering={answered[index]}
-            activeDocumentId={activeDocumentId}
-            onOpenDocument={onOpenDocument}
           />
         ),
       )}

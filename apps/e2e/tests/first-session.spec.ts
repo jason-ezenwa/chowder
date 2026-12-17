@@ -1,7 +1,7 @@
 import { readdirSync, readFileSync } from 'node:fs'
 import { join } from 'node:path'
 import { expect, test } from '@playwright/test'
-import { AGENT_REPLY, NOTE, OUTBOX_DIR } from '../e2e.constants.mjs'
+import { AGENT_REPLY, OUTBOX_DIR } from '../e2e.constants.mjs'
 
 const EMAIL = 'ada@example.com'
 const PASSWORD = 'correct-horse-battery'
@@ -52,14 +52,11 @@ test('a new visitor signs up, verifies, picks their tastes and gets a reply', as
   await page.waitForURL('**/chat')
   await expect(page.getByRole('heading', { name: 'What are you in the mood for?' })).toBeVisible()
 
-  await page.getByLabel('Message').fill('Save me a note with two dinner ideas.')
+  await page.getByLabel('Message').fill('Plan my lunches for next week.')
   await page.getByRole('button', { name: 'Send' }).click()
 
   // The one chat answers in place.
   await expect(page.getByText(AGENT_REPLY)).toBeVisible()
   await expect(page).toHaveURL(/\/chat$/)
-  await expect(page.getByText('Saved a note')).toBeVisible()
-
-  await page.getByRole('button', { name: `Open note: ${NOTE.name}` }).first().click()
-  await expect(page.getByText(NOTE.body)).toBeVisible()
+  await expect(page.getByText('Saved your meal plan', { exact: true })).toBeVisible()
 })

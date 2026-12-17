@@ -117,15 +117,19 @@ function ToolStepLabel({ className, ...props }: ComponentProps<'span'>) {
   return <span data-slot="tool-step-label" className={cn('truncate', running && 'text-shimmer', className)} {...props} />
 }
 
-function ToolStepNote({ className, ...props }: ComponentProps<'span'>) {
+// After the label, past a centre dot; a long note is cut short to keep the step on one line.
+function ToolStepNote({ className, children, ...props }: ComponentProps<'span'>) {
   const { unfinished } = useToolStep()
 
   return (
     <span
       data-slot="tool-step-note"
-      className={cn('text-label', unfinished ? 'text-destructive-ink' : 'text-muted-foreground', className)}
+      className={cn('flex min-w-0 max-w-48 items-center gap-2.25 text-label', unfinished ? 'text-destructive-ink' : 'text-muted-foreground', className)}
       {...props}
-    />
+    >
+      <span aria-hidden="true">·</span>
+      <span className="truncate">{children}</span>
+    </span>
   )
 }
 

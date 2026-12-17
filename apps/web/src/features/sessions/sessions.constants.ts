@@ -1,4 +1,4 @@
-import { type DocumentKind, type ToolIcon } from '@chowder/contracts'
+import { type ToolIcon } from '@chowder/contracts'
 import { BowlFoodIcon } from '@phosphor-icons/react/dist/csr/BowlFood'
 import { CalendarIcon } from '@phosphor-icons/react/dist/csr/Calendar'
 import { GearIcon } from '@phosphor-icons/react/dist/csr/Gear'
@@ -34,11 +34,9 @@ export const TURN_POLL_INTERVAL_MS = 3000
 
 export const SESSION_QUERY_KEYS = {
   chat: ['chat'] as const,
-  // Outside the chat's own key, so refreshing the chat leaves open documents alone.
-  document: (kind: DocumentKind, documentId: string) => ['documents', kind, documentId] as const,
 }
 
-// The tool parts drawn as a card after their step, besides any that saved a document.
+// The tool parts drawn as a card after their step.
 export const CARD_TOOL_PARTS = {
   recommendMeals: 'tool-recommend_meals',
   showChowdeckConnect: 'tool-show_chowdeck_connect',

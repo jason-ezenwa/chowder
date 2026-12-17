@@ -39,22 +39,33 @@ import {
 
 const FIRST_MESSAGE = 'Help me plan a launch for next week.';
 
-const noteInput = {
-  name: 'Launch plan',
-  body: '- Draft the post\n- Book the review',
+const planInput = {
+  weekOf: '2026-12-14',
+  days: [
+    {
+      day: 'mon',
+      meal: {
+        title: 'Jollof rice and chicken',
+        restaurant: 'Mama Put Lekki',
+        price: 450000,
+        vendorId: 77,
+        itemId: 9001,
+      },
+    },
+  ],
 };
 
-// A first turn that saves a note, then says a line about it.
-const noteReplies = (): AnthropicReply[] => [
+// A first turn that saves a meal plan, then says a line about it.
+const planReplies = (): AnthropicReply[] => [
   {
     kind: 'stream',
     blocks: [
       { type: 'thinking', thinking: 'Planning the week.', signature: 'sig-1' },
       {
         type: 'tool_use',
-        id: 'toolu_note',
-        name: 'save_note',
-        input: noteInput,
+        id: 'toolu_plan',
+        name: 'save_meal_plan',
+        input: planInput,
       },
     ],
     stopReason: 'tool_use',
@@ -455,10 +466,10 @@ describe('Sessions (integration)', () => {
   });
 
   describe('turns', () => {
-    it('streams the first turn, saves the note with its display metadata and records usage', async () => {
+    it('streams the first turn, saves the plan with its display metadata and records usage', async () => {
       const { cookie, userId } = await onboardedUser();
       const id = await start(userId);
-      fakeAnthropicApi.reply(...noteReplies());
+      fakeAnthropicApi.reply(...planReplies());
 
       const response = await turn(cookie);
 
@@ -483,15 +494,12 @@ describe('Sessions (integration)', () => {
         cacheWriteTokens: 2000,
       });
 
-      const [note] = await getTestDatabase()
-        .collection('notes')
-        .find({ session: new Types.ObjectId(id) })
+      const [plan] = await getTestDatabase()
+        .collection('meal-plans')
+        .find({ user: new Types.ObjectId(userId) })
         .toArray();
 
-      expect(note).toMatchObject({
-        title: noteInput.name,
-        body: noteInput.body,
-      });
+      expect(plan).toMatchObject({ weekOf: planInput.weekOf, total: 450000 });
 
       expect(withoutCustomParts(assistant.parts)).toEqual([
         { type: 'step-start' },
@@ -501,22 +509,19 @@ describe('Sessions (integration)', () => {
           providerMetadata: { anthropic: { signature: 'sig-1' } },
         }),
         expect.objectContaining({
-          type: 'tool-save_note',
-          toolCallId: 'toolu_note',
+          type: 'tool-save_meal_plan',
+          toolCallId: 'toolu_plan',
           state: 'output-available',
-          input: noteInput,
+          input: planInput,
           toolMetadata: {
-            icon: 'note',
-            active: 'Saving a note',
-            done: 'Saved a note',
-            failed: "Couldn't save the note",
+            icon: 'calendar',
+            active: 'Saving your meal plan',
+            done: 'Saved your meal plan',
+            failed: "Couldn't save your meal plan",
           },
           output: {
-            document: {
-              kind: 'note',
-              id: note._id.toHexString(),
-              name: noteInput.name,
-            },
+            ok: true,
+            plan: { weekOf: planInput.weekOf, total: 450000 },
           },
         }),
         { type: 'step-start' },
@@ -558,7 +563,6 @@ describe('Sessions (integration)', () => {
         'get_vendor_catalog',
         'recommend_meals',
         'save_meal_plan',
-        'save_note',
         'search_products',
         'search_restaurants',
         'search_vendors',
@@ -589,7 +593,7 @@ describe('Sessions (integration)', () => {
     it('resends the stored history unchanged on the next turn', async () => {
       const { cookie, userId } = await onboardedUser();
       const id = await start(userId);
-      fakeAnthropicApi.reply(...noteReplies());
+      fakeAnthropicApi.reply(...planReplies());
       await turn(cookie);
 
       fakeAnthropicApi.reply(textReply('Sure.'));
@@ -618,22 +622,22 @@ describe('Sessions (integration)', () => {
         },
         expect.objectContaining({
           type: 'tool_use',
-          id: 'toolu_note',
-          name: 'save_note',
-          input: noteInput,
+          id: 'toolu_plan',
+          name: 'save_meal_plan',
+          input: planInput,
         }),
       ]);
 
       expect(sent.messages[2].content).toEqual([
         expect.objectContaining({
           type: 'tool_result',
-          tool_use_id: 'toolu_note',
+          tool_use_id: 'toolu_plan',
         }),
       ]);
 
-      // The agent reads back the saved note's name and id.
+      // The agent reads back the saved plan's week.
       expect(JSON.stringify(sent.messages[2].content)).toContain(
-        String.raw`\"name\":\"Launch plan\"`,
+        String.raw`\"weekOf\":\"2026-12-14\"`,
       );
 
       expect(sent.messages[4].content).toEqual([
@@ -801,7 +805,7 @@ describe('Sessions (integration)', () => {
     it('drops a reply that fails after a tool step and releases the lock', async () => {
       const { cookie, userId } = await onboardedUser();
       const id = await start(userId);
-      const [toolStep] = noteReplies();
+      const [toolStep] = planReplies();
       fakeAnthropicApi.reply(toolStep, { kind: 'error', status: 400 });
 
       const response = await turn(cookie);
@@ -892,16 +896,16 @@ describe('Sessions (integration)', () => {
       fakeAnthropicApi.reply(textReply('Hello.'));
       await turn(cookie);
 
-      const [toolStep] = noteReplies();
+      const [toolStep] = planReplies();
       fakeAnthropicApi.reply(toolStep, declined);
 
       const response = await turn(cookie, {
-        message: { id: 'msg-note', text: 'Save my plan' },
+        message: { id: 'msg-plan', text: 'Save my plan' },
       });
 
       expect(response.text).not.toContain('"type":"error"');
       const messages = await findMessages(id);
-      expect(messages.map(({ uiId }) => uiId)).toContain('msg-note');
+      expect(messages.map(({ uiId }) => uiId)).toContain('msg-plan');
       expect(messages).toHaveLength(4);
       expect(await userMessageCount(id)).toBe(2);
       expect((await findSession(id))?.turnStartedAt).toBeNull();
@@ -993,10 +997,10 @@ describe('Sessions (integration)', () => {
           { timeout: 5_000, interval: 20 },
         );
 
-      it('stores none of a stopped reply, keeps a saved document and releases the lock', async () => {
+      it('stores none of a stopped reply, keeps a saved plan and releases the lock', async () => {
         const { cookie, userId } = await onboardedUser();
         const id = await start(userId);
-        const [toolStep] = noteReplies();
+        const [toolStep] = planReplies();
         // Held open after its first block until the test ends.
         const never = deferred();
         onTestFinished(() => never.resolve());
@@ -1029,8 +1033,8 @@ describe('Sessions (integration)', () => {
 
         expect(
           await getTestDatabase()
-            .collection('notes')
-            .countDocuments({ session: new Types.ObjectId(id) }),
+            .collection('meal-plans')
+            .countDocuments({ user: new Types.ObjectId(userId) }),
         ).toBe(1);
 
         // Retry answers the same message without counting it again.

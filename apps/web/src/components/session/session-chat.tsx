@@ -8,7 +8,7 @@ import type { SessionThreadContextValue } from './session.types'
 import { useFollowBottom } from './use-follow-bottom'
 import { useHoldScroll } from './use-hold-scroll'
 
-// The conversation beside any output: a scrolling thread above a docked footer, both in one reading column.
+// The conversation: a scrolling thread above a docked footer, both in one reading column.
 function SessionChat({ className, ...props }: ComponentProps<'section'>) {
   return (
     <section
@@ -42,7 +42,7 @@ function SessionThread({
           ref={scroller}
           data-slot="session-thread-viewport"
           onScroll={onScroll}
-          className={cn('flex flex-1 justify-center overflow-y-auto px-4 pt-17 pb-12 [overflow-anchor:none] md:px-7 md:pt-20', className)}
+          className={cn('flex flex-1 justify-center overflow-y-auto px-4 pt-3 pb-12 [overflow-anchor:none] md:px-7 md:pt-6', className)}
           {...props}
         >
           <div ref={content} className="flex h-fit w-full max-w-(--session-column) flex-col gap-5.5 md:gap-6">
@@ -71,30 +71,19 @@ function SessionThreadFollow({ resetKey }: { resetKey: string | undefined }) {
   return null
 }
 
-// Loads older messages, floating centred over the top of the thread.
+// Loads older messages, centred at the top of the thread.
 function SessionChatEarlier({ className, ...props }: Omit<ComponentProps<typeof Button>, 'children'>) {
   return (
     <Button
       data-slot="session-chat-earlier"
       variant="surface"
       size="sm"
-      className={cn('absolute top-3 left-1/2 z-10 -translate-x-1/2', className)}
+      className={cn('self-center', className)}
       {...props}
     >
       <CaretUpIcon data-icon="inline-start" aria-hidden="true" />
       Earlier
     </Button>
-  )
-}
-
-// Actions floating over the top right of the thread, such as opening the outputs.
-function SessionChatActions({ className, ...props }: ComponentProps<'div'>) {
-  return (
-    <div
-      data-slot="session-chat-actions"
-      className={cn('surface absolute top-3 right-4 z-10 flex h-11 items-center rounded-full px-1', className)}
-      {...props}
-    />
   )
 }
 
@@ -106,4 +95,4 @@ function SessionChatFooter({ className, children, ...props }: ComponentProps<'di
   )
 }
 
-export { SessionChat, SessionChatEarlier, SessionChatActions, SessionThread, SessionThreadFollow, SessionChatFooter }
+export { SessionChat, SessionChatEarlier, SessionThread, SessionThreadFollow, SessionChatFooter }

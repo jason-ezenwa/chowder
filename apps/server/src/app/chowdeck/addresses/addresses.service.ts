@@ -30,21 +30,15 @@ export class AddressesService {
     private readonly chowdeckService: ChowdeckService,
   ) {}
 
+  // Listing also forgets a default deleted on Chowdeck (see McpClientService).
   async list(userId: string): Promise<SavedAddress[]> {
-    const addresses = toSavedAddresses(
+    return toSavedAddresses(
       await this.mcpClientService.callTool(
         userId,
         CHOWDECK_TOOLS.savedAddresses,
         {},
       ),
     );
-
-    await this.chowdeckService.dropStaleDefault(
-      userId,
-      addresses.map(({ id }) => id),
-    );
-
-    return addresses;
   }
 
   // One session token per search, reused by the resolve that follows it.

@@ -1,7 +1,7 @@
 import type { ChowdeckConnectReason, Meal, SessionErrorCode, UsageCount } from '@chowder/contracts'
 import type { UIMessage } from 'ai'
 import type { ComposerStatus } from '@/components/session/session.types'
-import type { DocumentAnnouncement, SavedMealPlan } from '../sessions.types'
+import type { SavedMealPlan } from '../sessions.types'
 import type { CHAT_ERRORS } from './chat.constants'
 
 // The server's codes, plus `failed` for anything else.
@@ -20,11 +20,6 @@ export type ChatLocationState = { prefill?: string }
 
 // The composer's state, or `limit` when the month's messages are used up.
 export type SessionComposerState = Exclude<ComposerStatus, 'closed'> | 'limit'
-
-export type DocumentCardProps = {
-  activeDocumentId: string | null
-  onOpenDocument: (document: DocumentAnnouncement) => void
-}
 
 // The chat's conversation and what can be done to it, as the chat page draws it.
 export type SessionChatState = {

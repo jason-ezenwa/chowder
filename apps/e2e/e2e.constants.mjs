@@ -11,5 +11,8 @@ export const WEB_OUT_DIR = fileURLToPath(new URL('./.web-dist/', import.meta.url
 export const FAKE_APIS = fileURLToPath(new URL('./fake-apis.mjs', import.meta.url))
 export const OUTBOX_DIR = fileURLToPath(new URL('./.outbox/', import.meta.url))
 
-export const NOTE = { name: 'Dinner ideas', body: 'Lentil soup and a tray of roast vegetables.' }
-export const AGENT_REPLY = 'I saved your note.'
+export const PLAN = {
+  weekOf: '2026-12-14',
+  days: [{ day: 'mon', meal: { title: 'Jollof rice and chicken', restaurant: 'Mama Put Lekki', price: 450000, vendorId: 77, itemId: 9001 } }],
+}
+export const AGENT_REPLY = 'I saved your meal plan.'

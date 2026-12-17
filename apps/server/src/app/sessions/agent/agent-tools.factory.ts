@@ -1,6 +1,5 @@
 import { Injectable, Logger } from '@nestjs/common';
 import {
-  noteInputSchema,
   recommendMealsInputSchema,
   saveMealPlanInputSchema,
   showChowdeckConnectInputSchema,
@@ -9,7 +8,6 @@ import {
 import { tool, type ToolSet } from 'ai';
 import type { SessionContext } from '../../common/common.types';
 import { errorName } from '../../common/error-name';
-import { DocumentsService } from '../../documents/documents.service';
 import { MealPlansService } from '../../meal-plans/meal-plans.service';
 import { TOOL_FAILURE } from './agent.constants';
 
@@ -20,7 +18,6 @@ export class AgentToolsFactory {
   private readonly logger = new Logger(AgentToolsFactory.name);
 
   constructor(
-    private readonly documentsService: DocumentsService,
     private readonly mealPlansService: MealPlansService,
   ) {}
 
@@ -95,28 +92,6 @@ export class AgentToolsFactory {
               return { ok: true as const };
             },
           ),
-      }),
-      save_note: tool({
-        description:
-          'Saves a note beside the chat: a short name and a Markdown body. Every save is a new note.',
-        inputSchema: noteInputSchema,
-        metadata: {
-          icon: 'note',
-          active: 'Saving a note',
-          done: 'Saved a note',
-          failed: "Couldn't save the note",
-        } satisfies ToolDisplayMetadata,
-        execute: (input, { abortSignal }) =>
-          this.guarded(context, abortSignal, 'save_note', async () => {
-            const document = await this.documentsService.createNote(
-              context,
-              input,
-            );
-
-            this.logToolCall(context, 'save_note', true);
-
-            return { document };
-          }),
       }),
     };
   }

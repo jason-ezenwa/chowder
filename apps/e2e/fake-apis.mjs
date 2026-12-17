@@ -3,7 +3,7 @@ import { mkdirSync, writeFileSync } from 'node:fs'
 import { join } from 'node:path'
 import { http, HttpResponse } from 'msw'
 import { setupServer } from 'msw/node'
-import { AGENT_REPLY, NOTE, OUTBOX_DIR } from './e2e.constants.mjs'
+import { AGENT_REPLY, PLAN, OUTBOX_DIR } from './e2e.constants.mjs'
 
 const encoder = new TextEncoder()
 
@@ -42,7 +42,7 @@ const server = setupServer(
     const body = await request.json()
     return hasToolResult(body)
       ? stream({ type: 'text', text: AGENT_REPLY }, 'end_turn')
-      : stream({ type: 'tool_use', id: 'toolu_e2e', name: 'save_note', input: NOTE }, 'tool_use')
+      : stream({ type: 'tool_use', id: 'toolu_e2e', name: 'save_meal_plan', input: PLAN }, 'tool_use')
   }),
   http.post('https://api.resend.com/emails', async ({ request }) => {
     const email = await request.json()
