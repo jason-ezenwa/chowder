@@ -8,7 +8,7 @@ export const TOO_MANY_REQUESTS_STATUS = 429
 export const RATE_LIMITED_MESSAGE = 'Too many attempts. Try again in a few minutes.'
 
 export const PATHS = {
-  // Signed-in visitors are sent on to the chat.
+  // The landing page. Signed-in visitors see it too, with a way into the chat.
   landing: '/',
   // The Chat tab: the user's one chat.
   home: '/chat',

@@ -11,7 +11,6 @@ import {
   ListRowTitle,
   ListRowValue,
 } from '@/components/ui/list'
-import { WELCOME_POINTS } from '@/features/landing/landing.constants'
 import { dishRows, profileRows, settingRows } from '../design-system.constants'
 import { Section, Specimen } from './section.tsx'
 
@@ -72,20 +71,6 @@ export function ListSection() {
               Chowder always asks you to confirm before it orders. That can’t be turned off.
             </p>
           </div>
-        </Specimen>
-        <Specimen label="Points: the bare icon in brand blue, as on the welcome">
-          <List>
-            {WELCOME_POINTS.map(({ label, icon: Icon }) => (
-              <ListRow key={label}>
-                <ListRowIcon variant="brand">
-                  <Icon weight="fill" />
-                </ListRowIcon>
-                <ListRowContent>
-                  <ListRowTitle className="text-reading">{label}</ListRowTitle>
-                </ListRowContent>
-              </ListRow>
-            ))}
-          </List>
         </Specimen>
         <Specimen label='Dishes: a 56px thumb, or the bowl on tone="orange" when there is no photo, and the price in full ink'>
           <List>
