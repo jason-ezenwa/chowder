@@ -3,12 +3,13 @@ import { Link } from 'react-router'
 import { Mark } from '@/components/brand/mark'
 import { Button } from '@/components/ui/button'
 import { PATHS } from '@/lib/auth/auth.constants'
+import type { LandingHeroProps } from '../landing.types'
 import { DishOrbit } from './dish-orbit'
 import { LandingCtas } from './landing-ctas'
 import { RollingHeadline } from './rolling-headline'
 
 // The blue first screen: the orbit of dishes, the headline, and the way in. Side by side on a wide screen.
-export function LandingHero({ signedIn }: { signedIn: boolean }) {
+export function LandingHero({ signedIn }: LandingHeroProps) {
   return (
     <div className="overflow-x-clip bg-brand text-brand-foreground">
       <div className="mx-auto flex min-h-svh max-w-6xl flex-col pb-[max(1.5rem,env(safe-area-inset-bottom))]">

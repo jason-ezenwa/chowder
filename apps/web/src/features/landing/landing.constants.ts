@@ -64,3 +64,5 @@ export const CONFIRM_LINES = [
 ] as const
 
 export const CONFIRM_TOTAL = '₦6,300'
+
+export const SIGNED_IN_QUERY_KEY = ['landing', 'signed-in'] as const
