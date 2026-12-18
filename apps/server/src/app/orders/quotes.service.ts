@@ -350,7 +350,7 @@ export class QuotesService {
   // confirm never ran; still placing means it may have gone through.
   async outcome(context: SessionContext, id: string): Promise<PlaceOrderResult> {
     const quote = await this.find(context.userId, id).catch(() => null);
-    if (!quote || quote.status === 'open') return { status: 'not-placed' };
+    if (!quote || quote.status === 'open') return { status: 'not-placed', reason: null };
 
     return this.closedResult(quote);
   }
@@ -362,7 +362,7 @@ export class QuotesService {
       if (order) return { ...toPlacedResult(order), paid: null };
     }
 
-    return quote.status === 'failed' ? { status: 'not-placed' } : { status: 'unknown' };
+    return quote.status === 'failed' ? { status: 'not-placed', reason: null } : { status: 'unknown' };
   }
 
 

@@ -428,7 +428,7 @@ export class AgentService {
         const result =
           typeof quoteId === 'string'
             ? await this.quotesService.outcome(context, quoteId)
-            : ({ status: 'not-placed' } as const);
+            : ({ status: 'not-placed', reason: null } as const);
 
         return {
           ...part,

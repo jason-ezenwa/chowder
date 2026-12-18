@@ -168,7 +168,7 @@ export type PlaceOrderResult =
   // Chowdeck's own reason, as it gave one: a locked or declined card.
   | { status: "card-refused"; reason: string | null }
   // Chowdeck refused the order; its reason when it gave one.
-  | { status: "not-placed"; reason?: string | null }
+  | { status: "not-placed"; reason: string | null }
   | { status: "expired" }
   | { status: "unknown" };
 
