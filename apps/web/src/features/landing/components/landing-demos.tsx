@@ -1,15 +1,14 @@
 import { MopedIcon } from '@phosphor-icons/react/dist/csr/Moped'
 import { StorefrontIcon } from '@phosphor-icons/react/dist/csr/Storefront'
-import { ChowdeckMark } from '@/features/chowdeck/components/chowdeck-mark'
 import { Mark } from '@/components/brand/mark'
 import { buttonVariants } from '@/components/ui/button'
 import { IconTile } from '@/components/ui/icon-tile'
 import { List, ListRow, ListRowContent, ListRowDescription, ListRowIcon, ListRowTitle, ListRowValue } from '@/components/ui/list'
+import { ChowdeckMark } from '@/features/chowdeck/components/chowdeck-mark'
 import { cn } from '@/lib/utils'
 import { ASKS, CONFIRM_DISH, CONFIRM_LINES, CONFIRM_TOTAL, DISHES, PICKS, WEEK } from '../landing.constants'
 
-// The panels under each heading: pictures of the app, not controls.
-
+// The panels under each heading are pictures of the app, not controls. This one: things you can ask.
 export function AskChips() {
   return (
     <ul className="flex flex-wrap gap-2">
