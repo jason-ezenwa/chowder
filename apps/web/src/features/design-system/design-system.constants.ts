@@ -44,7 +44,7 @@ export const iconSizes = ['icon-sm', 'icon', 'icon-touch', 'icon-lg'] as const
 
 // The Frost Sky palette, each with the one job it does.
 export const palette = [
-  { name: 'Ground', value: '#FDFEFF', role: 'Every screen, flat', swatch: 'bg-background border border-border' },
+  { name: 'Ground', value: '#FFFFFF', role: 'Every screen, flat', swatch: 'bg-background border border-border' },
   { name: 'Surface', value: '#FFFFFF', role: 'Cards, sheets, composer, back button, pills and fields, on a 0.5px Line', swatch: 'surface' },
   { name: 'Fill', value: '#E3ECF5', role: 'Selected tab, icon tiles, avatars', swatch: 'bg-fill' },
   { name: 'Brand tint', value: '#E3F3FC', role: 'Selected chips, segments and nav tab, ink #085A91', swatch: 'bg-brand-tint' },
