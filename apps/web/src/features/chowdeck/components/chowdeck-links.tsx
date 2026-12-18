@@ -7,6 +7,7 @@ import {
   ListRowCaret,
   ListRowContent,
   ListRowDescription,
+  ListRowDescriptionSkeleton,
   ListRowIcon,
   ListRowTitle,
 } from '@/components/ui/list'
@@ -16,7 +17,7 @@ import { useConnection } from '../hooks/use-connection'
 
 // The profile hub's group for Chowdeck: the connection, then where food goes.
 export function ChowdeckLinks() {
-  const { data: connection } = useConnection()
+  const { data: connection, isPending } = useConnection()
 
   const addressHint =
     connection?.status === 'connected' ? NO_DEFAULT_ADDRESS_HINTS.connected : NO_DEFAULT_ADDRESS_HINTS.disconnected
@@ -32,6 +33,8 @@ export function ChowdeckLinks() {
             <ListRowTitle>Connected apps</ListRowTitle>
             {connection ? (
               <ListRowDescription>Chowdeck · {CONNECTION_STATUS_LABELS[connection.status]}</ListRowDescription>
+            ) : isPending ? (
+              <ListRowDescriptionSkeleton />
             ) : null}
           </ListRowContent>
           <ListRowCaret />
@@ -46,6 +49,8 @@ export function ChowdeckLinks() {
             <ListRowTitle>Delivery addresses</ListRowTitle>
             {connection ? (
               <ListRowDescription>{connection.defaultAddress?.label ?? addressHint}</ListRowDescription>
+            ) : isPending ? (
+              <ListRowDescriptionSkeleton />
             ) : null}
           </ListRowContent>
           <ListRowCaret />

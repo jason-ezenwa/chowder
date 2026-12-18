@@ -2,6 +2,7 @@ import * as React from "react"
 import { CaretRightIcon } from "@phosphor-icons/react/dist/csr/CaretRight"
 import { Slot } from "radix-ui"
 import { cn } from "@/lib/utils"
+import { Skeleton } from "./skeleton"
 import { iconToneVariants, type IconTone } from "./icon-tile"
 
 // A surface card of rows split by hairlines, such as the groups on the profile. Figures inside are tabular.
@@ -74,6 +75,15 @@ function ListRowTitle({ className, ...props }: React.ComponentProps<"span">) {
   return <span data-slot="list-row-title" className={cn("text-reading-strong", className)} {...props} />
 }
 
+// Holds the description's line while it loads, so the row doesn't grow when the text arrives.
+function ListRowDescriptionSkeleton({ className }: { className?: string }) {
+  return (
+    <span data-slot="list-row-description-skeleton" aria-hidden="true" className="flex h-5 items-center">
+      <Skeleton className={cn("h-3.5 w-32", className)} />
+    </span>
+  )
+}
+
 function ListRowDescription({ className, ...props }: React.ComponentProps<"span">) {
   return (
     <span
@@ -109,4 +119,4 @@ function ListRowCaret({ className }: { className?: string }) {
   return <CaretRightIcon aria-hidden="true" className={cn("size-[18px] shrink-0 text-icon", className)} />
 }
 
-export { List, ListRow, ListRowIcon, ListRowContent, ListRowTitle, ListRowDescription, ListRowValue, ListRowCaret }
+export { List, ListRow, ListRowIcon, ListRowContent, ListRowTitle, ListRowDescription, ListRowDescriptionSkeleton, ListRowValue, ListRowCaret }

@@ -8,6 +8,7 @@ import {
   ListRowCaret,
   ListRowContent,
   ListRowDescription,
+  ListRowDescriptionSkeleton,
   ListRowIcon,
   ListRowTitle,
 } from '@/components/ui/list'
@@ -21,8 +22,8 @@ import { useProfile } from '../hooks/use-profile'
 
 // The rows under the profile header: the meal plan and Preferences, each summed up in a line, Chowdeck, then sign out.
 export function ProfileLinks() {
-  const { data: profile } = useProfile()
-  const { data: mealPlan } = useCurrentMealPlan()
+  const { data: profile, isPending: profilePending } = useProfile()
+  const { data: mealPlan, isPending: mealPlanPending } = useCurrentMealPlan()
   const signOut = useSignOut()
 
   return (
@@ -35,7 +36,11 @@ export function ProfileLinks() {
             </ListRowIcon>
             <ListRowContent>
               <ListRowTitle>Meal plan</ListRowTitle>
-              {mealPlan ? <ListRowDescription>{mealPlanSummary(mealPlan.plan)}</ListRowDescription> : null}
+              {mealPlan ? (
+                <ListRowDescription>{mealPlanSummary(mealPlan.plan)}</ListRowDescription>
+              ) : mealPlanPending ? (
+                <ListRowDescriptionSkeleton />
+              ) : null}
             </ListRowContent>
             <ListRowCaret />
           </Link>
@@ -47,7 +52,11 @@ export function ProfileLinks() {
             </ListRowIcon>
             <ListRowContent>
               <ListRowTitle>Preferences</ListRowTitle>
-              {profile ? <ListRowDescription>{tastesSummary(profile)}</ListRowDescription> : null}
+              {profile ? (
+                <ListRowDescription>{tastesSummary(profile)}</ListRowDescription>
+              ) : profilePending ? (
+                <ListRowDescriptionSkeleton />
+              ) : null}
             </ListRowContent>
             <ListRowCaret />
           </Link>
