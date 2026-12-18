@@ -4,7 +4,7 @@ import type { LandingSectionProps } from '../landing.types'
 export function LandingSection({ title, children }: LandingSectionProps) {
   return (
     <section className="flex flex-col gap-5">
-      <h2 className="text-title">{title}</h2>
+      <h2 className="text-hero-section">{title}</h2>
       <div className="rounded-2xl bg-accent-blue-tint/50 p-5">{children}</div>
     </section>
   )

@@ -129,9 +129,9 @@ export function TrackPreview() {
 export function ConnectPreview() {
   return (
     <div className="flex items-center justify-center gap-4 py-4">
-      <Mark size="lg" className="size-18 rounded-[22px] [&>svg]:size-9" />
-      <LinkIcon aria-hidden="true" className="size-6 text-muted-foreground" />
-      <ChowdeckMark size="lg" className="size-18 text-headline" />
+      <Mark size="md" />
+      <LinkIcon aria-hidden="true" className="size-5 text-muted-foreground" />
+      <ChowdeckMark size="md" />
       <span className="sr-only">Chowder connects to Chowdeck</span>
     </div>
   )
