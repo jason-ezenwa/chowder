@@ -48,7 +48,7 @@ export function ChowdeckLinks() {
           <ListRowContent>
             <ListRowTitle>Delivery addresses</ListRowTitle>
             {connection ? (
-              <ListRowDescription>{connection.defaultAddress?.label ?? addressHint}</ListRowDescription>
+              <ListRowDescription className="line-clamp-2">{connection.defaultAddress?.label ?? addressHint}</ListRowDescription>
             ) : isPending ? (
               <ListRowDescriptionSkeleton />
             ) : null}
