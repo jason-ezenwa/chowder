@@ -57,8 +57,10 @@ export const WEEK: readonly WeekPick[] = [
 
 // The order the confirm card shows: one dish, its fee and the total.
 export const CONFIRM_DISH = { ...DISHES['jollof-grill'], photo: jollofGrillWidePhoto }
+
 export const CONFIRM_LINES = [
   { label: 'Subtotal', value: '₦5,500' },
   { label: 'Delivery', value: '₦800' },
 ] as const
+
 export const CONFIRM_TOTAL = '₦6,300'

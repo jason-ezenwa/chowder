@@ -33,6 +33,7 @@ export function PicksList() {
     <List>
       {PICKS.map((key) => {
         const dish = DISHES[key]
+
         return (
           <ListRow key={key}>
             <ListRowIcon variant="thumb">
