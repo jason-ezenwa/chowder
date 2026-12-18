@@ -627,4 +627,8 @@
   body {
     @apply bg-background text-ui text-foreground antialiased;
   }
+  html[data-chrome='mist'],
+  html[data-chrome='mist'] body {
+    @apply bg-mist;
+  }
 }
