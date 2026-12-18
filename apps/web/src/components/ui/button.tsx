@@ -26,8 +26,8 @@ const buttonVariants = cva(
         brand: "bg-brand-tint text-brand-ink hover:bg-brand-tint/80",
         // White on a hairline: icon buttons in the top bar and over content.
         surface: "surface text-foreground hover:bg-secondary-hover",
-        // A surface pill that offers something to say, such as the chat's suggestions. Its icon is muted.
-        suggestion: "surface text-reading text-foreground hover:bg-secondary-hover [&_svg]:text-muted-foreground",
+        // A surface pill that offers something to say, such as the chat's suggestions. A bare icon is muted; one in an IconTile keeps its tone.
+        suggestion: "surface text-reading text-foreground hover:bg-secondary-hover [&>svg]:text-muted-foreground",
       },
       size: {
         default:
@@ -39,6 +39,8 @@ const buttonVariants = cva(
         xl: "h-control-lg gap-2 px-7 text-button-lg",
         // 48px, roomier than the default: a suggestion pill.
         pill: "h-12 gap-2.5 px-5",
+        // A suggestion pill led by its icon in a 32px tint circle, which sits 8px from the left edge.
+        "pill-icon": "h-12 gap-2.5 pr-5 pl-2",
         icon: "size-control",
         "icon-sm": "size-control-sm [&_svg:not([class*='size-'])]:size-4",
         "icon-lg": "size-control-lg [&_svg:not([class*='size-'])]:size-[22px]",

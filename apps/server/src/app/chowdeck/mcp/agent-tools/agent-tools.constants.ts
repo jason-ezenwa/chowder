@@ -24,8 +24,22 @@ const RESTAURANTS_ONLY = {
   note: 'Chowder only searches restaurants, so vendor_type is always restaurant.',
 };
 
-// The only Chowdeck tools the model ever gets, all read-only. Cart, checkout
-// and order tools stay out: later, the app confirms a checkout itself.
+const BUILDING_CART: ToolDisplayMetadata = {
+  icon: 'basket',
+  active: 'Building your cart',
+  done: 'Built your cart',
+  failed: "Couldn't build your cart",
+};
+
+const CHECKING_ORDER: ToolDisplayMetadata = {
+  icon: 'receipt',
+  active: 'Checking your order',
+  done: 'Checked your order',
+  failed: "Couldn't check your order",
+};
+
+// The only Chowdeck tools the model gets: reads, vouchers held and the cart. Checkout goes
+// through quote_order and place_order, so the model never holds a token or pays.
 export const ALLOWED_CHOWDECK_TOOLS: Record<string, AllowedChowdeckTool> = {
   get_saved_addresses: {
     trim: 'addresses',
@@ -64,6 +78,33 @@ export const ALLOWED_CHOWDECK_TOOLS: Record<string, AllowedChowdeckTool> = {
     trim: 'menu',
     metadata: READING_MENU,
   },
+  create_cart: { trim: 'cart', metadata: BUILDING_CART },
+  update_cart: {
+    trim: 'cart',
+    note: 'A quantity of 0 removes the item.',
+    metadata: BUILDING_CART,
+  },
+  get_cart: {
+    trim: 'cart',
+    metadata: {
+      icon: 'basket',
+      active: 'Checking your cart',
+      done: 'Checked your cart',
+      failed: "Couldn't check your cart",
+    },
+  },
+  get_voucher_balances: {
+    trim: 'vouchers',
+    note: "Use a returned code as quote_order's voucher_code. Chowder can't claim new vouchers.",
+    metadata: {
+      icon: 'receipt',
+      active: 'Checking your vouchers',
+      done: 'Checked your vouchers',
+      failed: "Couldn't check your vouchers",
+    },
+  },
+  get_order_status: { trim: 'order', metadata: CHECKING_ORDER },
+  get_order_timeline: { trim: 'order', metadata: CHECKING_ORDER },
 };
 
 // What a Chowdeck tool is described as while Chowdeck can't be reached.

@@ -558,18 +558,27 @@ describe('Sessions (integration)', () => {
 
       // Chowdeck's tools are offered even before connecting; they say so when called.
       expect(sent.tools?.map(({ name }) => name).sort()).toEqual([
+        'create_cart',
+        'get_cart',
+        'get_order_status',
+        'get_order_timeline',
         'get_restaurant_menu',
         'get_saved_addresses',
         'get_vendor_catalog',
+        'get_voucher_balances',
+        'place_order',
+        'quote_order',
         'recommend_meals',
         'save_meal_plan',
         'search_products',
         'search_restaurants',
         'search_vendors',
         'show_chowdeck_connect',
+        'update_cart',
       ]);
 
-      expect(sent.tool_choice).toEqual({ type: 'auto' });
+      // One call per step, so two orders come as two cards in turn.
+      expect(sent.tool_choice).toEqual({ type: 'auto', disable_parallel_tool_use: true });
 
       expect(sent.context_management?.edits).toEqual([
         expect.objectContaining({

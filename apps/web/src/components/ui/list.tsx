@@ -2,6 +2,7 @@ import * as React from "react"
 import { CaretRightIcon } from "@phosphor-icons/react/dist/csr/CaretRight"
 import { Slot } from "radix-ui"
 import { cn } from "@/lib/utils"
+import { iconToneVariants, type IconTone } from "./icon-tile"
 
 // A surface card of rows split by hairlines, such as the groups on the profile. Figures inside are tabular.
 function List({ className, ...props }: React.ComponentProps<"div">) {
@@ -35,24 +36,29 @@ function ListRow({
   )
 }
 
-// The 40px tile on the neutral fill that holds a row's icon. brand: the bare icon in brand blue,
-// as on the welcome. thumb: a 56px photo, or its stand-in icon on the fill, as in a recommendation.
+// A row's icon: a 40px tile, the bare brand-blue icon (brand), or a 56px photo or its stand-in (thumb).
+// tone: an icon accent on its tint in place of the neutral fill.
 function ListRowIcon({
   className,
   variant = "tile",
+  tone,
   ...props
-}: React.ComponentProps<"span"> & { variant?: "tile" | "brand" | "thumb" }) {
+}: React.ComponentProps<"span"> & { variant?: "tile" | "brand" | "thumb"; tone?: IconTone }) {
   return (
     <span
       data-slot="list-row-icon"
       data-variant={variant}
+      data-tone={tone}
       aria-hidden="true"
       className={cn(
         "flex shrink-0 items-center justify-center [&_svg:not([class*='size-'])]:size-5",
-        variant === "tile" && "size-10 rounded-icon-tile bg-fill text-foreground",
+        variant === "tile" && cn("size-10 rounded-icon-tile", iconToneVariants({ tone })),
         variant === "brand" && "text-primary [&_svg:not([class*='size-'])]:size-[22px]",
         variant === "thumb" &&
-          "size-14 overflow-hidden rounded-icon-tile bg-fill text-icon [&_img]:size-full [&_img]:object-cover [&_svg:not([class*='size-'])]:size-6",
+          cn(
+            "size-14 overflow-hidden rounded-icon-tile [&_img]:size-full [&_img]:object-cover [&_svg:not([class*='size-'])]:size-6",
+            tone ? iconToneVariants({ tone }) : "bg-fill text-icon"
+          ),
         className
       )}
       {...props}

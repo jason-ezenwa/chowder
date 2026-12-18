@@ -1,0 +1,87 @@
+{
+  "status": "success",
+  "message": "Successfully retrieved order timeline",
+  "code": 200,
+  "data": [
+    {
+      "heading": "Order Received",
+      "description": "Waiting for vendor to confirm your order",
+      "level": "received",
+      "action": "MADE_PAYMENT",
+      "eta": 2,
+      "time": "2026-12-18T16:11:22.000Z"
+    },
+    {
+      "heading": "Preparing your order",
+      "description": "Your order will be ready in 13 minutes",
+      "level": "preparing",
+      "action": "VENDOR_ACCEPTED_ORDER",
+      "eta": 13,
+      "time": "2026-12-18T16:13:00.000Z"
+    },
+    {
+      "heading": "Rider accepted order",
+      "description": "Your order has been assigned to a rider",
+      "level": "accepted_by_driver",
+      "action": "DRIVER_ACCEPTED_ORDER",
+      "eta": 9,
+      "time": "2026-12-18T16:13:11.000Z"
+    },
+    {
+      "heading": "Looking for a new rider",
+      "description": "We will assign your order to a new rider shortly",
+      "level": "awaiting_pickup",
+      "action": "DRIVER_REJECTED_ORDER",
+      "eta": 0,
+      "time": "2026-12-18T16:13:40.000Z"
+    },
+    {
+      "heading": "Rider accepted order",
+      "description": "Your order has been assigned to a rider",
+      "level": "accepted_by_driver",
+      "action": "DRIVER_ACCEPTED_ORDER",
+      "eta": 9,
+      "time": "2026-12-18T16:17:11.000Z"
+    },
+    {
+      "heading": "Order ready",
+      "description": "Your order is ready for pickup",
+      "level": "awaiting_pickup",
+      "action": "AWAITING_PICKUP",
+      "eta": 0,
+      "time": "2026-12-18T16:27:31.000Z"
+    },
+    {
+      "heading": "Rider at the vendor",
+      "description": "Rider is waiting to pick up your order",
+      "level": "awaiting_pickup",
+      "action": "DRIVER_ARRIVED_AT_RESTAURANT",
+      "eta": 10,
+      "time": "2026-12-18T16:28:46.000Z"
+    },
+    {
+      "heading": "Rider picked up order",
+      "description": "Your order is on its way",
+      "level": "in_transit",
+      "action": "DRIVER_PICKED_ORDER",
+      "eta": 19,
+      "time": "2026-12-18T16:29:41.000Z"
+    },
+    {
+      "heading": "Order arrived",
+      "description": "Your driver is around to deliver your order",
+      "level": "arrived",
+      "action": "DRIVER_ARRIVED_AT_CUSTOMER_LOCATION",
+      "eta": 2,
+      "time": "2026-12-18T16:48:21.000Z"
+    },
+    {
+      "heading": "Order delivered",
+      "description": "Your order has been delivered",
+      "level": "success",
+      "action": "ORDER_COMPLETED",
+      "eta": 0,
+      "time": "2026-12-18T16:49:03.000Z"
+    }
+  ]
+}

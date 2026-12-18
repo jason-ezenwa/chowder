@@ -1,5 +1,7 @@
+import { HouseIcon } from '@phosphor-icons/react/dist/csr/House'
+import { IconTile } from '@/components/ui/icon-tile'
 import { cn } from '@/lib/utils'
-import { palette, semanticTokens } from '../design-system.constants'
+import { iconAccents, palette, semanticTokens } from '../design-system.constants'
 import { Section, Specimen } from './section.tsx'
 
 export function ColorSection() {
@@ -26,6 +28,31 @@ export function ColorSection() {
                 {token.name}
               </div>
             ))}
+          </div>
+        </Specimen>
+        <Specimen label='Icon accents: IconTile tone, 32px in a pill (size="sm"), 36px beside a title, 40px in a timeline (size="lg"); outline for a step not reached'>
+          <div className="grid grid-cols-1 gap-4 sm:grid-cols-2 lg:grid-cols-3">
+            {iconAccents.map(({ tone, icon: Icon, value, role }) => (
+              <div key={tone} className="flex items-start gap-3">
+                <IconTile tone={tone}>
+                  <Icon />
+                </IconTile>
+                <span className="flex flex-col">
+                  <span className="text-ui-strong">{`accent-${tone}`}</span>
+                  <span className="text-label text-muted-foreground">{value}</span>
+                  <span className="text-small text-muted-foreground">{role}</span>
+                </span>
+              </div>
+            ))}
+            <div className="flex items-start gap-3">
+              <IconTile outline>
+                <HouseIcon />
+              </IconTile>
+              <span className="flex flex-col">
+                <span className="text-ui-strong">outline</span>
+                <span className="text-small text-muted-foreground">A step not reached yet</span>
+              </span>
+            </div>
           </div>
         </Specimen>
       </div>

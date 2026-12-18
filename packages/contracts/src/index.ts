@@ -2,6 +2,7 @@ export * from "./app-config.js";
 export * from "./chowdeck.js";
 export * from "./is-one-of.js";
 export * from "./meals.js";
+export * from "./orders.js";
 export * from "./profile.js";
 export * from "./required-text.js";
 export * from "./sessions.js";

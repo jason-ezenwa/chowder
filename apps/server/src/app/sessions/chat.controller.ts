@@ -1,4 +1,5 @@
 import {
+  BadRequestException,
   Body,
   Controller,
   Get,
@@ -48,7 +49,13 @@ export class ChatController {
     @Body() dto: RunTurnDto,
     @Res() response: Response,
   ): Promise<void> {
-    const turn = await this.sessionsService.claimTurn(user.id, dto.message);
+    if (dto.approval && dto.message) {
+      throw new BadRequestException('Send a message or an answer, not both');
+    }
+
+    const turn = dto.approval
+      ? await this.sessionsService.claimApprovalTurn(user.id, dto.approval)
+      : await this.sessionsService.claimTurn(user.id, dto.message);
     await this.agentService.runTurn(turn, response);
   }
 

@@ -5,6 +5,7 @@ import { ThrottlerModule } from '@nestjs/throttler';
 import { AuthModule } from '@thallesp/nestjs-better-auth';
 import { ChowdeckModule } from './app/chowdeck/chowdeck.module';
 import { MealPlansModule } from './app/meal-plans/meal-plans.module';
+import { OrdersModule } from './app/orders/orders.module';
 import { ProfileModule } from './app/profile/profile.module';
 import { SessionsModule } from './app/sessions/sessions.module';
 import { StorageModule } from './app/storage/storage.module';
@@ -27,6 +28,7 @@ import { DATABASE_NAME, getMongoUri } from './lib/database';
     SessionsModule,
     ChowdeckModule,
     MealPlansModule,
+    OrdersModule,
   ],
   controllers: [AppController],
   providers: [AuthIndexesProvider],

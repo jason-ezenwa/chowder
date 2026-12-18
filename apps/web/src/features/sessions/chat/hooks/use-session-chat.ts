@@ -7,13 +7,19 @@ import {
   type UsageCount,
 } from '@chowder/contracts'
 import { useMutation, useQueryClient } from '@tanstack/react-query'
-import { APICallError, DefaultChatTransport, type UIMessage } from 'ai'
+import {
+  APICallError,
+  DefaultChatTransport,
+  isToolUIPart,
+  lastAssistantMessageIsCompleteWithApprovalResponses,
+  type UIMessage,
+} from 'ai'
 import { useEffect, useMemo, useRef, useState } from 'react'
 import { toast } from 'sonner'
 import { asUIMessages, messageBlocks, messageText, withLatestPage } from '../../session-parts'
 import { chatQueryOptions, fetchEarlierMessages, stopTurn } from '../../sessions-api'
 import { SESSION_QUERY_KEYS, TURNS_URL } from '../../sessions.constants'
-import { EARLIER_FAILED, REFUSED_TURN_CODES } from '../chat.constants'
+import { CONFIRM_FAILED, EARLIER_FAILED, REFUSED_TURN_CODES } from '../chat.constants'
 import type { ChatErrorCode, EarlierPages, SessionChatState, TurnErrorCode, UnsentDraft } from '../chat.types'
 
 // The parsed body of a refused request, if it has one.
@@ -52,7 +58,26 @@ function visibleError(code: TurnErrorCode | null, working: boolean): ChatErrorCo
   return code === 'failed' ? code : null
 }
 
-// The server keeps the history, so a turn sends only the new message, or
+// The answer the latest reply carries for its pending call, once the user gave it.
+function approvalAnswer(message: UIMessage): { id: string; approved: boolean } | null {
+  for (const part of message.parts) {
+    if (isToolUIPart(part) && part.state === 'approval-responded') return { id: part.approval.id, approved: part.approval.approved }
+  }
+
+  return null
+}
+
+// The reply with each answered call that hasn't run waiting on the user again.
+function reopenApprovals(message: UIMessage): UIMessage {
+  return {
+    ...message,
+    parts: message.parts.map((part) =>
+      isToolUIPart(part) && part.state === 'approval-responded' ? { ...part, state: 'approval-requested' as const, approval: { id: part.approval.id } } : part,
+    ),
+  }
+}
+
+// The server keeps the history, so a turn sends only the new message, the answer to the order card, or
 // nothing when it should answer the stored unanswered one.
 function createTransport() {
   return new DefaultChatTransport<UIMessage>({
@@ -61,6 +86,12 @@ function createTransport() {
     prepareSendMessagesRequest: ({ messages, trigger }) => {
       const last = messages.at(-1)
       if (trigger === 'regenerate-message' || !last) return { body: {} }
+
+      if (last.role === 'assistant') {
+        const approval = approvalAnswer(last)
+        return { body: approval ? { approval } : {} }
+      }
+
       return { body: { message: { id: last.id, text: messageText(last) } } }
     },
   })
@@ -90,6 +121,8 @@ export function useSessionChat(stored: ChatResponse, fresh: boolean): SessionCha
     const created: Chat<UIMessage> = new Chat<UIMessage>({
       messages: asUIMessages(stored.messages),
       transport: createTransport(),
+      // Confirming an order carries the reply on, so the agent says how it went.
+      sendAutomaticallyWhen: lastAssistantMessageIsCompleteWithApprovalResponses,
       // The reply is saved by the time the stream ends, so the chat and its usage are current.
       onFinish: () => void refreshChat(),
       // A refused turn never stored the message, so it goes back to the composer.
@@ -106,6 +139,16 @@ export function useSessionChat(stored: ChatResponse, fresh: boolean): SessionCha
         }
 
         const last = created.messages.at(-1)
+
+        // A Confirm the server didn't take puts the card back, to tap again; the server's copy wins once it loads.
+        if (last?.role === 'assistant' && approvalAnswer(last)) {
+          created.messages = [...created.messages.slice(0, -1), reopenApprovals(last)]
+          setTimeout(() => created.clearError(), 0)
+          toast.error(CONFIRM_FAILED)
+          void refreshChat()
+          return
+        }
+
         const refused = code && REFUSED_TURN_CODES.has(code) && last?.role === 'user'
 
         if (!refused) {
@@ -129,7 +172,7 @@ export function useSessionChat(stored: ChatResponse, fresh: boolean): SessionCha
   const chat = useChat<UIMessage>({ chat: instance, throttle: 32 })
 
   const idle = (chat.status === 'ready' || chat.status === 'error') && stopState !== 'stopping'
-  const { messages, regenerate, setMessages, clearError } = chat
+  const { messages, regenerate, setMessages, clearError, addToolApprovalResponse } = chat
   const canStart = stored.status === 'ready'
 
   // Takes the latest page once it has caught up with the chat, so an idle chat never loses a reply it
@@ -200,6 +243,10 @@ export function useSessionChat(stored: ChatResponse, fresh: boolean): SessionCha
     retry: () => {
       setStopState(null)
       void regenerate()
+    },
+    confirmOrder: (approvalId: string) => {
+      setStopState(null)
+      void addToolApprovalResponse({ id: approvalId, approved: true })
     },
     // Only once the reply streams: by then the server has stored the message and can stop its turn.
     canStop: chat.status === 'streaming' && stopState === null,

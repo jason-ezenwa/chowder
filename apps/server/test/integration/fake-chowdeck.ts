@@ -1,6 +1,17 @@
 import { createHash, randomUUID } from 'node:crypto';
 import { delay, http, HttpResponse, type HttpHandler } from 'msw';
 import { SPIKE } from '../fixtures/chowdeck/agent-results';
+import {
+  CART,
+  CART_CREATED,
+  CART_UPDATED,
+  CHECKOUT_PAID,
+  CONFIRMED,
+  orderStatus,
+  PAYMENT_OPTIONS,
+  preparedCheckout,
+  TIMELINE,
+} from '../fixtures/chowdeck/orders';
 
 export const CHOWDECK_ORIGIN = 'https://mcp.chowdeck.test';
 export const CHOWDECK_MCP_URL = `${CHOWDECK_ORIGIN}/mcp`;
@@ -60,7 +71,12 @@ export const SAVED_ADDRESSES = [
   },
 ];
 
-function json(value: unknown): ToolResult {
+// A refusal as Chowdeck sends one: isError, with its failed result as text.
+export function refused(value: unknown): ToolResult {
+  return { isError: true, content: [{ type: 'text', text: JSON.stringify(value) }] };
+}
+
+export function json(value: unknown): ToolResult {
   return {
     content: [{ type: 'text', text: JSON.stringify(value) }],
     structuredContent: value,
@@ -258,10 +274,17 @@ export class FakeChowdeck {
       search_products: () => json(SPIKE.searchProducts),
       get_restaurant_menu: () => json(SPIKE.restaurantMenu),
       get_vendor_catalog: () => json(SPIKE.vendorCatalog),
+      create_cart: () => json(CART_CREATED),
+      update_cart: () => json(CART_UPDATED),
+      get_cart: () => json(CART),
+      get_payment_options: () => json(PAYMENT_OPTIONS),
+      prepare_checkout: (args) => json(preparedCheckout(args)),
+      confirm_checkout: () => json(CONFIRMED),
+      get_checkout_status: () => json(CHECKOUT_PAID),
+      get_order_status: () => json(orderStatus('preparing')),
+      get_order_timeline: () => json(TIMELINE),
       // Never offered to the model.
       add_to_cart: () => json({ status: 'success' }),
-      prepare_checkout: () => json({ status: 'success' }),
-      confirm_checkout: () => json({ status: 'success' }),
     };
   }
 

@@ -5,12 +5,12 @@ import { List, ListRow, ListRowContent, ListRowDescription, ListRowIcon, ListRow
 import { formatKobo } from '@/lib/format-kobo'
 import type { MealThumbProps, RecommendationCardProps } from '../chat.types'
 
-// The dish's photo when Chowdeck serves it, else the grey bowl, as also when the photo fails to load.
+// The dish's photo when Chowdeck serves it, else the orange bowl, as also when the photo fails to load.
 function MealThumb({ image }: MealThumbProps) {
   const [failed, setFailed] = useState(false)
 
   return (
-    <ListRowIcon variant="thumb">
+    <ListRowIcon variant="thumb" tone="orange">
       {image && isChowdeckImage(image) && !failed ? (
         <img src={image} alt="" loading="lazy" onError={() => setFailed(true)} />
       ) : (

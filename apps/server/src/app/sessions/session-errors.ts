@@ -47,3 +47,11 @@ export function monthlyMessageLimitError({
     HttpStatus.TOO_MANY_REQUESTS,
   );
 }
+
+export function noPendingApprovalError(): HttpException {
+  return sessionError(
+    HttpStatus.CONFLICT,
+    'no-pending-approval',
+    'That confirmation is no longer waiting',
+  );
+}

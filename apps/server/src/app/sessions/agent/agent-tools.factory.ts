@@ -1,5 +1,7 @@
 import { Injectable, Logger } from '@nestjs/common';
 import {
+  placeOrderInputSchema,
+  quoteOrderInputSchema,
   recommendMealsInputSchema,
   saveMealPlanInputSchema,
   showChowdeckConnectInputSchema,
@@ -9,7 +11,9 @@ import { tool, type ToolSet } from 'ai';
 import type { SessionContext } from '../../common/common.types';
 import { errorName } from '../../common/error-name';
 import { MealPlansService } from '../../meal-plans/meal-plans.service';
+import { QuotesService } from '../../orders/quotes.service';
 import { TOOL_FAILURE } from './agent.constants';
+import { placeOrderOutput } from './agent.utils';
 
 // The ids come from the signed-in request and are captured here, never
 // taken from the model's input. Each tool only calls a service method.
@@ -19,6 +23,7 @@ export class AgentToolsFactory {
 
   constructor(
     private readonly mealPlansService: MealPlansService,
+    private readonly quotesService: QuotesService,
   ) {}
 
   // Our own tools, then whatever Chowdeck tools this turn has.
@@ -67,6 +72,54 @@ export class AgentToolsFactory {
             this.logToolCall(context, 'save_meal_plan', true);
 
             return { ok: true as const, plan };
+          }),
+      }),
+      quote_order: tool({
+        description:
+          "Gets Chowdeck's final quote for a cart you built with create_cart or update_cart: lines, fees, total and the payment Chowder picked. Call it once the cart matches what the user asked for, with voucher_code when they chose one of their vouchers; the voucher's discount shows in the fees. If Chowdeck refuses the voucher, its reason says why: tell the user and quote without it if they want. Then call place_order with its quote_id so the user can confirm. payable false means no payment method can cover the order: tell the user to top up their Chowdeck wallet or add a card in the Chowdeck app. With cart_not_found, cart_id isn't this restaurant's active cart: check it with get_cart and quote again.",
+        inputSchema: quoteOrderInputSchema,
+        metadata: {
+          icon: 'receipt',
+          active: 'Getting a quote',
+          done: 'Got a quote',
+          failed: "Couldn't get a quote",
+        } satisfies ToolDisplayMetadata,
+        execute: (input, { abortSignal }) =>
+          this.guarded(context, abortSignal, 'quote_order', async () => {
+            const quote = await this.quotesService.prepare(
+              context,
+              messageId,
+              input,
+            );
+
+            this.logToolCall(context, 'quote_order', true);
+
+            return { ok: true as const, ...quote };
+          }),
+      }),
+      place_order: tool({
+        description:
+          "Shows the user a confirmation card for a quote from quote_order, and places the order only if they tap Confirm on it. They can switch payment on the card. The result says whether it was placed (with Chowdeck's order id; paid false means the payment is still confirming, so say so), the wallet was short (by shortfall, in kobo), Chowdeck refused the card (with its reason), the payment failed, Chowdeck refused the order, the quote expired or the outcome is unknown. One call per quote; for food from two restaurants, quote and place each separately. Never call it unless the user asked to order.",
+        inputSchema: placeOrderInputSchema,
+        needsApproval: true,
+        metadata: {
+          icon: 'basket',
+          active: 'Placing your order',
+          done: 'Placed your order',
+          failed: "Couldn't place your order",
+        } satisfies ToolDisplayMetadata,
+        execute: (input, { abortSignal }) =>
+          this.guarded(context, abortSignal, 'place_order', async () => {
+            const result = await this.quotesService.place(
+              context,
+              input.quote_id,
+            );
+
+            this.logToolCall(context, 'place_order', true, {
+              status: result.status,
+            });
+
+            return placeOrderOutput(result);
           }),
       }),
       show_chowdeck_connect: tool({

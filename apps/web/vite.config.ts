@@ -23,7 +23,7 @@ const apiProxy: ProxyOptions = {
   },
 }
 
-// `pnpm dev:tunnel`: the app on a Cloudflare quick tunnel, so Chowdeck can fetch our client
+// `pnpm dev:tunnel`: the app on a Cloudflare quick tunnel (or ngrok with --ngrok), so Chowdeck can fetch our client
 // metadata and redirect back to it. The API is proxied through the tunnel too.
 const TUNNEL_DEV = process.env.CHOWDER_DEV_TUNNEL === '1'
 
@@ -61,7 +61,7 @@ function chowdeckClientMetadataPlugin(): Plugin {
 }
 
 // `pnpm dev:tunnel --preview` serves a build with `vite preview` on the same port instead.
-const tunnelServer = { host: '127.0.0.1', allowedHosts: ['.trycloudflare.com'], proxy: { '/api': apiProxy } }
+const tunnelServer = { host: '127.0.0.1', allowedHosts: ['.trycloudflare.com', '.ngrok-free.app', '.ngrok-free.dev', '.ngrok.app', '.ngrok.dev'], proxy: { '/api': apiProxy } }
 
 const tunnelDev = {
   define: { 'import.meta.env.VITE_API_URL': 'window.location.origin' },

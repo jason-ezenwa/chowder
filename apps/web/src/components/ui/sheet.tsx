@@ -29,6 +29,7 @@ function SheetOverlay({
 }
 
 // Slides in from an edge. The caller sets the surface, so the sidebar can keep its plaster ground.
+// bottom: a phone-style sheet across the foot of the screen, with rounded top corners and its own padding.
 function SheetContent({
   className,
   children,
@@ -37,7 +38,7 @@ function SheetContent({
   size = "menu",
   ...props
 }: React.ComponentProps<typeof SheetPrimitive.Content> & {
-  side?: "left" | "right"
+  side?: "left" | "right" | "bottom"
   // menu: a narrow sheet such as the phone menu. document: the whole screen on phones, a wide sheet above that.
   size?: "menu" | "document"
   // Hides the sheet and its scrim from this breakpoint up, for a menu that only phones use.
@@ -54,7 +55,10 @@ function SheetContent({
         data-size={size}
         className={cn(
           hidden,
-          "fixed inset-y-0 z-50 flex h-full w-3/4 max-w-72 data-[size=document]:w-full data-[size=document]:max-w-none sm:data-[size=document]:max-w-xl flex-col bg-sheet text-ui text-foreground border-border data-[side=left]:border-r data-[side=right]:border-l outline-none transition ease-in-out data-[side=left]:left-0 data-[side=right]:right-0 data-open:animate-in data-open:duration-200 data-closed:animate-out data-closed:duration-150 data-[side=left]:data-open:slide-in-from-left data-[side=left]:data-closed:slide-out-to-left data-[side=right]:data-open:slide-in-from-right data-[side=right]:data-closed:slide-out-to-right",
+          "fixed z-50 flex flex-col bg-sheet text-ui text-foreground border-border outline-none transition ease-in-out data-open:animate-in data-open:duration-200 data-closed:animate-out data-closed:duration-150",
+          side === "bottom"
+            ? "inset-x-0 bottom-0 mx-auto max-h-[85dvh] w-full max-w-xl rounded-t-3xl border-t px-6 pt-6 pb-[max(1.5rem,env(safe-area-inset-bottom))] data-open:slide-in-from-bottom data-closed:slide-out-to-bottom"
+            : "inset-y-0 h-full w-3/4 max-w-72 data-[size=document]:w-full data-[size=document]:max-w-none sm:data-[size=document]:max-w-xl data-[side=left]:border-r data-[side=right]:border-l data-[side=left]:left-0 data-[side=right]:right-0 data-[side=left]:data-open:slide-in-from-left data-[side=left]:data-closed:slide-out-to-left data-[side=right]:data-open:slide-in-from-right data-[side=right]:data-closed:slide-out-to-right",
           className
         )}
         {...props}

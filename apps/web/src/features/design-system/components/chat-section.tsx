@@ -3,9 +3,11 @@ import { MicrophoneIcon } from '@phosphor-icons/react/dist/csr/Microphone'
 import { MopedIcon } from '@phosphor-icons/react/dist/csr/Moped'
 import { Badge } from '@/components/ui/badge'
 import { Button } from '@/components/ui/button'
+import { IconTile } from '@/components/ui/icon-tile'
 import { InputGroup, InputGroupAddon, InputGroupInput } from '@/components/ui/input-group'
 import { MessageBubble } from '@/components/ui/message-bubble'
 import { Meter } from '@/components/ui/meter'
+import { CHAT_SUGGESTIONS } from '@/features/sessions/empty/empty.constants'
 import { Section, Specimen } from './section.tsx'
 
 export function ChatSection() {
@@ -39,6 +41,18 @@ export function ChatSection() {
             </InputGroup>
             <p className="text-small text-muted-foreground">Send is the composer’s primary action.</p>
           </form>
+        </Specimen>
+        <Specimen label='Starting pills: Button variant="suggestion" size="pill-icon", each icon in a 32px IconTile tone'>
+          <div className="flex flex-col items-start gap-2">
+            {CHAT_SUGGESTIONS.map(({ icon: Icon, tone, message }) => (
+              <Button key={message} variant="suggestion" size="pill-icon">
+                <IconTile tone={tone} size="sm">
+                  <Icon />
+                </IconTile>
+                {message}
+              </Button>
+            ))}
+          </div>
         </Specimen>
         <Specimen label='Status and progress: Badge variant="live" and the blue meter'>
           <div className="flex flex-col gap-4">

@@ -10,7 +10,7 @@ import { Types } from 'mongoose';
 import type { SessionContext } from '../../common/common.types';
 import { errorName } from '../../common/error-name';
 import { toSavedAddresses } from '../addresses/addresses.utils';
-import { chowdeckError } from '../chowdeck-errors';
+import { chowdeckError, chowdeckRefusal } from '../chowdeck-errors';
 import { CHOWDECK_TOOLS } from '../chowdeck.constants';
 import { ChowdeckService } from '../chowdeck.service';
 import type { ChowdeckTool } from '../chowdeck.types';
@@ -91,7 +91,7 @@ export class McpClientService {
         error: errorName(error),
       });
 
-      throw chowdeckError(code);
+      throw chowdeckError(code, chowdeckRefusal(error) ?? undefined);
     } finally {
       await client?.close().catch(() => undefined);
     }
@@ -341,7 +341,10 @@ export class McpClientService {
         reason: failureReason(result),
       });
 
-      throw chowdeckError('chowdeck-request-failed');
+      throw chowdeckError('chowdeck-request-failed', {
+        message: refusalMessage(result),
+        data,
+      });
     }
 
     return data;

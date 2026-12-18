@@ -44,6 +44,16 @@
   --danger: #b3261e;
   --danger-soft: #f9dedc;
 
+  /* Icon accents: an icon in the solid on a tint of the same hue, in a small circle or tile.
+     Never a large fill, never on text. Blue and red reuse the brand primary and danger. */
+  --orange: #e8710a;
+  --orange-soft: #ffeedd;
+  --green: #2e9b57;
+  --green-soft: #e3f5e9;
+  --violet: #6e56cf;
+  --violet-soft: #efebfc;
+  --danger-faint: #fcebea;
+
   /* Chowdeck's own colours, for its mark only. */
   --chowdeck-green: #0e5a35;
   --chowdeck-gold: #f7c948;
@@ -107,6 +117,18 @@
   --destructive: var(--danger);
   --destructive-tint: var(--danger-soft);
   --destructive-ink: var(--danger);
+
+  /* Icon accents, set apart from the signals above: they say what a thing is, not how it went. */
+  --accent-orange: var(--orange);
+  --accent-orange-tint: var(--orange-soft);
+  --accent-green: var(--green);
+  --accent-green-tint: var(--green-soft);
+  --accent-violet: var(--violet);
+  --accent-violet-tint: var(--violet-soft);
+  --accent-blue: var(--brand-primary);
+  --accent-blue-tint: var(--brand-sky-tint);
+  --accent-red: var(--danger);
+  --accent-red-tint: var(--danger-faint);
 
   --border: var(--line);
   --border-strong: var(--line-strong);
@@ -181,6 +203,16 @@
   --color-destructive: var(--destructive);
   --color-destructive-tint: var(--destructive-tint);
   --color-destructive-ink: var(--destructive-ink);
+  --color-accent-orange: var(--accent-orange);
+  --color-accent-orange-tint: var(--accent-orange-tint);
+  --color-accent-green: var(--accent-green);
+  --color-accent-green-tint: var(--accent-green-tint);
+  --color-accent-violet: var(--accent-violet);
+  --color-accent-violet-tint: var(--accent-violet-tint);
+  --color-accent-blue: var(--accent-blue);
+  --color-accent-blue-tint: var(--accent-blue-tint);
+  --color-accent-red: var(--accent-red);
+  --color-accent-red-tint: var(--accent-red-tint);
   --color-border: var(--border);
   --color-border-strong: var(--border-strong);
   --color-border-soft: var(--border-soft);

@@ -19,7 +19,7 @@ export function ListSection() {
   return (
     <Section
       title="List rows"
-      description="Rows sit in a surface card split by hairlines: a 40px icon tile on the fill, a 16 / 500 title, a 14px detail in soft ink and a caret. Figures are tabular."
+      description="Rows sit in a surface card split by hairlines: a 40px icon tile on the fill (or an accent tone), a 16 / 500 title, a 14px detail in soft ink and a caret. Figures are tabular."
     >
       <div className="grid grid-cols-1 gap-10 md:grid-cols-2">
         <Specimen label="Profile: a header, then grouped rows that link">
@@ -34,10 +34,10 @@ export function ListSection() {
               </span>
             </div>
             <List>
-              {profileRows.map(({ title, description, icon: Icon }) => (
+              {profileRows.map(({ title, description, icon: Icon, ...row }) => (
                 <ListRow key={title} asChild>
                   <a href="#list-rows">
-                    <ListRowIcon>
+                    <ListRowIcon tone={'tone' in row ? row.tone : undefined}>
                       <Icon />
                     </ListRowIcon>
                     <ListRowContent>
@@ -87,11 +87,11 @@ export function ListSection() {
             ))}
           </List>
         </Specimen>
-        <Specimen label="Dishes: a 56px thumb, or the bowl when there's no photo, and the price in full ink">
+        <Specimen label='Dishes: a 56px thumb, or the bowl on tone="orange" when there is no photo, and the price in full ink'>
           <List>
             {dishRows.map((row) => (
               <ListRow key={row.title}>
-                <ListRowIcon variant="thumb">
+                <ListRowIcon variant="thumb" tone="orange">
                   <BowlFoodIcon />
                 </ListRowIcon>
                 <ListRowContent>

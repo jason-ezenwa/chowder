@@ -1,12 +1,21 @@
 import {
   isOneOf,
+  placeOrderInputSchema,
   recommendMealsInputSchema,
   showChowdeckConnectInputSchema,
   TOOL_ICONS,
   type SessionMessage,
 } from '@chowder/contracts'
 import { isTextUIPart, isToolUIPart, type UIMessage } from 'ai'
-import { CARD_TOOL_PARTS, FALLBACK_TOOL_STEP, RUNNING_STATES, TOOL_ICON_COMPONENTS, UNFINISHED_STEP_NOTE } from './sessions.constants'
+import {
+  AWAITING_CONFIRMATION_LABEL,
+  CARD_TOOL_PARTS,
+  FALLBACK_TOOL_STEP,
+  NOT_CONFIRMED_LABEL,
+  RUNNING_STATES,
+  TOOL_ICON_COMPONENTS,
+  UNFINISHED_STEP_NOTE,
+} from './sessions.constants'
 import type { CardBlock, MessageBlock, Part, SavedMealPlan, ToolPart, ToolStep } from './sessions.types'
 
 export function isRecord(value: unknown): value is Record<string, unknown> {
@@ -31,10 +40,18 @@ function displayFor(metadata: ToolPart['toolMetadata']) {
 // Drawn only from the tool's metadata, else the gear. An `ok: false` output shows the failed
 // text; only a step that errored or was cut off shows as unfinished.
 export function toolStepFor(part: ToolPart, live: boolean): ToolStep {
-  const started = RUNNING_STATES.has(part.state)
-  const running = started && live
-  const unfinished = (started && !live) || part.state === 'output-error' || part.state === 'output-denied'
   const { icon, active, done, failed } = displayFor(part.toolMetadata)
+  const declined = part.state === 'output-denied' || (part.state === 'approval-responded' && part.approval.approved === false)
+
+  if (part.state === 'approval-requested' || declined) {
+    const label = declined ? NOT_CONFIRMED_LABEL : AWAITING_CONFIRMATION_LABEL
+    return { id: part.toolCallId, icon, label, note: null, running: false, unfinished: false }
+  }
+
+  // An approved call runs once the reply carries on.
+  const started = RUNNING_STATES.has(part.state) || part.state === 'approval-responded'
+  const running = started && live
+  const unfinished = (started && !live) || part.state === 'output-error'
   const output: unknown = part.state === 'output-available' ? part.output : undefined
   const refused = isRecord(output) && output.ok === false
   const note = isRecord(output) && typeof output.note === 'string' ? output.note : null
@@ -67,6 +84,12 @@ function cardFrom(part: ToolPart, key: string): CardBlock | null {
   if (part.type === CARD_TOOL_PARTS.showChowdeckConnect && part.state !== 'input-streaming') {
     const input = showChowdeckConnectInputSchema.safeParse(part.input)
     return input.success ? { kind: 'chowdeck-connect', key, reason: input.data.reason } : null
+  }
+
+  // Only while the call waits on the user: once answered, the card goes and the reply says what happened.
+  if (part.type === CARD_TOOL_PARTS.placeOrder && part.state === 'approval-requested') {
+    const input = placeOrderInputSchema.safeParse(part.input)
+    return input.success ? { kind: 'order-confirmation', key, quoteId: input.data.quote_id, approvalId: part.approval.id } : null
   }
 
   if (part.type === CARD_TOOL_PARTS.saveMealPlan && part.state === 'output-available') {

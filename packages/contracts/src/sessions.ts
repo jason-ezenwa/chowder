@@ -15,14 +15,19 @@ export const SESSION_ERROR_CODES = [
   "monthly-message-limit",
   "turn-running",
   "nothing-to-answer",
+  // An approval for a tool call the latest reply isn't waiting on.
+  "no-pending-approval",
   // Sent as a turn stream's error: the message was declined and taken back.
   "reply-declined",
 ] as const;
 
 export type SessionErrorCode = (typeof SESSION_ERROR_CODES)[number];
 
+// A new message, or the user's answer to the tool call the latest reply is
+// waiting on (the order confirmation card).
 export type RunTurnRequest = {
   message?: { id: string; text: string };
+  approval?: { id: string; approved: boolean };
 };
 
 // Messages are AI SDK UI messages; typed loosely so the contracts don't

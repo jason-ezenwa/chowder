@@ -53,10 +53,25 @@ describe('toolStepFor', () => {
     })
   })
 
-  it('marks a step that errored, was denied or was cut off as unfinished', () => {
-    for (const state of ['output-error', 'output-denied', 'input-available']) {
+  it('marks a step that errored or was cut off as unfinished', () => {
+    for (const state of ['output-error', 'input-available']) {
       expect(step(state)).toMatchObject({ label: 'Saving a note', note: "Didn't finish", running: false, unfinished: true })
     }
+  })
+})
+
+describe('toolStepFor with confirmation', () => {
+  const approvalStep = (state: string, approval: object) =>
+    toolStepFor({ ...toolPart('1', undefined, state), approval } as ToolPart, true)
+
+  it('waits on the user while the card is up, and says when they moved on', () => {
+    expect(approvalStep('approval-requested', { id: 'a' })).toMatchObject({ label: 'Waiting for you to confirm', running: false })
+    expect(approvalStep('approval-responded', { id: 'a', approved: false })).toMatchObject({ label: 'Not confirmed', unfinished: false })
+    expect(approvalStep('output-denied', { id: 'a', approved: false })).toMatchObject({ label: 'Not confirmed', unfinished: false })
+  })
+
+  it('runs once confirmed', () => {
+    expect(approvalStep('approval-responded', { id: 'a', approved: true })).toMatchObject({ running: true })
   })
 })
 

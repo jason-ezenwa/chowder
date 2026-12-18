@@ -7,6 +7,7 @@ import { Callout, CalloutActions, CalloutContent, CalloutTitle } from '@/compone
 import { answeredTexts, messageBlocks, messageText, replyIsThinking } from '../../session-parts'
 import { CHAT_ERRORS, RETRYABLE_CHAT_ERRORS } from '../chat.constants'
 import type { ChatErrorCode } from '../chat.types'
+import { OrderConfirmationCard } from '@/features/orders/components/order-confirmation-card'
 import { AgentSteps, AgentThinking } from './agent-steps'
 import { ChowdeckConnectCard } from './chowdeck-connect-card'
 import { MealPlanSaved } from './meal-plan-saved'
@@ -18,7 +19,8 @@ function AgentReply({
   message,
   live,
   answering,
-}: { message: UIMessage; live: boolean; answering: string | undefined }) {
+  onConfirmOrder,
+}: { message: UIMessage; live: boolean; answering: string | undefined; onConfirmOrder: (approvalId: string) => void }) {
   return (
     <AgentTurn>
       {messageBlocks(message, live).map((block) => {
@@ -26,6 +28,9 @@ function AgentReply({
         if (block.kind === 'recommendation') return <RecommendationCard key={block.key} meals={block.meals} />
         if (block.kind === 'chowdeck-connect') return <ChowdeckConnectCard key={block.key} reason={block.reason} answering={answering} />
         if (block.kind === 'meal-plan-saved') return <MealPlanSaved key={block.key} plan={block.plan} />
+        if (block.kind === 'order-confirmation') {
+          return <OrderConfirmationCard key={block.key} quoteId={block.quoteId} approvalId={block.approvalId} onConfirm={onConfirmOrder} />
+        }
 
         return (
           <AgentMessage key={block.key}>
@@ -63,6 +68,7 @@ export function SessionConversation({
   working,
   error,
   onRetry,
+  onConfirmOrder,
   earlier,
 }: {
   messages: UIMessage[]
@@ -70,6 +76,8 @@ export function SessionConversation({
   working: boolean
   error: ChatErrorCode | null
   onRetry: () => void
+  // The user tapped Confirm on an order card.
+  onConfirmOrder: (approvalId: string) => void
   // Shown above the first message, such as the button that loads older ones.
   earlier?: ReactNode
 }) {
@@ -90,6 +98,7 @@ export function SessionConversation({
             message={message}
             live={working && index === messages.length - 1}
             answering={answered[index]}
+            onConfirmOrder={onConfirmOrder}
           />
         ),
       )}

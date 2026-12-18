@@ -33,6 +33,8 @@ export type SessionChatState = {
   limit: UsageCount | null
   send: (text: string) => void
   retry: () => void
+  // Answers the order card's pending call as confirmed; the reply carries on from there.
+  confirmOrder: (approvalId: string) => void
   canStop: boolean
   stopping: boolean
   stop: () => Promise<void>
