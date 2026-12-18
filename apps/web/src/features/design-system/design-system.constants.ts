@@ -45,6 +45,7 @@ export const iconSizes = ['icon-sm', 'icon', 'icon-touch', 'icon-lg'] as const
 // The Frost Sky palette, each with the one job it does.
 export const palette = [
   { name: 'Ground', value: '#FFFFFF', role: 'Every screen, flat', swatch: 'bg-background border border-border' },
+  { name: 'Mist', value: '#EAF4FB', role: 'Landing page hero and close, and the posters. Never inside the app', swatch: 'bg-mist' },
   { name: 'Surface', value: '#FFFFFF', role: 'Cards, sheets, composer, back button, pills and fields, on a 0.5px Line', swatch: 'surface' },
   { name: 'Fill', value: '#E3ECF5', role: 'Selected tab, icon tiles, avatars', swatch: 'bg-fill' },
   { name: 'Brand tint', value: '#E3F3FC', role: 'Selected chips, segments and nav tab, ink #085A91', swatch: 'bg-brand-tint' },
@@ -69,6 +70,7 @@ export const iconAccents = [
 
 export const semanticTokens = [
   { name: 'background', swatch: 'bg-background text-foreground border border-border' },
+  { name: 'mist', swatch: 'bg-mist text-foreground' },
   { name: 'surface', swatch: 'surface text-foreground' },
   { name: 'card', swatch: 'surface text-card-foreground' },
   { name: 'popover', swatch: 'surface text-popover-foreground' },
