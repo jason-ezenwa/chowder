@@ -32,7 +32,7 @@ export function Landing() {
           <ConnectPreview />
         </LandingSection>
       </main>
-      <section className="bg-brand px-6 pt-16 pb-12 text-brand-foreground">
+      <section className="bg-mist px-6 pt-16 pb-12 text-center">
         <div className="mx-auto flex max-w-xl flex-col gap-8">
           <h2 className="text-hero">Stop thinking about what to eat.</h2>
           <LandingCtas signedIn={signedIn} />

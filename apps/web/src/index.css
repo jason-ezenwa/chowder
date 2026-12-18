@@ -14,6 +14,8 @@
 :root {
   /* Ground: every screen, flat. */
   --ground: #ffffff;
+  /* The pale sky behind the landing page's hero and close, as on the posters. */
+  --mist: #eaf4fb;
   /* Near-white for side panels. */
   --frost: #f7fafd;
   /* Every surface: cards, sheets, the composer, pills and fields. */
@@ -291,6 +293,7 @@
   --color-accent: var(--accent);
   --color-accent-foreground: var(--accent-foreground);
   --color-fill: var(--fill-surface);
+  --color-mist: var(--mist);
   --color-quiet: var(--quiet-surface);
   --color-user-bubble: var(--user-bubble);
   --color-brand: var(--brand);
@@ -534,16 +537,16 @@
   font-weight: 600;
 }
 
-/* Marketing only, never inside the app: the landing page's headlines, 40 / 700 / -3.5%. */
+/* Marketing only, never inside the app: the landing page's headlines, 36 / 500 / -3%, as on the posters. */
 @utility text-hero {
-  font-size: 2.5rem;
-  line-height: 2.75rem;
-  font-weight: 700;
-  letter-spacing: -0.035em;
+  font-size: 2.25rem;
+  line-height: 2.625rem;
+  font-weight: 500;
+  letter-spacing: -0.03em;
 
   @media (width >= 64rem) {
-    font-size: 3.5rem;
-    line-height: 3.75rem;
+    font-size: 3rem;
+    line-height: 3.375rem;
   }
 }
 
