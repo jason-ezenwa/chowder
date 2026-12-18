@@ -33,8 +33,8 @@ export function AddressRadioList({ addresses, value, onChange, disabled }: Addre
           >
             <Icon aria-hidden="true" className="size-5 shrink-0 text-muted-foreground group-data-[state=checked]/address:text-primary" />
             <span className="flex min-w-0 flex-1 flex-col">
-              <span className="text-tile">{addressTitle(address)}</span>
-              {detail ? <span className="text-caption text-muted-foreground">{detail}</span> : null}
+              <span className="line-clamp-2 text-tile">{addressTitle(address)}</span>
+              {detail ? <span className="line-clamp-2 text-caption text-muted-foreground">{detail}</span> : null}
             </span>
             <span
               aria-hidden="true"
