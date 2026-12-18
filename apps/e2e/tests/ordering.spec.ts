@@ -81,7 +81,8 @@ async function signUpWithChowdeck(page: Page, email: string) {
   await approveOnChowdeck(page)
 
   await page.goto('/')
-  await page.getByRole('link', { name: 'Get started' }).click()
+  // The hero's call to action; the page repeats it at the bottom.
+  await page.getByRole('link', { name: 'Get started' }).first().click()
   await page.getByLabel('Your name').fill('Ada Obi')
   await page.getByLabel('Email').fill(email)
   await page.getByLabel('Password', { exact: true }).fill(PASSWORD)
