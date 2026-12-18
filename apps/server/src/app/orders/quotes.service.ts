@@ -294,8 +294,9 @@ export class QuotesService {
     // Chowdeck said no: nothing was placed. A refused payment says why.
     if (code === 'chowdeck-request-failed') {
       await this.settle(context, quote, 'failed', Date.now());
-      const refusal = paymentRefusal(chowdeckRefusal(error), quote.payment.method);
-      if (!refusal) return { status: 'not-placed' };
+      const refused = chowdeckRefusal(error);
+      const refusal = paymentRefusal(refused, quote.payment.method);
+      if (!refusal) return { status: 'not-placed', reason: refused?.message ?? null };
 
       const { kind, ...detail } = refusal;
       return { status: kind, ...detail } as PlaceOrderResult;
@@ -349,7 +350,7 @@ export class QuotesService {
   // confirm never ran; still placing means it may have gone through.
   async outcome(context: SessionContext, id: string): Promise<PlaceOrderResult> {
     const quote = await this.find(context.userId, id).catch(() => null);
-    if (!quote || quote.status === 'open') return { status: 'not-placed' };
+    if (!quote || quote.status === 'open') return { status: 'not-placed', reason: null };
 
     return this.closedResult(quote);
   }
@@ -361,7 +362,7 @@ export class QuotesService {
       if (order) return { ...toPlacedResult(order), paid: null };
     }
 
-    return quote.status === 'failed' ? { status: 'not-placed' } : { status: 'unknown' };
+    return quote.status === 'failed' ? { status: 'not-placed', reason: null } : { status: 'unknown' };
   }
 
 

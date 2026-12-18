@@ -10,6 +10,8 @@ import {
 import { tool, type ToolSet } from 'ai';
 import type { SessionContext } from '../../common/common.types';
 import { errorName } from '../../common/error-name';
+import { chowdeckErrorCode, chowdeckRefusal } from '../../chowdeck/chowdeck-errors';
+import { chowdeckToolFailure } from '../../chowdeck/mcp/agent-tools/agent-tools.utils';
 import { MealPlansService } from '../../meal-plans/meal-plans.service';
 import { QuotesService } from '../../orders/quotes.service';
 import { TOOL_FAILURE } from './agent.constants';
@@ -149,14 +151,14 @@ export class AgentToolsFactory {
     };
   }
 
-  // A throwing tool answers with a fixed failure, so no internal error text
-  // reaches the model, history or browser. After a stop it does nothing.
+  // No internal error text reaches the model; a Chowdeck refusal carries Chowdeck's own
+  // reason, as the Chowdeck tools do. After a stop it does nothing.
   private async guarded<T>(
     context: SessionContext,
     abortSignal: AbortSignal | undefined,
     toolName: string,
     run: () => Promise<T>,
-  ): Promise<T | typeof TOOL_FAILURE> {
+  ): Promise<T | typeof TOOL_FAILURE | ReturnType<typeof chowdeckToolFailure>> {
     if (abortSignal?.aborted) {
       this.logToolCall(context, toolName, false, { reason: 'turn-stopped' });
       return TOOL_FAILURE;
@@ -165,12 +167,14 @@ export class AgentToolsFactory {
     try {
       return await run();
     } catch (error) {
+      const code = chowdeckErrorCode(error);
       this.logToolCall(context, toolName, false, {
-        reason: 'tool-failed',
+        reason: code ?? 'tool-failed',
         error: errorName(error),
       });
+      if (!code) return TOOL_FAILURE;
 
-      return TOOL_FAILURE;
+      return chowdeckToolFailure(code, chowdeckRefusal(error)?.message);
     }
   }
 

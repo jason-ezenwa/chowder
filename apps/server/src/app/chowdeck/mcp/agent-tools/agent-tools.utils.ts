@@ -8,10 +8,16 @@ import {
 } from './agent-tools.constants';
 import type { JsonObjectSchema } from './agent-tools.types';
 
+// What any agent tool answers when a Chowdeck call fails: the fixed failure for its
+// code, plus Chowdeck's own reason, as an MCP client would see it.
+export function chowdeckToolFailure(code: ChowdeckErrorCode, reason?: string | null) {
+  return { ok: false as const, code, ...CHOWDECK_TOOL_FAILURES[code], ...(reason ? { reason } : {}) };
+}
+
 // The same tool names while Chowdeck can't be used, each answering why: tools
 // that vanish between turns teach the model they're "missing".
 export function offlineChowdeckTools(code: ChowdeckErrorCode): ToolSet {
-  const failure = { ok: false as const, code, ...CHOWDECK_TOOL_FAILURES[code] };
+  const failure = chowdeckToolFailure(code);
 
   return Object.fromEntries(
     Object.entries(ALLOWED_CHOWDECK_TOOLS).map(([name, allowed]) => [

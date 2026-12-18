@@ -280,7 +280,7 @@ describe('Ordering (integration)', () => {
       });
     });
 
-    it('stays generic when Chowdeck refuses a wallet order without a shortfall', async () => {
+    it("says not placed, with Chowdeck's reason, when it refuses a wallet order without a shortfall", async () => {
       const user = await connectedUser();
       const { approvalId } = await quoteAndAsk(user);
       fakeChowdeck.tools.confirm_checkout = () => refused({ status: 'failed', message: 'Vendor closed' });
@@ -288,7 +288,7 @@ describe('Ordering (integration)', () => {
       await confirm(user, approvalId, 'Not placed.');
 
       const place = partOf(await lastReplyParts(user.userId), 'place_order');
-      expect(place?.output).toMatchObject({ ok: false, status: 'not-placed' });
+      expect(place?.output).toMatchObject({ ok: false, status: 'not-placed', reason: 'Vendor closed' });
     });
 
     it('says the card was refused when its payment fails, and saves no order', async () => {
@@ -374,7 +374,7 @@ describe('Ordering (integration)', () => {
       expect(calls('prepare_checkout')).toHaveLength(0);
     });
 
-    it('tries no card when Chowdeck refuses the wallet for another reason', async () => {
+    it('tries no card when Chowdeck refuses the wallet for another reason, and gives the agent its reason', async () => {
       const user = await connectedUser();
       fakeChowdeck.tools.prepare_checkout = () => refused({ status: 'failed', message: 'This restaurant is closed' });
       fakeAnthropicApi.reply(
@@ -386,7 +386,7 @@ describe('Ordering (integration)', () => {
 
       expect(calls('prepare_checkout')).toEqual([expect.objectContaining({ args: expect.objectContaining({ payment_method: 'wallet' }) })]);
       const quote = partOf(await lastReplyParts(user.userId), 'quote_order');
-      expect(quote?.output).toMatchObject({ ok: false });
+      expect(quote?.output).toMatchObject({ ok: false, code: 'chowdeck-request-failed', reason: 'This restaurant is closed' });
     });
   });
 
