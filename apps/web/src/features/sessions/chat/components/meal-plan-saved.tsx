@@ -12,7 +12,7 @@ export function MealPlanSaved({ plan }: MealPlanSavedProps) {
     <List className="md:max-w-90">
       <ListRow asChild>
         <Link to={PATHS.mealPlan}>
-          <ListRowIcon>
+          <ListRowIcon tone="blue">
             <CalendarIcon />
           </ListRowIcon>
           <ListRowContent>

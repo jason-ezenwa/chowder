@@ -84,7 +84,9 @@ export class FakeAnthropicApi {
   readonly betas: string[][] = [];
   // Indexes into `requests` of those the app cancelled.
   readonly cancelled = new Set<number>();
-  private replies: AnthropicReply[] = [];
+  // A function reply is built from the request, as when it needs an id an
+  // earlier step returned.
+  private replies: (AnthropicReply | ((request: MessagesRequest) => AnthropicReply))[] = [];
 
   readonly handler = http.post(ANTHROPIC_MESSAGES_URL, async ({ request }) => {
     const body = (await request.json()) as MessagesRequest;
@@ -93,13 +95,16 @@ export class FakeAnthropicApi {
     const index = this.requests.length - 1;
     request.signal.addEventListener('abort', () => this.cancelled.add(index));
 
-    const reply = this.replies.shift();
-    if (!reply) return delay('infinite') as Promise<never>;
+    const queued = this.replies.shift();
+    if (!queued) return delay('infinite') as Promise<never>;
 
+    const reply = typeof queued === 'function' ? queued(body) : queued;
     return this.respond(reply, body);
   });
 
-  reply(...replies: AnthropicReply[]): void {
+  reply(
+    ...replies: (AnthropicReply | ((request: MessagesRequest) => AnthropicReply))[]
+  ): void {
     this.replies.push(...replies);
   }
 

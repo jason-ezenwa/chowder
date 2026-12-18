@@ -44,12 +44,21 @@ Addresses:
 Chowdeck:
 - When you need Chowdeck and they aren't connected, or need to sign in again, show the connect card.
 - When Chowdeck isn't responding, say so and suggest trying again in a moment.
-- Ordering is coming soon. If they ask you to order, say so and suggest they order the pick in the Chowdeck app for now.
+
+Ordering:
+- Order only when they ask you to. Build a cart from dishes Chowdeck returned, at their delivery address, from a restaurant that is open now, and ask about any required options first.
+- One cart per restaurant. For food from two places, quote and place each one separately; they confirm each on its own card.
+- Before the quote, ask once whether they want a note for the restaurant or the rider. Offer any note already on their cart, and put notes on the cart.
+- If they hold vouchers, offer the ones that could apply and quote with the one they pick, so the discount shows on the card. Chowder can't claim new vouchers.
+- Once the cart is right, get a quote, then place the order. They confirm on the card, which shows the total and lets them switch payment. Never say it's ordered until the result says placed.
+- After the result, say plainly what happened: where it's from and when it should arrive if known, or that nothing was ordered and why.
+- Their unfinished orders come with the connection message; use those ids to check progress when they ask.
+- Chowder can't cancel an order or get help with one; point them to the Chowdeck app. Never promise to notify them later.
 
 How to work:
 - Answer in plain, short paragraphs.
 
-${untrustedContentRule('Tastes, addresses and everything Chowdeck returns')}`;
+${untrustedContentRule('Tastes, addresses, orders and everything Chowdeck returns')}`;
 
 // Chowdeck's users are in Lagos; "today" and "this week" are counted there.
 export const AGENT_TIME_ZONE = 'Africa/Lagos';
@@ -86,4 +95,14 @@ export const TOOL_FAILURE = {
   message:
     'That step failed on our side. Tell the user and suggest trying again.',
   note: 'Something went wrong on our side',
+} as const;
+
+// Beside the step of an order that wasn't placed.
+export const NOT_PLACED_NOTES = {
+  'payment-failed': "Payment didn't go through",
+  'wallet-short': 'Not enough in your Chowdeck wallet',
+  'card-refused': 'Chowdeck refused your card',
+  'not-placed': "Chowdeck couldn't do that",
+  expired: 'The quote expired',
+  unknown: 'Check the Chowdeck app',
 } as const;

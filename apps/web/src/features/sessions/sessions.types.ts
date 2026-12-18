@@ -21,6 +21,7 @@ export type CardBlock =
   | { kind: 'recommendation'; key: string; meals: Meal[] }
   | { kind: 'chowdeck-connect'; key: string; reason: ChowdeckConnectReason }
   | { kind: 'meal-plan-saved'; key: string; plan: SavedMealPlan }
+  | { kind: 'order-confirmation'; key: string; quoteId: string; approvalId: string }
 
 // A run of consecutive parts in one assistant message. The cards a run of steps left follow it.
 export type MessageBlock =

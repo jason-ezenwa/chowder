@@ -30,7 +30,7 @@ export function ProfileLinks() {
       <List>
         <ListRow asChild>
           <Link to={PATHS.mealPlan}>
-            <ListRowIcon>
+            <ListRowIcon tone="blue">
               <CalendarIcon />
             </ListRowIcon>
             <ListRowContent>
@@ -57,7 +57,7 @@ export function ProfileLinks() {
       <List>
         <ListRow asChild>
           <button type="button" className="text-left" onClick={() => void signOut()}>
-            <ListRowIcon>
+            <ListRowIcon tone="red">
               <SignOutIcon />
             </ListRowIcon>
             <ListRowContent>

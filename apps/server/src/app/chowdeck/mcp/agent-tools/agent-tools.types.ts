@@ -6,7 +6,14 @@ import type {
 import type { ToolSet } from 'ai';
 
 // Which keep-list trim a tool's result goes through.
-export type AgentTrim = 'restaurants' | 'menu' | 'products' | 'addresses';
+export type AgentTrim =
+  | 'restaurants'
+  | 'menu'
+  | 'products'
+  | 'addresses'
+  | 'cart'
+  | 'order'
+  | 'vouchers';
 
 // How one allowlisted Chowdeck tool reaches the model.
 export type AllowedChowdeckTool = {
@@ -92,4 +99,4 @@ export type JsonObjectSchema = {
   required?: string[];
 };
 
-export type Raw = Record<string, unknown>;
+export type { Raw } from '../../raw-values';

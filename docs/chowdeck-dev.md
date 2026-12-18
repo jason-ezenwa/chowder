@@ -25,8 +25,15 @@ the build instead, which loads much faster. It has no hot reload, so rerun it
 after changing web code. The API still runs in watch mode.
 
 Each run gets a new random URL, which Chowdeck sees as a new client, so you
-sign in to Chowdeck (and consent) again on every run. A named tunnel would keep
-one URL, but needs the domain's nameservers on Cloudflare.
+sign in to Chowdeck (and consent) again on every run. A new quick tunnel's
+address can also take minutes to resolve, or never resolve at all.
+
+`pnpm dev:tunnel --ngrok` uses ngrok on your free static domain instead, so the
+URL is live at once and Chowdeck stays connected across runs. Claim the domain
+at dashboard.ngrok.com/domains, sign ngrok in (`ngrok config add-authtoken
+<token>`), and set `CHOWDER_NGROK_DOMAIN` to the domain, e.g. in `~/.zshrc`. It
+works with `--preview` too. ngrok's free plan shows a warning page on a
+browser's first visit: tap Visit Site.
 
 ## Settings
 

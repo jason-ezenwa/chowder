@@ -3,6 +3,13 @@ import {
   MEAL_PLAN_DAYS,
   type MealPlanDay,
 } from '@chowder/contracts';
+import {
+  isRecord,
+  records,
+  toBool,
+  toNumber,
+  toText,
+} from '../../raw-values';
 import { DAY_NAMES } from './agent-tools.constants';
 import type {
   AgentAddOnGroup,
@@ -10,41 +17,11 @@ import type {
   AgentDish,
   AgentRestaurant,
   AgentTrim,
-  Raw,
 } from './agent-tools.types';
+import type { Raw } from '../../raw-values';
 
 // Keep-list trims, checked against the production spike: each builds a new
 // object from named fields, so fields Chowdeck adds later stay out.
-
-function isRecord(value: unknown): value is Raw {
-  return typeof value === 'object' && value !== null && !Array.isArray(value);
-}
-
-function toText(value: unknown): string | null {
-  if (typeof value !== 'string') return null;
-  const trimmed = value.trim();
-  return trimmed === '' ? null : trimmed;
-}
-
-// Chowdeck sends some numbers as strings, such as average_rating "4.58".
-function toNumber(value: unknown): number | null {
-  if (typeof value === 'number' && Number.isFinite(value)) return value;
-
-  if (typeof value === 'string' && value.trim() !== '') {
-    const parsed = Number(value);
-    return Number.isFinite(parsed) ? parsed : null;
-  }
-
-  return null;
-}
-
-function toBool(value: unknown): boolean | null {
-  return typeof value === 'boolean' ? value : null;
-}
-
-function records(value: unknown): Raw[] {
-  return Array.isArray(value) ? value.filter(isRecord) : [];
-}
 
 // Every response is `{ status, data, meta? }`.
 function dataList(result: unknown): Raw[] {
@@ -214,7 +191,37 @@ export function toAgentAddresses(result: unknown): AgentAddress[] {
   return dataList(result).map(toAgentAddress);
 }
 
+// Keys that never help the model with a cart or an order: pictures, links
+// and slugs.
+const NOISE_KEY = /image|logo|cover|banner|thumbnail|slug|url|avatar/i;
+
+// The result without noise keys, nulls or empty lists, for shapes not yet
+// pinned down to a keep-list (cart, order and voucher tools).
+function compact(value: unknown, depth = 0): unknown {
+  if (depth > 6) return undefined;
+
+  if (Array.isArray(value)) {
+    const items = value
+      .map((item) => compact(item, depth + 1))
+      .filter((item) => item !== undefined);
+    return items.length > 0 ? items : undefined;
+  }
+
+  if (!isRecord(value)) return value ?? undefined;
+
+  const kept = Object.entries(value).flatMap(([key, field]) => {
+    if (NOISE_KEY.test(key)) return [];
+    const trimmed = compact(field, depth + 1);
+    return trimmed === undefined ? [] : [[key, trimmed] as const];
+  });
+
+  return kept.length > 0 ? Object.fromEntries(kept) : undefined;
+}
+
 export const AGENT_TRIMS: Record<AgentTrim, (result: unknown) => unknown> = {
+  cart: (result) => compact(isRecord(result) ? result.data : result) ?? {},
+  order: (result) => compact(isRecord(result) ? result.data : result) ?? {},
+  vouchers: (result) => compact(isRecord(result) ? result.data : result) ?? {},
   restaurants: (result) => ({
     restaurants: dataList(result).map(toAgentRestaurant),
   }),

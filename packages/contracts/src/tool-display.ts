@@ -9,6 +9,8 @@ export const TOOL_ICONS = [
   "bowl",
   "calendar",
   "plug",
+  "basket",
+  "receipt",
 ] as const;
 
 export type ToolIcon = (typeof TOOL_ICONS)[number];

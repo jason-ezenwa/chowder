@@ -1,7 +1,12 @@
 import { BrainIcon } from '@phosphor-icons/react/dist/csr/Brain'
 import { CalendarBlankIcon } from '@phosphor-icons/react/dist/csr/CalendarBlank'
+import { CheckIcon } from '@phosphor-icons/react/dist/csr/Check'
+import { HouseIcon } from '@phosphor-icons/react/dist/csr/House'
+import { MopedIcon } from '@phosphor-icons/react/dist/csr/Moped'
 import { PlugsConnectedIcon } from '@phosphor-icons/react/dist/csr/PlugsConnected'
+import { SignOutIcon } from '@phosphor-icons/react/dist/csr/SignOut'
 import { SlidersHorizontalIcon } from '@phosphor-icons/react/dist/csr/SlidersHorizontal'
+import { StorefrontIcon } from '@phosphor-icons/react/dist/csr/Storefront'
 
 export const SPECIMEN_DIETS = [
   { value: 'none', label: 'No restrictions' },
@@ -52,6 +57,16 @@ export const palette = [
   { name: 'Danger', value: '#B3261E', role: 'Destructive text only', swatch: 'bg-destructive' },
 ]
 
+// Icon accents: what a thing is, as its icon on a tint of the same hue. Never a large fill, never on text.
+export const iconAccents = [
+  { tone: 'neutral', icon: CheckIcon, value: 'Ink on #E3ECF5', role: 'Most icons: nav, tool steps, Preferences, addresses, steps passed' },
+  { tone: 'orange', icon: MopedIcon, value: '#E8710A on #FFEEDD', role: 'Dishes with no photo, Lunch under ₦5k, the rider while on the way' },
+  { tone: 'green', icon: HouseIcon, value: '#2E9B57 on #E3F5E9', role: 'Something light, Delivered once it is' },
+  { tone: 'violet', icon: StorefrontIcon, value: '#6E56CF on #EFEBFC', role: 'The restaurant badge on the confirmation card' },
+  { tone: 'blue', icon: PlugsConnectedIcon, value: '#0074DA on #E3F3FC', role: 'Plan this week’s lunches, Meal plan and Connected apps in Profile' },
+  { tone: 'red', icon: SignOutIcon, value: '#B3261E on #FCEBEA', role: 'Sign out' },
+] as const
+
 export const semanticTokens = [
   { name: 'background', swatch: 'bg-background text-foreground border border-border' },
   { name: 'surface', swatch: 'surface text-foreground' },
@@ -83,11 +98,12 @@ export const principles = [
 ]
 
 export const profileRows = [
-  { title: 'Meal plan', description: 'This week · ₦25,000', icon: CalendarBlankIcon },
+  { title: 'Meal plan', description: 'This week · ₦25,000', icon: CalendarBlankIcon, tone: 'blue' },
   { title: 'Preferences', description: 'Halal · no pork or okra · ₦5k', icon: SlidersHorizontalIcon },
   { title: 'Memory', description: '6 things Chowder remembers', icon: BrainIcon },
-  { title: 'Connected apps', description: 'Chowdeck · Not connected', icon: PlugsConnectedIcon },
-]
+  { title: 'Connected apps', description: 'Chowdeck · Not connected', icon: PlugsConnectedIcon, tone: 'blue' },
+  { title: 'Sign out', description: 'On this device', icon: SignOutIcon, tone: 'red' },
+] as const
 
 export const settingRows = [
   { title: 'Usual spend on a meal', value: '₦5,000' },

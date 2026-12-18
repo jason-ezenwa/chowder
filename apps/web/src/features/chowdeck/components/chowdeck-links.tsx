@@ -25,7 +25,7 @@ export function ChowdeckLinks() {
     <List>
       <ListRow asChild>
         <Link to={PATHS.connectedApps}>
-          <ListRowIcon>
+          <ListRowIcon tone="blue">
             <PlugsConnectedIcon />
           </ListRowIcon>
           <ListRowContent>

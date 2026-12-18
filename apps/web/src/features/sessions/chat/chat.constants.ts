@@ -21,6 +21,7 @@ export const CHAT_ERRORS = {
 export const RETRYABLE_CHAT_ERRORS: ReadonlySet<ChatErrorCode> = new Set<ChatErrorCode>(['failed', 'stopped', 'unanswered'])
 
 export const EARLIER_FAILED = "We couldn't load earlier messages. Try again."
+export const CONFIRM_FAILED = "Couldn't confirm your order. Try again."
 
 // The chat's Chowdeck card for each reason the agent gives.
 export const CHOWDECK_CONNECT_CARD: Record<ChowdeckConnectReason, { title: string; line: string; button: string }> = {

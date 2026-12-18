@@ -1,0 +1,15 @@
+{
+  "status": "success",
+  "data": {
+    "id": 777001,
+    "reference": "00000000-0000-5000-8000-000000000001",
+    "status": "success",
+    "summary": " 1 portion of Original ChickWhizz (Double ChickWhizz, Spicy ChickWhizz) and 1 portion of Original ChickWhizz (Double ChickWhizz, Spicy ChickWhizz).",
+    "currency": "NGN",
+    "total_price": 965000,
+    "time_payment_confirmed": "2026-12-18T16:11:22.000Z",
+    "actual_delivery_time": "37.70",
+    "time_customer_received_order": "2026-12-18T16:49:03.000Z",
+    "delivery_pin": "[PIN]"
+  }
+}

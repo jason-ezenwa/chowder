@@ -45,6 +45,7 @@ export function ChatView({ stored, fresh }: ChatViewProps) {
               working={working}
               error={chat.error}
               onRetry={chat.retry}
+              onConfirmOrder={chat.confirmOrder}
               earlier={chat.earlier.available ? <SessionChatEarlier loading={chat.earlier.loading} onClick={chat.earlier.load} /> : null}
             />
           )}

@@ -5,9 +5,29 @@ import {
 } from '@chowder/contracts';
 import { CHOWDECK_ERRORS } from './chowdeck.constants';
 
-export function chowdeckError(code: ChowdeckErrorCode): HttpException {
+// What Chowdeck said when it refused a call: its message and the result's data.
+export type ChowdeckRefusal = { message: string | null; data: unknown };
+
+export function chowdeckError(
+  code: ChowdeckErrorCode,
+  refusal?: ChowdeckRefusal,
+): HttpException {
   const { status, message } = CHOWDECK_ERRORS[code];
-  return new HttpException({ statusCode: status, code, message }, status);
+  return new HttpException(
+    { statusCode: status, code, message },
+    status,
+    refusal ? { cause: refusal } : undefined,
+  );
+}
+
+// The refusal a request-failed error carries, for callers that act on it.
+export function chowdeckRefusal(error: unknown): ChowdeckRefusal | null {
+  if (chowdeckErrorCode(error) !== 'chowdeck-request-failed') return null;
+
+  const cause = (error as HttpException).cause;
+  return typeof cause === 'object' && cause !== null && 'data' in cause
+    ? (cause as ChowdeckRefusal)
+    : null;
 }
 
 // The code a thrown chowdeckError carries, so callers can log it.

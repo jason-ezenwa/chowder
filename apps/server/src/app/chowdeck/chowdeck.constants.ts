@@ -9,12 +9,18 @@ export const STORED_CONNECTION_STATUSES = [
   'reconnect-required',
 ] as const;
 
-// The MCP tools the address routes call.
+// The MCP tools the server calls itself, outside the agent's allowlist.
 export const CHOWDECK_TOOLS = {
   savedAddresses: 'get_saved_addresses',
   searchAddresses: 'search_addresses',
   resolveAddress: 'resolve_address',
   saveAddress: 'save_address',
+  getCart: 'get_cart',
+  paymentOptions: 'get_payment_options',
+  prepareCheckout: 'prepare_checkout',
+  confirmCheckout: 'confirm_checkout',
+  checkoutStatus: 'get_checkout_status',
+  orderStatus: 'get_order_status',
 } as const;
 
 // A Chowdeck grant lasts 30 days from consent; refreshing doesn't extend it.

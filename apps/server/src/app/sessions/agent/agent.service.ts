@@ -26,6 +26,9 @@ import { McpClientService } from '../../chowdeck/mcp/mcp-client.service';
 import type { ChowdeckTurn } from '../../chowdeck/mcp/agent-tools/agent-tools.types';
 import { offlineChowdeckTools } from '../../chowdeck/mcp/agent-tools/agent-tools.utils';
 import { errorName } from '../../common/error-name';
+import { isRecord } from '../../chowdeck/raw-values';
+import { OrdersService } from '../../orders/orders.service';
+import { QuotesService } from '../../orders/quotes.service';
 import { ProfileService } from '../../profile/profile.service';
 import { MessageUsage } from '../message.schema';
 import { SessionsService } from '../sessions.service';
@@ -46,6 +49,7 @@ import {
 import type { RunningTurn, TurnFailure, TurnResult } from './agent.types';
 import {
   droppedThinking,
+  placeOrderOutput,
   profileSystemMessage,
   recommendationShown,
   turnSystemMessage,
@@ -101,6 +105,8 @@ export class AgentService {
     private readonly profileService: ProfileService,
     private readonly agentToolsFactory: AgentToolsFactory,
     private readonly mcpClientService: McpClientService,
+    private readonly ordersService: OrdersService,
+    private readonly quotesService: QuotesService,
   ) {}
 
   // Streams the reply to `response` while consuming a copy here, so the
@@ -175,6 +181,9 @@ export class AgentService {
               blockBinding: { prefixMismatchBehavior: 'drop_block' },
             },
             sendReasoning: true,
+            // One tool call per step, so two orders come as two cards, one
+            // after the other, each confirmed on its own.
+            disableParallelToolUse: true,
             contextManagement: {
               edits: [
                 {
@@ -210,6 +219,11 @@ export class AgentService {
         },
       }).tee();
 
+      // A continued reply is read on top of the parts it already has.
+      const continued = turn.continues
+        ? history.findLast((message) => message.id === turn.continues)
+        : undefined;
+
       // Saved and unlocked before the response ends, so the client's next
       // message never finds this turn still running.
       settled = this.saveReply(
@@ -218,6 +232,7 @@ export class AgentService {
         () => stopReason,
         toServer,
         startedAt,
+        continued,
       ).finally(() => this.sessionsService.releaseTurn(turn));
 
       // A client that disconnects only stops its own copy of the stream.
@@ -269,6 +284,7 @@ export class AgentService {
     stopReason: () => string | undefined,
     stream: ReadableStream<UIMessageChunk>,
     startedAt: number,
+    continued: UIMessage | undefined,
   ): Promise<TurnFailure | null> {
     const context = { userId: turn.userId, sessionId: turn.sessionId };
     let turnFailure: TurnFailure | null = null;
@@ -286,10 +302,24 @@ export class AgentService {
           },
         }),
       ),
-    );
+      continued,
+    ).catch((error: unknown) => {
+      this.logger.error('Agent reply unreadable', {
+        ...context,
+        error: errorName(error),
+      });
+      turnFailure = 'stream-error';
+      return null;
+    });
 
     turnFailure ??= await this.unanswered(turn, reply, finishReason);
     const providerStopReason = stopReason();
+
+    // A reply carried on after Confirm may already have placed the order:
+    // its call keeps a result, or the history can't be sent again.
+    if (turnFailure && continued) {
+      await this.settleApprovedCalls(turn, continued);
+    }
 
     if (turnFailure) {
       this.logger.warn('Agent turn not saved', {
@@ -306,7 +336,12 @@ export class AgentService {
     if (!reply) return 'empty-reply';
 
     const usage = this.toUsage(await result.totalUsage);
-    await this.sessionsService.appendAssistantMessage(turn, reply, usage);
+
+    if (continued) {
+      await this.sessionsService.extendAssistantMessage(turn, reply, usage);
+    } else {
+      await this.sessionsService.appendAssistantMessage(turn, reply, usage);
+    }
 
     if (reply.parts.some(isCompactionPart)) {
       this.logger.log('Session context compacted', context);
@@ -344,13 +379,16 @@ export class AgentService {
     return reply?.parts.some(isAnswerPart) ? null : 'empty-reply';
   }
 
-  // Static prompt, then the profile, each with its own cache marker, then
-  // today's date and the Chowdeck connection, which change between turns.
+  // Static prompt and profile, each cached, then today's date, the Chowdeck
+  // connection and open orders, which change between turns.
   private async systemMessages(
     turn: ClaimedTurn,
     chowdeck: ChowdeckTurn,
   ): Promise<SystemModelMessage[]> {
-    const profile = await this.profileService.findByUserId(turn.userId);
+    const [profile, openOrders] = await Promise.all([
+      this.profileService.findByUserId(turn.userId),
+      this.ordersService.open(turn.userId),
+    ]);
 
     if (!profile) throw new Error('Profile missing');
 
@@ -361,20 +399,73 @@ export class AgentService {
         content: profileSystemMessage(profile),
         providerOptions: CACHED,
       },
-      { role: 'system', content: turnSystemMessage(new Date(), chowdeck) },
+      {
+        role: 'system',
+        content: turnSystemMessage(new Date(), chowdeck, openOrders),
+      },
     ];
+  }
+
+  // Gives each approved place_order call without a result the quote's real
+  // outcome, read from the quote rather than from the lost reply.
+  private async settleApprovedCalls(
+    turn: ClaimedTurn,
+    message: UIMessage,
+  ): Promise<void> {
+    const context = { userId: turn.userId, sessionId: turn.sessionId };
+
+    const parts = await Promise.all(
+      message.parts.map(async (part) => {
+        if (
+          !isToolUIPart(part) ||
+          part.state !== 'approval-responded' ||
+          !part.approval.approved
+        ) {
+          return part;
+        }
+
+        const quoteId = isRecord(part.input) ? part.input.quote_id : undefined;
+        const result =
+          typeof quoteId === 'string'
+            ? await this.quotesService.outcome(context, quoteId)
+            : ({ status: 'not-placed' } as const);
+
+        return {
+          ...part,
+          state: 'output-available' as const,
+          approval: { ...part.approval, approved: true as const },
+          output: placeOrderOutput(result),
+        };
+      }),
+    );
+
+    await this.sessionsService.replaceAssistantParts(turn, message.id, parts);
+    this.logger.warn('Approved calls settled after a failed reply', context);
   }
 
   // The last state of the streamed reply, with every part as produced.
   private async readReply(
     stream: ReadableStream<UIMessageChunk>,
+    continued: UIMessage | undefined,
   ): Promise<UIMessage | null> {
     let reply: UIMessage | null = null;
+    let unreadable: { error: unknown } | null = null;
 
-    for await (const message of readUIMessageStream({ stream })) {
+    for await (const message of readUIMessageStream({
+      stream,
+      message: continued,
+      // A chunk the reader can't apply ends the stream early, so the reply
+      // would be saved cut short without this.
+      onError: (error) => {
+        unreadable = { error };
+      },
+    })) {
       reply = message;
     }
 
+    // Set from the callback, which narrowing can't see.
+    const failed = unreadable as { error: unknown } | null;
+    if (failed) throw failed.error;
     return reply;
   }
 

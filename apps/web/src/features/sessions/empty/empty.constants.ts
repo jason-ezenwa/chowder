@@ -5,9 +5,9 @@ import type { ChatSuggestion } from './empty.types'
 
 // Tapping one sends it as the first message.
 export const CHAT_SUGGESTIONS: readonly ChatSuggestion[] = [
-  { icon: CoinsIcon, message: 'Lunch under ₦5k' },
-  { icon: LeafIcon, message: 'Something light' },
-  { icon: CalendarBlankIcon, message: 'Plan this week’s lunches' },
+  { icon: CoinsIcon, tone: 'orange', message: 'Lunch under ₦5k' },
+  { icon: LeafIcon, tone: 'green', message: 'Something light' },
+  { icon: CalendarBlankIcon, tone: 'blue', message: 'Plan this week’s lunches' },
 ]
 
 // The hour each part of the day starts at, latest first.

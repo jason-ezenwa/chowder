@@ -1,3 +1,5 @@
+import { generatePath } from 'react-router'
+
 // Mirrors the server's Better Auth password limits.
 export const PASSWORD_MIN_LENGTH = 8
 export const PASSWORD_MAX_LENGTH = 128
@@ -11,6 +13,7 @@ export const PATHS = {
   // The Chat tab: the user's one chat.
   home: '/chat',
   orders: '/orders',
+  orderDetail: '/orders/:id',
   signIn: '/sign-in',
   signUp: '/sign-up',
   onboarding: '/onboarding',
@@ -41,3 +44,6 @@ export const SIGN_IN_ERRORS: Record<number, string> = {
   401: 'Incorrect email or password.',
   [TOO_MANY_REQUESTS_STATUS]: RATE_LIMITED_MESSAGE,
 }
+
+// One order's details screen.
+export const orderPath = (id: string) => generatePath(PATHS.orderDetail, { id })

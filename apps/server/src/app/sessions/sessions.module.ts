@@ -3,6 +3,7 @@ import { MongooseModule } from '@nestjs/mongoose';
 import { AiModule } from '../ai/ai.module';
 import { ChowdeckModule } from '../chowdeck/chowdeck.module';
 import { MealPlansModule } from '../meal-plans/meal-plans.module';
+import { OrdersModule } from '../orders/orders.module';
 import { ProfileGateModule } from '../profile/profile-gate.module';
 import { ProfileModule } from '../profile/profile.module';
 import { AgentToolsFactory } from './agent/agent-tools.factory';
@@ -23,6 +24,7 @@ import { UsageController } from './usage.controller';
     AiModule,
     ChowdeckModule,
     MealPlansModule,
+    OrdersModule,
     ProfileGateModule,
     ProfileModule,
   ],

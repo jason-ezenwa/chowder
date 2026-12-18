@@ -16,21 +16,33 @@ import type { UIMessage } from 'ai';
 import { ClientSession, Connection, Model, QueryFilter, Types } from 'mongoose';
 import { isDuplicateKeyError } from '../../lib/mongo-errors/mongo-errors';
 import type { ChatMessagesDto } from './dto/chat-messages.dto';
-import type { TurnMessageDto } from './dto/run-turn.dto';
+import type { TurnApprovalDto, TurnMessageDto } from './dto/run-turn.dto';
 import { Message, MessageDocument, MessageUsage } from './message.schema';
 import { AgentSession, AgentSessionDocument } from './session.schema';
 import {
   monthlyMessageLimitError,
+  noPendingApprovalError,
   nothingToAnswerError,
   turnRunningError,
 } from './session-errors';
-import { NEWEST_FIRST, OLDEST_FIRST } from './sessions.constants';
+import {
+  MOVED_ON_REASON,
+  NEWEST_FIRST,
+  OLDEST_FIRST,
+} from './sessions.constants';
 import type {
   ClaimedLock,
   ClaimedTurn,
+  LatestMessage,
   MessagePosition,
 } from './sessions.types';
-import { monthlyPeriod, statusOf, toSessionMessage } from './sessions.utils';
+import {
+  answerApprovals,
+  monthlyPeriod,
+  pendingApprovalIds,
+  statusOf,
+  toSessionMessage,
+} from './sessions.utils';
 
 // Each user has one chat, created by their first message.
 @Injectable()
@@ -132,6 +144,7 @@ export class SessionsService {
 
         if (session && message) {
           await this.assertUnderMonthlyLimit(userId, chat._id, transaction);
+          await this.denyPendingApprovals(session._id, transaction);
           await this.insertUserMessage(session._id, message, transaction);
         }
 
@@ -161,6 +174,66 @@ export class SessionsService {
       await this.releaseTurn({ sessionId: claimed.id, startedAt });
       throw error;
     }
+  }
+
+  // Takes the lock to carry on the latest reply, which must be waiting on
+  // this approval. The answer is stored on its part; no message is counted.
+  async claimApprovalTurn(
+    userId: string,
+    approval: TurnApprovalDto,
+  ): Promise<ClaimedTurn> {
+    const chat = await this.findChat(userId);
+    if (!chat) throw noPendingApprovalError();
+
+    const startedAt = new Date();
+
+    const claimed = await this.connection.transaction(async (transaction) => {
+      const session = await this.sessionModel.findOneAndUpdate(
+        { _id: chat._id, turnStartedAt: null },
+        { $set: { turnStartedAt: startedAt } },
+        { returnDocument: 'after', session: transaction },
+      );
+
+      if (!session) throw turnRunningError();
+
+      const [last, asked] = await this.lastTwo(session._id, transaction);
+
+      if (
+        last?.role !== 'assistant' ||
+        asked?.role !== 'user' ||
+        !pendingApprovalIds(last.parts).includes(approval.id)
+      ) {
+        throw noPendingApprovalError();
+      }
+
+      await this.messageModel.updateOne(
+        { _id: last._id },
+        {
+          $set: {
+            parts: answerApprovals(last.parts, [approval.id], {
+              approved: approval.approved,
+            }),
+          },
+        },
+        { session: transaction },
+      );
+
+      return { session, continues: last.uiId, messageId: asked.uiId };
+    });
+
+    this.logger.log('Approval answered', {
+      userId,
+      sessionId: claimed.session.id,
+      approved: approval.approved,
+    });
+
+    return {
+      userId,
+      sessionId: claimed.session.id,
+      startedAt,
+      messageId: claimed.messageId,
+      continues: claimed.continues,
+    };
   }
 
   // Only this turn's own stamp is cleared, never a later turn's.
@@ -212,7 +285,44 @@ export class SessionsService {
     return messages.map(({ uiId, role, parts }) => ({ id: uiId, role, parts }));
   }
 
-  // Appended once, never edited afterwards.
+  // A continued reply keeps its id and earlier parts, so nothing the model
+  // already read changes. Usage adds up across the reply's turns.
+  async extendAssistantMessage(
+    turn: ClaimedTurn,
+    message: UIMessage,
+    usage: MessageUsage,
+  ): Promise<void> {
+    await this.messageModel.updateOne(
+      {
+        session: new Types.ObjectId(turn.sessionId),
+        uiId: message.id,
+        role: 'assistant',
+      },
+      {
+        $set: { parts: message.parts, 'usage.model': usage.model },
+        $inc: {
+          'usage.inputTokens': usage.inputTokens,
+          'usage.outputTokens': usage.outputTokens,
+          'usage.cacheReadTokens': usage.cacheReadTokens,
+          'usage.cacheWriteTokens': usage.cacheWriteTokens,
+        },
+      },
+    );
+  }
+
+  // Puts back an assistant message's parts after its continued reply failed.
+  async replaceAssistantParts(
+    turn: ClaimedTurn,
+    uiId: string,
+    parts: UIMessage['parts'],
+  ): Promise<void> {
+    await this.messageModel.updateOne(
+      { session: new Types.ObjectId(turn.sessionId), uiId, role: 'assistant' },
+      { $set: { parts } },
+    );
+  }
+
+  // Appended once; afterwards only a continued reply extends it.
   async appendAssistantMessage(
     turn: ClaimedTurn,
     message: UIMessage,
@@ -397,6 +507,47 @@ export class SessionsService {
     if (last?.role !== 'user') throw nothingToAnswerError();
 
     return last.uiId;
+  }
+
+  // A new message means the user moved on from a confirmation card, so its
+  // tool call is answered as declined before the message lands.
+  private async denyPendingApprovals(
+    sessionId: Types.ObjectId,
+    transaction: ClientSession,
+  ): Promise<void> {
+    const [last] = await this.lastTwo(sessionId, transaction);
+    if (last?.role !== 'assistant') return;
+
+    const pending = pendingApprovalIds(last.parts);
+    if (pending.length === 0) return;
+
+    await this.messageModel.updateOne(
+      { _id: last._id },
+      {
+        $set: {
+          parts: answerApprovals(last.parts, pending, {
+            approved: false,
+            reason: MOVED_ON_REASON,
+          }),
+        },
+      },
+      { session: transaction },
+    );
+  }
+
+  // The newest message and the one before it.
+  private lastTwo(
+    sessionId: Types.ObjectId,
+    transaction: ClientSession,
+  ): Promise<LatestMessage[]> {
+    return this.messageModel
+      .find({ session: sessionId })
+      .sort(NEWEST_FIRST)
+      .limit(2)
+      .select('role uiId parts')
+      .session(transaction)
+      .lean<LatestMessage[]>()
+      .exec();
   }
 
   private async insertUserMessage(

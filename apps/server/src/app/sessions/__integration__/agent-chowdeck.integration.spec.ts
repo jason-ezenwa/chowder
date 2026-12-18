@@ -27,19 +27,28 @@ import {
 import { signUp } from '../../../lib/__integration__/sign-up.fixture';
 
 const OUR_TOOLS = [
+  'place_order',
+  'quote_order',
   'recommend_meals',
   'save_meal_plan',
   'show_chowdeck_connect',
 ];
 
 // The allowlisted Chowdeck tools, offered whatever the connection's state.
+// Payment and checkout tools stay with the server.
 const CHOWDECK_TOOLS = [
+  'create_cart',
+  'get_cart',
+  'get_order_status',
+  'get_order_timeline',
   'get_saved_addresses',
   'get_restaurant_menu',
   'get_vendor_catalog',
+  'get_voucher_balances',
   'search_products',
   'search_restaurants',
   'search_vendors',
+  'update_cart',
 ];
 
 const ALL_TOOLS = [...OUR_TOOLS, ...CHOWDECK_TOOLS].sort();
@@ -105,7 +114,7 @@ describe('Agent with Chowdeck (integration)', () => {
     (fakeAnthropicApi.requests[index].system ?? []).map(({ text }) => text);
 
   describe('connected', () => {
-    it('offers only the read-only allowlist, with the default address by id and label', async () => {
+    it('offers only the allowlist, never checkout or payment, with the default address by id and label', async () => {
       // Production's 21 tools, cart and checkout included.
       for (const { name } of SPIKE.tools.tools) {
         fakeChowdeck.tools[name] ??= () => FAILED_TOOL_RESULT;

@@ -19,6 +19,7 @@ import { HomePage } from './pages/home/index.tsx'
 import { LandingPage } from './pages/landing/index.tsx'
 import { OnboardingConnectPage } from './pages/onboarding/connect/index.tsx'
 import { OnboardingPage } from './pages/onboarding/index.tsx'
+import { OrderDetailPage } from './pages/orders/detail/index.tsx'
 import { OrdersPage } from './pages/orders/index.tsx'
 import { ProfilePage } from './pages/profile/index.tsx'
 import { ConfirmAddressPage } from './pages/profile/delivery-addresses/add/confirm/index.tsx'
@@ -55,6 +56,7 @@ export const routes: RouteObject[] = [
         children: [
           { path: PATHS.home, Component: HomePage },
           { path: PATHS.orders, Component: OrdersPage },
+          { path: PATHS.orderDetail, Component: OrderDetailPage },
           { path: PATHS.profile, Component: ProfilePage },
           { path: PATHS.preferences, Component: PreferencesPage },
           { path: PATHS.connectedApps, Component: ConnectedAppsPage },

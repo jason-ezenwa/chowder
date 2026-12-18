@@ -65,6 +65,15 @@ export function NavigationSection() {
                 <SheetDescription>On phones the sidebar opens here.</SheetDescription>
               </SheetContent>
             </Sheet>
+            <Sheet>
+              <SheetTrigger asChild>
+                <Button>Open bottom sheet</Button>
+              </SheetTrigger>
+              <SheetContent side="bottom">
+                <SheetTitle className="text-doc-title">Pay with</SheetTitle>
+                <SheetDescription className="mt-1 text-caption">side="bottom": a choice from a card, such as how to pay.</SheetDescription>
+              </SheetContent>
+            </Sheet>
           </div>
         </Specimen>
         <Specimen label="Tabs: the selected tab takes the neutral fill">

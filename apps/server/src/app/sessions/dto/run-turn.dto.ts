@@ -1,6 +1,7 @@
 import { trim } from '../../common/transforms';
 import { Transform, Type } from 'class-transformer';
 import {
+  IsBoolean,
   IsNotEmpty,
   IsOptional,
   IsString,
@@ -23,9 +24,26 @@ export class TurnMessageDto {
   text: string;
 }
 
+export class TurnApprovalDto {
+  // The approval id on the pending tool part.
+  @IsString()
+  @IsNotEmpty()
+  @MaxLength(SESSION_LIMITS.messageIdMaxLength)
+  id: string;
+
+  @IsBoolean()
+  approved: boolean;
+}
+
+// At most one of the two: a new message, or an answer to the pending approval.
 export class RunTurnDto {
   @IsOptional()
   @ValidateNested()
   @Type(() => TurnMessageDto)
   message?: TurnMessageDto;
+
+  @IsOptional()
+  @ValidateNested()
+  @Type(() => TurnApprovalDto)
+  approval?: TurnApprovalDto;
 }

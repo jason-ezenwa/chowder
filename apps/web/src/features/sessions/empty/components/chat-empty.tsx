@@ -1,5 +1,6 @@
 import { useState } from 'react'
 import { Button } from '@/components/ui/button'
+import { IconTile } from '@/components/ui/icon-tile'
 import { useFirstName } from '@/hooks/use-first-name'
 import { CHAT_SUGGESTIONS } from '../empty.constants'
 import type { ChatEmptyProps } from '../empty.types'
@@ -19,10 +20,12 @@ export function ChatEmpty({ disabled, onSend }: ChatEmptyProps) {
           What are you in the mood for?
         </h1>
         <ul aria-label="Suggestions" className="mt-6 flex flex-col items-start gap-2">
-          {CHAT_SUGGESTIONS.map(({ icon: Icon, message }) => (
+          {CHAT_SUGGESTIONS.map(({ icon: Icon, tone, message }) => (
             <li key={message}>
-              <Button variant="suggestion" size="pill" disabled={disabled} onClick={() => onSend(message)}>
-                <Icon aria-hidden="true" />
+              <Button variant="suggestion" size="pill-icon" disabled={disabled} onClick={() => onSend(message)}>
+                <IconTile tone={tone} size="sm">
+                  <Icon />
+                </IconTile>
                 {message}
               </Button>
             </li>

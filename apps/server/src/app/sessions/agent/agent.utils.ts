@@ -1,9 +1,19 @@
-import { dietLabel, leaveOutLabel, usualSpendLabel } from '@chowder/contracts';
+import {
+  dietLabel,
+  leaveOutLabel,
+  usualSpendLabel,
+  type PlaceOrderResult,
+} from '@chowder/contracts';
 import { TZDate } from '@date-fns/tz';
 import { format, startOfWeek } from 'date-fns';
 import type { ProviderMetadata, StopCondition, ToolSet } from 'ai';
 import type { ChowdeckTurn } from '../../chowdeck/mcp/agent-tools/agent-tools.types';
-import { AGENT_TIME_ZONE, CHOWDECK_STATE_LINES } from './agent.constants';
+import {
+  AGENT_TIME_ZONE,
+  CHOWDECK_STATE_LINES,
+  NOT_PLACED_NOTES,
+} from './agent.constants';
+import type { OpenOrder } from '../../orders/orders.service';
 import type { Profile } from '../../profile/profile.schema';
 
 // The second system message: rebuilt every turn, so a taste edited on the
@@ -46,8 +56,19 @@ export function droppedThinking(metadata: ProviderMetadata | undefined): {
 
 // The third system message: today's date where the user is, and the
 // Chowdeck connection. Only the default address's id and label reach the model.
-export function turnSystemMessage(now: Date, chowdeck: ChowdeckTurn): string {
-  return `<today>\n${todayLine(now)}\n</today>\n<chowdeck>\n${chowdeckLines(chowdeck)}\n</chowdeck>`;
+export function turnSystemMessage(
+  now: Date,
+  chowdeck: ChowdeckTurn,
+  openOrders: OpenOrder[],
+): string {
+  return `<today>\n${todayLine(now)}\n</today>\n<chowdeck>\n${chowdeckLines(chowdeck)}${ordersLine(openOrders)}\n</chowdeck>`;
+}
+
+// The user's unfinished orders, by Chowdeck order id, as last read.
+function ordersLine(orders: OpenOrder[]): string {
+  return orders.length > 0
+    ? `\nTheir unfinished orders: ${JSON.stringify(orders)}`
+    : '';
 }
 
 function chowdeckLines(chowdeck: ChowdeckTurn): string {
@@ -76,3 +97,10 @@ export const recommendationShown: StopCondition<ToolSet> = ({ steps }) =>
     .at(-1)
     ?.toolResults.some((result) => result.toolName === 'recommend_meals') ??
   false;
+
+// What place_order tells the model, with the note shown beside its step.
+export function placeOrderOutput(result: PlaceOrderResult) {
+  return result.status === 'placed'
+    ? { ok: true as const, ...result }
+    : { ok: false as const, note: NOT_PLACED_NOTES[result.status], ...result };
+}
