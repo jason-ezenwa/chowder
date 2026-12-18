@@ -4,7 +4,7 @@ import { cn } from "@/lib/utils"
 import { Slot } from "radix-ui"
 import { Spinner } from "@/components/ui/spinner"
 
-// Frost Sky buttons are pills. Primary is the only blue fill, one per screen, never with an icon.
+// Sky buttons are pills. Primary is the only blue fill, one per screen, never with an icon.
 const buttonVariants = cva(
   "group/button inline-flex shrink-0 items-center justify-center rounded-full border border-transparent text-button whitespace-nowrap transition-colors select-none active:not-aria-[haspopup]:translate-y-[0.5px] disabled:pointer-events-none disabled:not-data-loading:opacity-45 data-loading:[&_[data-icon=inline-start]:not([data-slot=spinner])]:hidden aria-invalid:border-destructive [&_svg]:pointer-events-none [&_svg]:shrink-0 [&_svg:not([class*='size-'])]:size-[18px]",
   {
@@ -46,7 +46,7 @@ const buttonVariants = cva(
         "icon-lg": "size-control-lg [&_svg:not([class*='size-'])]:size-[22px]",
         // The 44px touch target in the phone top bar.
         "icon-touch": "size-11 [&_svg:not([class*='size-'])]:size-5",
-        // A round button floating over content, such as the chat's jump to the latest message: frosted
+        // A round button floating over content, such as the chat's jump to the latest message: a soft blur over
         // white, so it reads as a button while the text behind still shows through.
         "icon-float": "size-control border border-border bg-card/70 text-foreground backdrop-blur-xs",
       },
