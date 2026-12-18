@@ -8,9 +8,6 @@ export function DishOrbit() {
   return (
     <div aria-hidden="true" className="relative mx-auto size-[304px] lg:size-[356px] shrink-0 max-[360px]:scale-90">
       <div className="absolute inset-[40px] lg:inset-[46px] rounded-full border border-dashed border-primary/25" />
-      <div className="absolute top-1/2 left-1/2 size-36 -translate-1/2">
-        <div className="size-full rounded-full bg-card motion-safe:animate-glow" />
-      </div>
       <div className="absolute top-1/2 left-1/2 flex size-24 -translate-1/2 items-center justify-center rounded-[30px] bg-brand text-brand-foreground">
         <BowlFoodIcon weight="fill" className="size-12" />
       </div>
