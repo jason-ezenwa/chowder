@@ -81,8 +81,8 @@ export function ConfirmPreview() {
       <div className="flex flex-col gap-2 px-1">
         <div className="text-doc-title">{CONFIRM_DISH.name}</div>
         <div className="flex items-center gap-2 text-reading">
-          <IconTile tone="violet" className="size-6 [&_svg]:size-3.5">
-            <StorefrontIcon weight="fill" />
+          <IconTile tone="violet">
+            <StorefrontIcon />
           </IconTile>
           {CONFIRM_DISH.restaurant}
         </div>
@@ -110,8 +110,8 @@ export function TrackPreview() {
   return (
     <div className="surface flex flex-col gap-4 rounded-2xl p-4 tabular-nums">
       <div className="flex items-center gap-3">
-        <IconTile size="lg" tone="orange" className="size-11">
-          <MopedIcon weight="fill" />
+        <IconTile size="lg" tone="orange">
+          <MopedIcon />
         </IconTile>
         <div className="flex-1">
           <div className="text-reading-strong">On the way</div>
