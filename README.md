@@ -1,21 +1,42 @@
 # Chowder
 
-Chowder helps you decide what to eat. Say what you feel like and it picks food
-around your tastes: what you eat, what to leave out, and what you usually spend
-on a meal.
+**Stop thinking about what to eat.** Chowder plans your meals around your
+tastes, then places the orders for you on your Chowdeck account.
 
-This first phase covers sign-up with email verification, picking your tastes,
-the chat and your profile. Ordering through Chowdeck comes next.
+**[Try it at chowder.chukwuemelie.com](https://chowder.chukwuemelie.com)**
 
-## Repository layout
+![Three Chowder posters: "Stop thinking about what to eat." over the chat's opening screen, "Weekly meal plans." over a week of lunches planned under ₦25k, and "From craving to doorstep." over an order confirmation and live tracking](docs/images/posters.jpg)
+
+## What it does
+
+No one likes thinking about what to eat every day. With Chowder, you get
+weekly meal plans, so you don't have to worry about lunch. Simply ask Chowder
+for your meal plan, and it helps you figure it out and places the orders for
+you on your Chowdeck account. Connect your Chowdeck account, fund your
+Chowdeck wallet, and you're good to go.
+
+## How it is built
+
+- **An agent on your own Chowdeck account.** You connect Chowdeck through its
+  MCP server over OAuth, and the agent works through typed tools to search
+  restaurants, read menus, build carts and quote orders.
+- **Nothing is ordered until you confirm.** Placing an order shows a
+  confirmation card, and the order goes through only when you tap Confirm.
+- **Picks around your tastes.** What you eat, what to leave out and what you
+  usually spend on a meal shape every pick and every plan.
+
+## Stack
 
 | Workspace | What it is |
 | --- | --- |
-| `apps/server` | NestJS API on MongoDB (Mongoose), with Better Auth for email and password sign-in |
+| `apps/server` | NestJS API on MongoDB (Mongoose), Better Auth for email and password sign-in, Claude through the Vercel AI SDK, Chowdeck through its MCP server, Resend for email |
 | `apps/web` | React 19 + Vite single-page app, styled with Tailwind v4 and shadcn components |
 | `apps/e2e` | Playwright browser tests against the whole stack |
 | `packages/contracts` | Types, constants and schemas shared by the web app and the server (`@chowder/contracts`), including the app config |
 | `packages/lint-rules` | Custom lint rules both apps load through oxlint |
+
+It is a pnpm + Turborepo monorepo. The web app is on Cloudflare Pages and the
+API on Render, both deployed once CI passes.
 
 ## Running locally
 
