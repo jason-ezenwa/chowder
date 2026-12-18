@@ -7,24 +7,27 @@ import { server } from '@/test/integration/server'
 
 const HEADLINE = 'Today’s lunch: sorted.'
 
+// The page is the same for everyone; sign-up and sign-in send a signed-in visitor on to the chat.
+function expectTheWayIn() {
+  for (const link of screen.getAllByRole('link', { name: 'Get started' })) expect(link).toHaveAttribute('href', '/sign-up')
+  expect(screen.getByRole('link', { name: 'Sign in' })).toHaveAttribute('href', '/sign-in')
+}
+
 describe('Landing (integration)', () => {
-  it('shows a signed-out visitor the landing page, with sign-up and sign-in', async () => {
+  it('shows a signed-out visitor the landing page, with Get started and Sign in', async () => {
     const router = renderRoute('/')
 
     expect(await screen.findByRole('heading', { level: 1, name: HEADLINE })).toBeInTheDocument()
+    expectTheWayIn()
     expect(router.state.location.pathname).toBe('/')
-
-    expect(screen.getAllByRole('link', { name: 'Get started' })[0]).toHaveAttribute('href', '/sign-up')
-    expect(screen.getAllByRole('link', { name: 'I already have an account' })[0]).toHaveAttribute('href', '/sign-in')
   })
 
-  it('keeps a signed-in user on the landing page, with a way into the chat', async () => {
+  it('shows a signed-in user the same page, without redirecting', async () => {
     signInAs()
     const router = renderRoute('/')
 
-    expect((await screen.findAllByRole('link', { name: 'Open Chowder' }))[0]).toHaveAttribute('href', '/chat')
-    expect(screen.getByRole('heading', { level: 1, name: HEADLINE })).toBeInTheDocument()
-    expect(screen.queryByRole('link', { name: 'Get started' })).not.toBeInTheDocument()
+    expect(await screen.findByRole('heading', { level: 1, name: HEADLINE })).toBeInTheDocument()
+    expectTheWayIn()
     expect(router.state.location.pathname).toBe('/')
   })
 
@@ -33,7 +36,7 @@ describe('Landing (integration)', () => {
     const router = renderRoute('/')
 
     expect(await screen.findByRole('heading', { level: 1, name: HEADLINE })).toBeInTheDocument()
-    expect(screen.getAllByRole('link', { name: 'Get started' })[0]).toHaveAttribute('href', '/sign-up')
+    expectTheWayIn()
     expect(router.state.location.pathname).toBe('/')
   })
 })
