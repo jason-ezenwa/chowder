@@ -280,7 +280,7 @@ describe('Ordering (integration)', () => {
       });
     });
 
-    it('stays generic when Chowdeck refuses a wallet order without a shortfall', async () => {
+    it("says not placed, with Chowdeck's reason, when it refuses a wallet order without a shortfall", async () => {
       const user = await connectedUser();
       const { approvalId } = await quoteAndAsk(user);
       fakeChowdeck.tools.confirm_checkout = () => refused({ status: 'failed', message: 'Vendor closed' });
@@ -288,7 +288,7 @@ describe('Ordering (integration)', () => {
       await confirm(user, approvalId, 'Not placed.');
 
       const place = partOf(await lastReplyParts(user.userId), 'place_order');
-      expect(place?.output).toMatchObject({ ok: false, status: 'not-placed' });
+      expect(place?.output).toMatchObject({ ok: false, status: 'not-placed', reason: 'Vendor closed' });
     });
 
     it('says the card was refused when its payment fails, and saves no order', async () => {

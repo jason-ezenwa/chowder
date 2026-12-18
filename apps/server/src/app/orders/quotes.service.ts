@@ -294,8 +294,9 @@ export class QuotesService {
     // Chowdeck said no: nothing was placed. A refused payment says why.
     if (code === 'chowdeck-request-failed') {
       await this.settle(context, quote, 'failed', Date.now());
-      const refusal = paymentRefusal(chowdeckRefusal(error), quote.payment.method);
-      if (!refusal) return { status: 'not-placed' };
+      const refused = chowdeckRefusal(error);
+      const refusal = paymentRefusal(refused, quote.payment.method);
+      if (!refusal) return { status: 'not-placed', reason: refused?.message ?? null };
 
       const { kind, ...detail } = refusal;
       return { status: kind, ...detail } as PlaceOrderResult;
