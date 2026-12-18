@@ -1,3 +1,4 @@
+import { LinkIcon } from '@phosphor-icons/react/dist/csr/Link'
 import { MopedIcon } from '@phosphor-icons/react/dist/csr/Moped'
 import { StorefrontIcon } from '@phosphor-icons/react/dist/csr/Storefront'
 import { Mark } from '@/components/brand/mark'
@@ -129,7 +130,7 @@ export function ConnectPreview() {
   return (
     <div className="flex items-center justify-center gap-4 py-4">
       <Mark size="lg" className="size-18 rounded-[22px] [&>svg]:size-9" />
-      <div aria-hidden="true" className="h-0.5 w-18 bg-[linear-gradient(90deg,var(--muted-foreground)_50%,transparent_50%)] bg-size-[8px_2px]" />
+      <LinkIcon aria-hidden="true" className="size-6 text-muted-foreground" />
       <ChowdeckMark size="lg" className="size-18 text-headline" />
       <span className="sr-only">Chowder connects to Chowdeck</span>
     </div>
