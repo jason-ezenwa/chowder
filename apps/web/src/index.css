@@ -550,6 +550,14 @@
   }
 }
 
+/* Marketing only: a landing page section heading, 28 / 500 / -2.5%, in the hero's lighter weight. */
+@utility text-hero-section {
+  font-size: 1.75rem;
+  line-height: 2.125rem;
+  font-weight: 500;
+  letter-spacing: -0.025em;
+}
+
 @utility text-lede {
   font-size: 1.25rem;
   line-height: 1.75rem;
