@@ -11,20 +11,11 @@ import { tool, type ToolSet } from 'ai';
 import type { SessionContext } from '../../common/common.types';
 import { errorName } from '../../common/error-name';
 import { chowdeckErrorCode, chowdeckRefusal } from '../../chowdeck/chowdeck-errors';
-import { CHOWDECK_TOOL_FAILURES } from '../../chowdeck/mcp/agent-tools/agent-tools.constants';
-import type { ChowdeckErrorCode } from '@chowder/contracts';
+import { chowdeckToolFailure } from '../../chowdeck/mcp/agent-tools/agent-tools.utils';
 import { MealPlansService } from '../../meal-plans/meal-plans.service';
 import { QuotesService } from '../../orders/quotes.service';
 import { TOOL_FAILURE } from './agent.constants';
 import { placeOrderOutput } from './agent.utils';
-
-type ChowdeckToolFailure = {
-  ok: false;
-  code: ChowdeckErrorCode;
-  message: string;
-  note: string;
-  reason?: string;
-};
 
 // The ids come from the signed-in request and are captured here, never
 // taken from the model's input. Each tool only calls a service method.
@@ -167,7 +158,7 @@ export class AgentToolsFactory {
     abortSignal: AbortSignal | undefined,
     toolName: string,
     run: () => Promise<T>,
-  ): Promise<T | typeof TOOL_FAILURE | ChowdeckToolFailure> {
+  ): Promise<T | typeof TOOL_FAILURE | ReturnType<typeof chowdeckToolFailure>> {
     if (abortSignal?.aborted) {
       this.logToolCall(context, toolName, false, { reason: 'turn-stopped' });
       return TOOL_FAILURE;
@@ -183,8 +174,7 @@ export class AgentToolsFactory {
       });
       if (!code) return TOOL_FAILURE;
 
-      const reason = chowdeckRefusal(error)?.message;
-      return { ok: false as const, code, ...CHOWDECK_TOOL_FAILURES[code], ...(reason && { reason }) };
+      return chowdeckToolFailure(code, chowdeckRefusal(error)?.message);
     }
   }
 

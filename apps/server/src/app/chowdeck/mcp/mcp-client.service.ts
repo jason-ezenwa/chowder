@@ -18,14 +18,13 @@ import { chowdeckFailureCode } from '../chowdeck.utils';
 import { MongoOAuthProvider } from '../oauth/mongo-oauth-provider';
 import {
   ALLOWED_CHOWDECK_TOOLS,
-  CHOWDECK_TOOL_FAILURES,
   TOOL_DEFINITIONS_TTL_MS,
 } from './agent-tools/agent-tools.constants';
 import type {
   AllowedChowdeckTool,
   ChowdeckTurn,
 } from './agent-tools/agent-tools.types';
-import { allowedDefinitions } from './agent-tools/agent-tools.utils';
+import { allowedDefinitions, chowdeckToolFailure } from './agent-tools/agent-tools.utils';
 import { AGENT_TRIMS } from './agent-tools/agent-trims';
 import { trackedFetch } from './chowdeck-fetch';
 import type {
@@ -302,12 +301,7 @@ export class McpClientService {
           ? refusalMessage(result)
           : null;
 
-      return {
-        ok: false as const,
-        code,
-        ...CHOWDECK_TOOL_FAILURES[code],
-        ...(reason && { reason }),
-      };
+      return chowdeckToolFailure(code, reason);
     }
   }
 
