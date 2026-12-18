@@ -24,11 +24,12 @@ export function LandingHero({ signedIn }: LandingHeroProps) {
             </Button>
           )}
         </header>
-        <div className="flex flex-1 flex-col pt-4 lg:flex-row-reverse lg:items-center lg:justify-between lg:gap-16 lg:px-6 lg:pt-0">
+        {/* One centred column on a phone, held in the middle of the screen; headline left of the orbit when wide. */}
+        <div className="flex flex-1 flex-col justify-center gap-8 py-4 lg:flex-row-reverse lg:items-center lg:justify-between lg:gap-16 lg:px-6 lg:py-0">
           <DishOrbit />
-          <div className="mt-6 flex flex-1 flex-col px-6 lg:mt-0 lg:max-w-lg lg:flex-none lg:px-0">
+          <div className="flex flex-col gap-8 px-6 text-center lg:max-w-lg lg:gap-10 lg:px-0 lg:text-left">
             <RollingHeadline />
-            <LandingCtas signedIn={signedIn} className="mt-auto pt-8 lg:mt-10 lg:w-80" />
+            <LandingCtas signedIn={signedIn} className="lg:w-80" />
           </div>
         </div>
       </div>
