@@ -20,7 +20,7 @@ export function DishOrbit() {
                 alt=""
                 width={92}
                 height={92}
-                className="size-full rounded-full border-3 border-card object-cover shadow-[0_8px_20px_rgb(20_38_59/0.12)] motion-safe:animate-orbit-counter"
+                className="size-full rounded-full object-cover shadow-[0_8px_20px_rgb(20_38_59/0.12)] motion-safe:animate-orbit-counter"
               />
             </div>
           </div>
