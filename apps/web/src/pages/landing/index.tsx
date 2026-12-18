@@ -1,8 +1,5 @@
-import { Welcome } from '@/features/landing/components/welcome'
-import { useRedirectSignedIn } from '@/features/landing/hooks/use-redirect-signed-in'
+import { Landing } from '@/features/landing/components/landing'
 
 export function LandingPage() {
-  useRedirectSignedIn()
-
-  return <Welcome />
+  return <Landing />
 }
