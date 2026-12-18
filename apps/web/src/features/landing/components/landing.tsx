@@ -1,17 +1,14 @@
-import { useSignedIn } from '../hooks/use-signed-in'
-import { LandingCtas } from './landing-ctas'
+import { GetStarted } from './get-started'
 import { AskChips, ConfirmPreview, ConnectPreview, PicksList, TrackPreview, WeekFan } from './landing-demos'
 import { LandingFooter } from './landing-footer'
 import { LandingHero } from './landing-hero'
 import { LandingSection } from './landing-section'
 
-// The blue hero, what Chowder does from asking to delivery, then the way in again.
+// The hero, what Chowder does from asking to delivery, then the way in again.
 export function Landing() {
-  const signedIn = useSignedIn()
-
   return (
     <div className="bg-card text-foreground">
-      <LandingHero signedIn={signedIn} />
+      <LandingHero />
       <main className="mx-auto flex max-w-xl flex-col gap-16 px-6 pt-14 pb-16">
         <LandingSection title="Ask for anything.">
           <AskChips />
@@ -35,7 +32,7 @@ export function Landing() {
       <section className="bg-mist px-6 pt-16 pb-12 text-center">
         <div className="mx-auto flex max-w-xl flex-col gap-8">
           <h2 className="text-hero">Stop thinking about what to eat.</h2>
-          <LandingCtas signedIn={signedIn} />
+          <GetStarted />
         </div>
       </section>
       <LandingFooter />
