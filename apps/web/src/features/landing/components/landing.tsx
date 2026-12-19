@@ -1,3 +1,4 @@
+import { Wisp } from '@/components/brand/wisp'
 import { useMistChrome } from '@/features/landing/hooks/use-mist-chrome'
 import { GetStarted } from './get-started'
 import { AskChips, ConfirmPreview, ConnectPreview, PicksList, TrackPreview, WeekFan } from './landing-demos'
@@ -15,7 +16,7 @@ export function Landing() {
         <LandingSection title="Ask for anything.">
           <AskChips />
         </LandingSection>
-        <LandingSection title="Get a few good picks.">
+        <LandingSection title="Get a few good picks." mascot={<Wisp pose="wink" />}>
           <PicksList />
         </LandingSection>
         <LandingSection title="Or plan the whole week.">
