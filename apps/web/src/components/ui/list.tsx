@@ -119,4 +119,41 @@ function ListRowCaret({ className }: { className?: string }) {
   return <CaretRightIcon aria-hidden="true" className={cn("size-[18px] shrink-0 text-icon", className)} />
 }
 
-export { List, ListRow, ListRowIcon, ListRowContent, ListRowTitle, ListRowDescription, ListRowDescriptionSkeleton, ListRowValue, ListRowCaret }
+// Rows held in place while a list loads, shaped like the rows to come: an optional day label or tile,
+// a title bar over `lines` detail bars, and an optional figure or button on the right.
+const SKELETON_TITLE_WIDTHS = ["w-40", "w-32", "w-36", "w-28"]
+
+function ListSkeleton({
+  rows = 3,
+  lines = 1,
+  lead,
+  value,
+  className,
+}: {
+  rows?: number
+  lines?: 0 | 1 | 2
+  lead?: "label" | "tile"
+  value?: "figure" | "button"
+  className?: string
+}) {
+  return (
+    <List aria-hidden="true" data-slot="list-skeleton" className={className}>
+      {Array.from({ length: rows }, (_, row) => (
+        <ListRow key={row} className={cn("gap-4", lines > 0 && "min-h-16")}>
+          {lead === "label" ? <Skeleton className="h-4 w-9 shrink-0" /> : null}
+          {lead === "tile" ? <Skeleton className="size-10 shrink-0 rounded-icon-tile" /> : null}
+          <ListRowContent className="gap-2">
+            <Skeleton className={cn("h-4 max-w-full", SKELETON_TITLE_WIDTHS[row % SKELETON_TITLE_WIDTHS.length])} />
+            {Array.from({ length: lines }, (_, line) => (
+              <Skeleton key={line} className={cn("h-3.5 max-w-full", line === 0 ? "w-28" : "w-20")} />
+            ))}
+          </ListRowContent>
+          {value === "figure" ? <Skeleton className="h-4 w-14 shrink-0" /> : null}
+          {value === "button" ? <Skeleton className="h-9 w-24 shrink-0 rounded-full" /> : null}
+        </ListRow>
+      ))}
+    </List>
+  )
+}
+
+export { List, ListRow, ListRowIcon, ListRowContent, ListRowTitle, ListRowDescription, ListRowDescriptionSkeleton, ListRowValue, ListRowCaret, ListSkeleton }

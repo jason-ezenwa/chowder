@@ -10,6 +10,7 @@ import {
   ListRowIcon,
   ListRowTitle,
   ListRowValue,
+  ListSkeleton,
 } from '@/components/ui/list'
 import { dishRows, profileRows, settingRows } from '../design-system.constants'
 import { Section, Specimen } from './section.tsx'
@@ -87,6 +88,9 @@ export function ListSection() {
               </ListRow>
             ))}
           </List>
+        </Specimen>
+        <Specimen label="Loading: ListSkeleton, shaped like the rows to come (here, past orders)">
+          <ListSkeleton rows={3} lines={2} value="button" />
         </Specimen>
       </div>
     </Section>

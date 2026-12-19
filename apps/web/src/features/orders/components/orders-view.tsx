@@ -5,7 +5,7 @@ import { useState } from 'react'
 import { Link } from 'react-router'
 import { Alert, AlertAction, AlertDescription } from '@/components/ui/alert'
 import { Button } from '@/components/ui/button'
-import { List, ListRow, ListRowDescription, ListRowTitle } from '@/components/ui/list'
+import { List, ListRow, ListRowDescription, ListRowTitle, ListSkeleton } from '@/components/ui/list'
 import { Skeleton } from '@/components/ui/skeleton'
 import { orderPath, PATHS } from '@/lib/auth/auth.constants'
 import { formatKobo } from '@/lib/format-kobo'
@@ -50,7 +50,14 @@ export function OrdersView() {
     )
   }
 
-  if (!data) return <Skeleton className="h-96 w-full rounded-2xl" />
+  if (!data) {
+    return (
+      <div role="status" aria-label="Loading orders" className="flex flex-col gap-1">
+        <Skeleton className="mx-2 my-1 h-4 w-24" />
+        <ListSkeleton rows={4} lines={2} value="button" />
+      </div>
+    )
+  }
 
   const orders = data.pages.flatMap((page) => page.orders)
 

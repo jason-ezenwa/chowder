@@ -16,7 +16,15 @@ import { SavedAddressOptions } from './saved-address-options'
 export function DeliveryAddresses() {
   const { data: connection } = useConnection()
 
-  if (!connection) return <Skeleton className="h-40 w-full rounded-3xl" />
+  if (!connection) {
+    return (
+      <div role="status" aria-label="Loading addresses" className="flex flex-col gap-3">
+        <Skeleton className="h-20 w-full rounded-3xl" />
+        <Skeleton className="h-20 w-full rounded-3xl" />
+        <Skeleton className="mt-1 h-11 w-40 rounded-full" />
+      </div>
+    )
+  }
 
   if (connection.status !== 'connected') {
     const { message, action } = CONNECT_FIRST[connection.status]

@@ -23,7 +23,7 @@ import {
 } from '../orders.constants'
 import type { OrderConfirmationCardProps } from '../orders.types'
 import { isExpired, paymentKey, paymentRefusalLine } from '../orders.utils'
-import { MoneyRows } from './money-rows'
+import { MoneyRows, MoneyRowsSkeleton } from './money-rows'
 import { PaymentIcon, PaymentSheet } from './payment-sheet'
 
 // True once `expiresAt` has passed, flipping by itself at that moment.
@@ -64,7 +64,30 @@ export function OrderConfirmationCard({ quoteId, approvalId, onConfirm }: OrderC
   const refusal = paymentRefusalLine(update.error)
 
   if (error) return <p className="text-caption text-muted-foreground">{QUOTE_FAILED_MESSAGE}</p>
-  if (!quote) return <Skeleton className="h-64 w-full rounded-3xl md:max-w-110" />
+  if (!quote) {
+    return (
+      <Card size="lg" role="status" aria-label="Loading order quote" className="gap-0 px-6 pt-5 pb-6 md:max-w-110">
+        <div className="flex items-center gap-3">
+          <Skeleton className="size-10 shrink-0 rounded-icon-tile" />
+          <Skeleton className="h-6 w-40" />
+        </div>
+        <div className="mt-4">
+          <MoneyRowsSkeleton />
+        </div>
+        <div className="my-3 border-t" />
+        <div className="flex items-center justify-between">
+          <Skeleton className="h-4 w-12" />
+          <Skeleton className="h-8 w-24" />
+        </div>
+        <div className="mt-4 border-t" />
+        <div className="flex min-h-12 items-center gap-3 pt-2">
+          <Skeleton className="size-5 rounded-md" />
+          <Skeleton className="h-4 w-32" />
+        </div>
+        <Skeleton className="mt-2 h-control-lg w-full rounded-full" />
+      </Card>
+    )
+  }
 
   const choices = quote.paymentOptions.filter((option) => option.eligible)
   const others = choices.filter((option) => paymentKey(option) !== paymentKey(quote.payment))

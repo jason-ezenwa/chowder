@@ -4,14 +4,14 @@ import { Link } from 'react-router'
 import { Alert, AlertAction, AlertDescription } from '@/components/ui/alert'
 import { Button } from '@/components/ui/button'
 import { Card } from '@/components/ui/card'
-import { List, ListRow, ListRowContent, ListRowDescription, ListRowTitle } from '@/components/ui/list'
+import { List, ListRow, ListRowContent, ListRowDescription, ListRowTitle, ListSkeleton } from '@/components/ui/list'
 import { Skeleton } from '@/components/ui/skeleton'
 import { PATHS } from '@/lib/auth/auth.constants'
 import { formatKobo } from '@/lib/format-kobo'
 import { orderQueryOptions } from '../orders-api'
 import { CHOWDECK_HELP_LINE, ORDER_FAILED_MESSAGE } from '../orders.constants'
 import { arrivalTime, isDelivered, placedLabel, reorderState } from '../orders.utils'
-import { MoneyRows } from './money-rows'
+import { MoneyRows, MoneyRowsSkeleton } from './money-rows'
 import { OrderTimeline } from './order-timeline'
 
 // One order: what was in it, where it went, how it was paid, and its steps while unfinished or once delivered.
@@ -32,7 +32,25 @@ export function OrderDetailView({ id }: { id: string }) {
     )
   }
 
-  if (!order) return <Skeleton className="h-96 w-full rounded-2xl" />
+  if (!order) {
+    return (
+      <div role="status" aria-label="Loading order" className="flex flex-col gap-4">
+        <div className="flex flex-col gap-2 px-2">
+          <Skeleton className="h-8 w-48" />
+          <Skeleton className="h-4 w-56 max-w-full" />
+        </div>
+        <Card className="gap-3 px-6 py-5">
+          <MoneyRowsSkeleton />
+          <div className="border-t" />
+          <div className="flex items-center justify-between">
+            <Skeleton className="h-4 w-12" />
+            <Skeleton className="h-8 w-24" />
+          </div>
+        </Card>
+        <ListSkeleton rows={3} lines={1} />
+      </div>
+    )
+  }
 
   return (
     <div className="flex flex-1 flex-col gap-4">
