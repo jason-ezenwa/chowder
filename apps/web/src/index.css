@@ -176,6 +176,7 @@
   /* Wisp, the mascot: a slow float, and one wobble when the error screen opens. Behind motion-safe too. */
   --animate-wisp-float: wisp-float 3.2s ease-in-out infinite;
   --animate-wisp-wobble: wisp-wobble 0.7s ease-out both;
+  --animate-wisp-visit: wisp-visit 3.2s cubic-bezier(0.3, 0.7, 0.3, 1) both;
 
   @keyframes wisp-float {
     0%,
@@ -184,6 +185,37 @@
     }
     50% {
       translate: 0 -6px;
+    }
+  }
+
+  @keyframes wisp-visit {
+    0% {
+      opacity: 0;
+      translate: 0 28px;
+      scale: 0.92;
+    }
+    15% {
+      opacity: 1;
+      translate: 0 0;
+      scale: 1;
+    }
+    30% {
+      translate: 0 -6px;
+    }
+    45% {
+      translate: 0 0;
+    }
+    60% {
+      translate: 0 -6px;
+    }
+    72% {
+      opacity: 1;
+      translate: 0 0;
+    }
+    100% {
+      opacity: 0;
+      translate: 0 -64px;
+      scale: 0.96;
     }
   }
 
