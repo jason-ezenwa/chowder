@@ -75,8 +75,7 @@ jobs:
 
       - run: pnpm turbo run test:integration --filter=web
 
-      - if: github.event_name != 'pull_request'
-        uses: actions/upload-artifact@v4
+      - uses: actions/upload-artifact@v4
         with:
           name: web-dist
           path: apps/web/dist
@@ -110,3 +109,29 @@ jobs:
           COMMIT_HASH: ${{ github.sha }}
           # Empty for a manual run, so it's left out.
           COMMIT_MESSAGE: ${{ github.event.head_commit.message }}
+
+  # A preview of each PR from this repository, at <branch>.chowder.pages.dev.
+  preview:
+    name: Preview web
+    needs: checks
+    if: github.event_name == 'pull_request' && github.event.pull_request.head.repo.full_name == github.repository
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 24
+
+      - uses: actions/download-artifact@v4
+        with:
+          name: web-dist
+          path: dist
+
+      - name: Deploy a preview to Cloudflare Pages
+        run: |
+          npx --yes wrangler@4.159.0 pages deploy dist --project-name=chowder --branch="$BRANCH" --commit-hash="$COMMIT_HASH" --commit-dirty=true | tee deploy.log
+          grep -o 'https://[^ ]*pages\.dev' deploy.log | tail -1 | sed 's/^/Preview: /' >> "$GITHUB_STEP_SUMMARY"
+        env:
+          CLOUDFLARE_API_TOKEN: ${{ secrets.CLOUDFLARE_API_TOKEN }}
+          CLOUDFLARE_ACCOUNT_ID: ${{ secrets.CLOUDFLARE_ACCOUNT_ID }}
+          BRANCH: ${{ github.head_ref }}
+          COMMIT_HASH: ${{ github.event.pull_request.head.sha }}

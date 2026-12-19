@@ -1,11 +1,13 @@
+import { useMistChrome } from '@/features/landing/hooks/use-mist-chrome'
 import { GetStarted } from './get-started'
 import { AskChips, ConfirmPreview, ConnectPreview, PicksList, TrackPreview, WeekFan } from './landing-demos'
-import { LandingFooter } from './landing-footer'
 import { LandingHero } from './landing-hero'
 import { LandingSection } from './landing-section'
 
 // The hero, what Chowder does from asking to delivery, then the way in again.
 export function Landing() {
+  useMistChrome()
+
   return (
     <div className="bg-card text-foreground">
       <LandingHero />
@@ -29,13 +31,12 @@ export function Landing() {
           <ConnectPreview />
         </LandingSection>
       </main>
-      <section className="bg-mist px-6 pt-16 pb-12 text-center">
+      <section className="bg-mist px-6 pt-16 pb-[max(3rem,env(safe-area-inset-bottom))] text-center">
         <div className="mx-auto flex max-w-xl flex-col gap-8">
           <h2 className="text-hero">Stop thinking about what to eat.</h2>
           <GetStarted />
         </div>
       </section>
-      <LandingFooter />
     </div>
   )
 }

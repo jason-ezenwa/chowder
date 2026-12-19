@@ -1,4 +1,4 @@
-import { screen } from '@testing-library/react'
+import { screen, waitFor } from '@testing-library/react'
 import { http, HttpResponse } from 'msw'
 import { describe, expect, it } from 'vitest'
 import { apiUrl } from '@/test/integration/handlers'
@@ -38,5 +38,15 @@ describe('Landing (integration)', () => {
     expect(await screen.findByRole('heading', { level: 1, name: HEADLINE })).toBeInTheDocument()
     expectTheWayIn()
     expect(router.state.location.pathname).toBe('/')
+  })
+
+  it('paints the browser chrome Mist on the landing page only', async () => {
+    const router = renderRoute('/')
+    await screen.findByRole('heading', { level: 1, name: HEADLINE })
+    expect(document.documentElement).toHaveAttribute('data-chrome', 'mist')
+
+    await router.navigate('/sign-in')
+
+    await waitFor(() => expect(document.documentElement).not.toHaveAttribute('data-chrome'))
   })
 })
