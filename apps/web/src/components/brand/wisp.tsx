@@ -1,11 +1,13 @@
 import { cn } from '@/lib/utils'
+import happy from './wisp/wisp-happy.webp'
 import hungry from './wisp/wisp-hungry.webp'
 import loading from './wisp/wisp-loading.webp'
 import oops from './wisp/wisp-oops.webp'
 
-// Wisp, the steam off your lunch. Only three places: the first chat, the slow first load and the error screen.
+// Wisp, the steam off your lunch. Only in the first chat, the slow first load, the error screen and the landing orbit.
 // Decorative: the words beside it carry the meaning. Motion stops for reduced motion.
 const POSES = {
+  happy: { src: happy, width: 78, height: 104, motion: 'motion-safe:animate-wisp-float' },
   hungry: { src: hungry, width: 58, height: 72, motion: 'motion-safe:animate-wisp-float' },
   loading: { src: loading, width: 56, height: 74, motion: 'motion-safe:animate-wisp-float' },
   oops: { src: oops, width: 79, height: 104, motion: 'motion-safe:animate-wisp-wobble origin-bottom' },
