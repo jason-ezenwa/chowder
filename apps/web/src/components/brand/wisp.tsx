@@ -1,0 +1,33 @@
+import { cn } from '@/lib/utils'
+import hungry from './wisp/wisp-hungry.webp'
+import loading from './wisp/wisp-loading.webp'
+import oops from './wisp/wisp-oops.webp'
+
+// Wisp, the steam off your lunch. Only three places: the first chat, the slow first load and the error screen.
+// Decorative: the words beside it carry the meaning. Motion stops for reduced motion.
+const POSES = {
+  hungry: { src: hungry, width: 58, height: 72, motion: 'motion-safe:animate-wisp-float' },
+  loading: { src: loading, width: 56, height: 74, motion: 'motion-safe:animate-wisp-float' },
+  oops: { src: oops, width: 79, height: 104, motion: 'motion-safe:animate-wisp-wobble origin-bottom' },
+} as const
+
+type WispPose = keyof typeof POSES
+
+export function Wisp({ pose, className }: { pose: WispPose; className?: string }) {
+  const { src, width, height, motion } = POSES[pose]
+  return <img src={src} alt="" aria-hidden="true" width={width} height={height} data-slot="wisp" className={cn('block', motion, className)} />
+}
+
+// A slow load: Wisp floating inside a spinning ring.
+export function WispLoader({ className }: { className?: string }) {
+  return (
+    <div role="status" aria-label="Loading" className={cn('relative flex size-30 items-center justify-center', className)}>
+      <span aria-hidden="true" className="absolute inset-0 rounded-full border-4 border-brand-tint" />
+      <span
+        aria-hidden="true"
+        className="absolute inset-0 rounded-full border-4 border-transparent border-t-primary border-r-primary motion-safe:animate-spin motion-safe:[animation-duration:1.1s]"
+      />
+      <Wisp pose="loading" className="relative" />
+    </div>
+  )
+}

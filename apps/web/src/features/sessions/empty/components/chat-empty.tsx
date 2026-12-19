@@ -1,4 +1,5 @@
 import { useState } from 'react'
+import { Wisp } from '@/components/brand/wisp'
 import { Button } from '@/components/ui/button'
 import { IconTile } from '@/components/ui/icon-tile'
 import { useFirstName } from '@/hooks/use-first-name'
@@ -15,6 +16,7 @@ export function ChatEmpty({ disabled, onSend }: ChatEmptyProps) {
   return (
     <section aria-labelledby="chat-empty-title" className="flex flex-1 justify-center overflow-y-auto px-6 pt-3 pb-4 md:px-9">
       <div className="flex w-full max-w-(--session-column) flex-col justify-end">
+        <Wisp pose="hungry" className="mb-3 -ml-1" />
         <p className="text-reading text-muted-foreground">{greeting(openedAt, firstName)}</p>
         <h1 id="chat-empty-title" className="mt-1 text-headline">
           What are you in the mood for?

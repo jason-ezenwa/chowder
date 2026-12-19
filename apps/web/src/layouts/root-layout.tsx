@@ -1,7 +1,7 @@
 import { Outlet, ScrollRestoration } from 'react-router'
+import { Wisp, WispLoader } from '@/components/brand/wisp'
 import { Button } from '@/components/ui/button'
 import { Toaster } from '@/components/ui/sonner'
-import { Spinner } from '@/components/ui/spinner'
 import { TooltipProvider } from '@/components/ui/tooltip'
 
 export function RootLayout() {
@@ -18,7 +18,7 @@ export function RootLayout() {
 export function RootHydrateFallback() {
   return (
     <div className="flex min-h-svh items-center justify-center">
-      <Spinner className="size-6" />
+      <WispLoader />
     </div>
   )
 }
@@ -27,6 +27,7 @@ export function RootHydrateFallback() {
 export function RootErrorBoundary() {
   return (
     <main className="flex min-h-svh flex-col items-center justify-center gap-4 px-4 text-center">
+      <Wisp pose="oops" className="mb-2 ml-2" />
       <h1 className="text-title">Something went wrong</h1>
       <p className="text-ui text-muted-foreground">
         We couldn't load this page. Check your connection and try again.
