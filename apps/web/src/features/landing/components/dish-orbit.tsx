@@ -10,7 +10,7 @@ export function DishOrbit() {
       <div className="absolute inset-[40px] lg:inset-[46px] rounded-full border border-dashed border-primary/25" />
       <div className="absolute top-1/2 left-1/2 flex -translate-1/2 flex-col items-center gap-1">
         <Wisp pose="happy" />
-        <span className="h-1.5 w-11 rounded-full bg-foreground/10" />
+        <span className="h-2.5 w-14 rounded-[50%] bg-foreground/20 blur-[5px]" />
       </div>
       <div className="absolute inset-[40px] lg:inset-[46px] motion-safe:animate-orbit">
         {ORBIT.map(({ dish, turn, upright }) => (
