@@ -1,4 +1,5 @@
 import { toast } from 'sonner'
+import { Wisp, WispLoader } from '@/components/brand/wisp'
 import { Alert, AlertDescription, AlertTitle } from '@/components/ui/alert'
 import { Badge } from '@/components/ui/badge'
 import { Button } from '@/components/ui/button'
@@ -10,7 +11,7 @@ import { Section, Specimen } from './section.tsx'
 
 export function FeedbackSection() {
   return (
-    <Section title="Feedback" description="Alerts, callouts, badges, toasts and loading states.">
+    <Section title="Feedback" description="Alerts, callouts, badges, toasts, loading states and Wisp, the mascot.">
       <div className="flex flex-col gap-6">
         <Specimen label="Alert">
           <div className="grid grid-cols-1 gap-3 md:grid-cols-2">
@@ -75,6 +76,13 @@ export function FeedbackSection() {
             <Spinner className="size-6" />
             <Skeleton className="h-4 w-full max-w-xs" />
             <Skeleton className="h-4 w-full max-w-56" />
+          </div>
+        </Specimen>
+        <Specimen label="Wisp (first chat, slow first load, error screen only)">
+          <div className="flex flex-wrap items-end gap-10">
+            <Wisp pose="hungry" />
+            <WispLoader />
+            <Wisp pose="oops" />
           </div>
         </Specimen>
       </div>

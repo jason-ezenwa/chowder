@@ -1,6 +1,7 @@
 import { Link } from 'react-router'
 import { Alert, AlertAction, AlertDescription } from '@/components/ui/alert'
 import { Button } from '@/components/ui/button'
+import { ListSkeleton } from '@/components/ui/list'
 import { Skeleton } from '@/components/ui/skeleton'
 import { PATHS } from '@/lib/auth/auth.constants'
 import { useCurrentMealPlan } from '../hooks/use-current-meal-plan'
@@ -25,7 +26,18 @@ export function MealPlanView() {
     )
   }
 
-  if (!data) return <Skeleton className="h-96 w-full rounded-2xl" />
+  if (!data) {
+    return (
+      <div role="status" aria-label="Loading meal plan" className="flex flex-col gap-5">
+        <div className="flex flex-col gap-2 px-2">
+          <Skeleton className="h-4 w-28" />
+          <Skeleton className="h-9 w-32" />
+          <Skeleton className="h-3.5 w-24" />
+        </div>
+        <ListSkeleton rows={5} lead="label" value="figure" />
+      </div>
+    )
+  }
 
   if (!data.plan) {
     return (

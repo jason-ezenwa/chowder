@@ -173,6 +173,36 @@
   --animate-fill: fill 6s ease infinite;
   --animate-fan: fan 8s ease infinite;
 
+  /* Wisp, the mascot: a slow float, and one wobble when the error screen opens. Behind motion-safe too. */
+  --animate-wisp-float: wisp-float 3.2s ease-in-out infinite;
+  --animate-wisp-wobble: wisp-wobble 0.7s ease-out both;
+
+  @keyframes wisp-float {
+    0%,
+    100% {
+      translate: 0 0;
+    }
+    50% {
+      translate: 0 -6px;
+    }
+  }
+
+  @keyframes wisp-wobble {
+    0%,
+    100% {
+      rotate: 0deg;
+    }
+    20% {
+      rotate: -7deg;
+    }
+    45% {
+      rotate: 5deg;
+    }
+    70% {
+      rotate: -2deg;
+    }
+  }
+
   @keyframes orbit {
     to {
       rotate: 360deg;
