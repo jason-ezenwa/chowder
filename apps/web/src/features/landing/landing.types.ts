@@ -19,6 +19,6 @@ export type OrbitPlate = { dish: LandingDishKey; turn: string; upright: string }
 // One day's card in the week fan; fan holds its stacking and resting angle as classes.
 export type WeekPick = { day: string; dish: LandingDishKey; fan: string }
 
-export type LandingSectionProps = { title: string; children: React.ReactNode }
+export type LandingSectionProps = { title: string; mascot?: React.ReactNode; children: React.ReactNode }
 
 export type GetStartedProps = { className?: string }

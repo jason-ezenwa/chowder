@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest'
-import { greeting } from './empty.utils'
+import { greeting, localDay } from './empty.utils'
 
 function at(hour: number) {
   return new Date(2026, 11, 16, hour, 30)
@@ -23,5 +23,12 @@ describe('greeting', () => {
 
   it('leaves the name out while it is unknown', () => {
     expect(greeting(at(9))).toBe('Good morning.')
+  })
+})
+
+describe('localDay', () => {
+  it('names the local calendar day, padded', () => {
+    expect(localDay(new Date(2026, 0, 5, 23, 59))).toBe('2026-01-05')
+    expect(localDay(new Date(2026, 11, 19, 0, 1))).toBe('2026-12-19')
   })
 })

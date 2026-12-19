@@ -16,3 +16,6 @@ export const DAY_PARTS = [
   { from: 12, label: 'Good afternoon' },
   { from: 0, label: 'Good morning' },
 ] as const
+
+// The local day Wisp last visited the empty chat.
+export const WISP_VISIT_KEY = 'chowder:wisp-visit'

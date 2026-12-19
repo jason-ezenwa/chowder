@@ -1,15 +1,16 @@
-import { BowlFoodIcon } from '@phosphor-icons/react/dist/csr/BowlFood'
+import { Wisp } from '@/components/brand/wisp'
 import { cn } from '@/lib/utils'
 import { DISHES, ORBIT } from '../landing.constants'
 
-// Plates of food circling the logo on a 112px ring (132px on a wide screen). The ring turns and each plate counter-turns, so the food
+// Plates of food circling Wisp on a 112px ring (132px on a wide screen). The ring turns and each plate counter-turns, so the food
 // stays level.
 export function DishOrbit() {
   return (
     <div aria-hidden="true" className="relative mx-auto size-[304px] lg:size-[356px] shrink-0 max-[360px]:scale-90">
       <div className="absolute inset-[40px] lg:inset-[46px] rounded-full border border-dashed border-primary/25" />
-      <div className="absolute top-1/2 left-1/2 flex size-24 -translate-1/2 items-center justify-center rounded-[30px] bg-brand text-brand-foreground">
-        <BowlFoodIcon weight="fill" className="size-12" />
+      <div className="absolute top-1/2 left-1/2 flex -translate-1/2 flex-col items-center gap-1">
+        <Wisp pose="happy" />
+        <span className="h-2.5 w-14 rounded-[50%] bg-foreground/20 blur-[5px]" />
       </div>
       <div className="absolute inset-[40px] lg:inset-[46px] motion-safe:animate-orbit">
         {ORBIT.map(({ dish, turn, upright }) => (

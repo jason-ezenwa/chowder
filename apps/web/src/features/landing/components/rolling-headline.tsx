@@ -6,7 +6,8 @@ export function RollingHeadline() {
   return (
     <h1 className="text-hero">
       <span className="sr-only">{HEADLINE}</span>
-      <span aria-hidden="true" className="block">
+      {/* The T's crossbar weighs the centred line left; the padding moves it back to the eye's centre. */}
+      <span aria-hidden="true" className="block max-lg:pl-2">
         {HEADLINE_LEAD}
       </span>
       <span aria-hidden="true" className="block h-[1lh] overflow-hidden">
