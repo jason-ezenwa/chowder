@@ -207,7 +207,7 @@ export class McpClientService {
   }
 
   // Each tool fixes its arguments, trims its result and answers a failure
-  // with a code and fixed text, never Chowdeck's own message.
+  // with a code and fixed text, plus Chowdeck's own reason for a refusal.
   private agentTools(
     context: SessionContext,
     client: MCPClient,
