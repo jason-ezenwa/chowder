@@ -1,7 +1,7 @@
 import type { ReactNode } from 'react'
 import { Card, CardContent, CardDescription, CardHeader, CardTitle } from '@/components/ui/card'
 
-// Each section of the board sits on a big surface card, as in the Frost Sky board.
+// Each section of the board sits on a big surface card, as in the Sky board.
 export function Section({
   title,
   description,

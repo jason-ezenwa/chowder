@@ -7,7 +7,7 @@
 @custom-variant dark (&:is(.dark *));
 
 /*
- * Frost Sky: the neutral palette, named as in the design system. The brand's
+ * Sky: the neutral palette, named as in the design system. The brand's
  * colours are in brand.css. Components never read either: the semantic tokens
  * below point at them, so a re-skin edits one layer.
  */
@@ -17,7 +17,7 @@
   /* The pale sky behind the landing page's hero and close, as on the posters. */
   --mist: #eaf4fb;
   /* Near-white for side panels. */
-  --frost: #f7fafd;
+  --sky-mist: #f7fafd;
   /* Every surface: cards, sheets, the composer, pills and fields. */
   --white: #ffffff;
 
@@ -70,7 +70,7 @@
 
   --background: var(--ground);
   --foreground: var(--ink);
-  --panel-surface: var(--frost);
+  --panel-surface: var(--sky-mist);
   --card: var(--white);
   --card-foreground: var(--ink);
   --popover: var(--white);
@@ -579,7 +579,7 @@
   font-weight: 400;
 }
 
-/* A short group heading inside a document. Sentence case: Frost Sky never sets caps. */
+/* A short group heading inside a document. Sentence case: Sky never sets caps. */
 @utility text-doc-caps {
   font-size: 0.8125rem;
   line-height: 1.125rem;

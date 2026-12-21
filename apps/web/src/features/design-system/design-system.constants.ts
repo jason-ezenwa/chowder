@@ -42,7 +42,7 @@ export const variants = ['primary', 'secondary', 'ghost', 'destructive', 'link',
 export const sizes = ['sm', 'default', 'lg'] as const
 export const iconSizes = ['icon-sm', 'icon', 'icon-touch', 'icon-lg'] as const
 
-// The Frost Sky palette, each with the one job it does.
+// The Sky palette, each with the one job it does.
 export const palette = [
   { name: 'Ground', value: '#FFFFFF', role: 'Every screen, flat', swatch: 'bg-background border border-border' },
   { name: 'Mist', value: '#EAF4FB', role: 'Landing page hero and close, and the posters. Never inside the app', swatch: 'bg-mist' },

@@ -20,7 +20,7 @@ export function Component() {
           <Mark size="lg" />
           <div className="flex flex-col gap-1.5">
             <h1 className="text-display">Chowder design system</h1>
-            <p className="text-lede text-muted-foreground">Frost Sky. Geist. Flat white surfaces on hairlines, over a pale sky ground.</p>
+            <p className="text-lede text-muted-foreground">Sky. Geist. Flat white surfaces on hairlines, over a pale sky ground.</p>
           </div>
         </div>
         <ol className="flex max-w-140 list-decimal flex-col pl-5 text-ui">
