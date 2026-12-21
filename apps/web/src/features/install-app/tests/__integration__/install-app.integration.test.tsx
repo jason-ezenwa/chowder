@@ -48,7 +48,7 @@ describe('Install Chowder (integration)', () => {
     renderRoute('/')
     const prompt = offerInstall()
 
-    await userEvent.click(await screen.findByRole('button', { name: 'Install app' }))
+    await userEvent.click(await screen.findByRole('button', { name: 'Install Chowder' }))
     expect(prompt).toHaveBeenCalledOnce()
   })
 
