@@ -100,6 +100,10 @@ const pwa = VitePWA({
   // The icons are already in globPatterns.
   includeManifestIcons: false,
   workbox: {
+    // A new version takes over as soon as it's installed. The plugin only sets these for its own 'auto' register
+    // script, so without them an update waits until every tab is closed, which a refresh never does.
+    skipWaiting: true,
+    clientsClaim: true,
     // The shell, Wisp and the fonts. The landing photos and fonts for other scripts load when needed.
     globPatterns: ['**/*.{js,css,html,svg,woff2}', 'assets/wisp-*.webp', 'pwa/*.png'],
     globIgnores: ['**/geist-{cyrillic,vietnamese}-*'],
