@@ -5,6 +5,7 @@ import react from '@vitejs/plugin-react'
 import { CHOWDECK_CLIENT_PATHS, chowdeckClientMetadata } from '@chowder/contracts'
 import path from 'node:path'
 import { defineConfig, type Plugin, type ProxyOptions } from 'vite'
+import { VitePWA } from 'vite-plugin-pwa'
 
 // Integration tests live in an `__integration__/` folder inside the module
 // they cover, matching the server's layout.
@@ -75,9 +76,42 @@ const httpsDev = {
   server: { host: true, proxy: { '/api': apiProxy } },
 }
 
+// Makes the app installable: the web app manifest, and a service worker that keeps the app shell so it opens offline.
+// The API and personal data are never cached. A new version installs quietly and applies on the next open.
+const pwa = VitePWA({
+  registerType: 'autoUpdate',
+  injectRegister: 'script-defer',
+  manifest: {
+    id: '/',
+    name: 'Chowder',
+    short_name: 'Chowder',
+    description: 'Tell Chowder what you feel like and it picks what to eat, then orders it.',
+    start_url: '/chat',
+    scope: '/',
+    display: 'standalone',
+    background_color: '#ffffff',
+    theme_color: '#ffffff',
+    icons: [
+      { src: '/pwa/icon-192.png', sizes: '192x192', type: 'image/png', purpose: 'any' },
+      { src: '/pwa/icon-512.png', sizes: '512x512', type: 'image/png', purpose: 'any' },
+      { src: '/pwa/icon-maskable-512.png', sizes: '512x512', type: 'image/png', purpose: 'maskable' },
+    ],
+  },
+  // The icons are already in globPatterns.
+  includeManifestIcons: false,
+  workbox: {
+    // The shell, Wisp and the fonts. The landing photos and fonts for other scripts load when needed.
+    globPatterns: ['**/*.{js,css,html,svg,woff2}', 'assets/wisp-*.webp', 'pwa/*.png'],
+    globIgnores: ['**/geist-{cyrillic,vietnamese}-*'],
+    // Every app route opens the cached shell. The Chowdeck client metadata is a real file, never the shell.
+    navigateFallback: '/index.html',
+    navigateFallbackDenylist: [/^\/oauth\//],
+  },
+})
+
 // https://vite.dev/config/
 export default defineConfig({
-  plugins: [react(), tailwindcss(), chowdeckClientMetadataPlugin(), ...(HTTPS_DEV ? httpsDev.plugins : [])],
+  plugins: [react(), tailwindcss(), chowdeckClientMetadataPlugin(), pwa, ...(HTTPS_DEV ? httpsDev.plugins : [])],
   ...(HTTPS_DEV && { define: httpsDev.define, server: httpsDev.server }),
   ...(TUNNEL_DEV && tunnelDev),
   resolve: {
