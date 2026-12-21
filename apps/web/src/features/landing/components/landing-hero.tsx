@@ -2,6 +2,7 @@ import { APP_CONFIG } from '@chowder/contracts'
 import { Link } from 'react-router'
 import { Mark } from '@/components/brand/mark'
 import { Button } from '@/components/ui/button'
+import { InstallAppButton } from '@/features/install-app/components/install-app-button'
 import { PATHS } from '@/lib/auth/auth.constants'
 import { DishOrbit } from './dish-orbit'
 import { GetStarted } from './get-started'
@@ -17,9 +18,12 @@ export function LandingHero() {
             <Mark />
             {APP_CONFIG.name}
           </span>
-          <Button asChild variant="ghost" size="touch">
-            <Link to={PATHS.signIn}>Sign in</Link>
-          </Button>
+          <div className="flex items-center">
+            <InstallAppButton />
+            <Button asChild variant="ghost" size="touch">
+              <Link to={PATHS.signIn}>Sign in</Link>
+            </Button>
+          </div>
         </header>
         {/* One centred column on a phone, held in the middle of the screen; headline left of the orbit when wide. */}
         <div className="flex flex-1 flex-col justify-center gap-8 py-4 lg:flex-row-reverse lg:items-center lg:justify-between lg:gap-16 lg:px-6 lg:py-0">

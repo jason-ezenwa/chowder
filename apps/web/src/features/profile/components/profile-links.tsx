@@ -13,6 +13,7 @@ import {
   ListRowTitle,
 } from '@/components/ui/list'
 import { ChowdeckLinks } from '@/features/chowdeck/components/chowdeck-links'
+import { InstallAppLink } from '@/features/install-app/components/install-app-link'
 import { useCurrentMealPlan } from '@/features/meal-plan/hooks/use-current-meal-plan'
 import { mealPlanSummary } from '@/features/meal-plan/meal-plan.utils'
 import { tastesSummary } from '@/features/tastes/tastes.utils'
@@ -20,7 +21,7 @@ import { useSignOut } from '@/hooks/use-sign-out'
 import { PATHS } from '@/lib/auth/auth.constants'
 import { useProfile } from '../hooks/use-profile'
 
-// The rows under the profile header: the meal plan and Preferences, each summed up in a line, Chowdeck, then sign out.
+// The rows under the profile header: the meal plan and Preferences, each summed up in a line, Chowdeck, installing the app, then sign out.
 export function ProfileLinks() {
   const { data: profile, isPending: profilePending } = useProfile()
   const { data: mealPlan, isPending: mealPlanPending } = useCurrentMealPlan()
@@ -63,6 +64,7 @@ export function ProfileLinks() {
         </ListRow>
       </List>
       <ChowdeckLinks />
+      <InstallAppLink />
       <List>
         <ListRow asChild>
           <button type="button" className="text-left" onClick={() => void signOut()}>
