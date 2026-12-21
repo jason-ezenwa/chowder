@@ -1,30 +1,25 @@
 import { DeviceMobileIcon } from '@phosphor-icons/react/dist/csr/DeviceMobile'
+import { APP_CONFIG } from '@chowder/contracts'
 import { List, ListRow, ListRowContent, ListRowDescription, ListRowIcon, ListRowTitle } from '@/components/ui/list'
-import { useInstallApp } from '../hooks/use-install-app'
-import { InstallGuideSheet } from './install-guide-sheet'
+import { InstallApp } from './install-app'
 
-// The profile hub's row for installing Chowder. Hidden once it's installed, and where it can't be.
+// The profile hub's row for installing Chowder. The row's click bubbles up to the group, which starts the install.
 export function InstallAppLink() {
-  const { available, guide, guideOpen, setGuideOpen, startInstall } = useInstallApp()
-
-  if (!available) return null
-
   return (
-    <>
+    <InstallApp>
       <List>
         <ListRow asChild>
-          <button type="button" className="text-left" onClick={startInstall}>
+          <button type="button" className="text-left">
             <ListRowIcon>
               <DeviceMobileIcon />
             </ListRowIcon>
             <ListRowContent>
-              <ListRowTitle>Install Chowder</ListRowTitle>
+              <ListRowTitle>Install {APP_CONFIG.name}</ListRowTitle>
               <ListRowDescription>Open it like any other app</ListRowDescription>
             </ListRowContent>
           </button>
         </ListRow>
       </List>
-      {guide && <InstallGuideSheet guide={guide} open={guideOpen} onOpenChange={setGuideOpen} />}
-    </>
+    </InstallApp>
   )
 }

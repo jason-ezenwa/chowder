@@ -1,8 +1,8 @@
 import type { BeforeInstallPromptEvent, InstallState } from './install-app.types'
 
-// Chromium offers to install once, early, and only to a page listening then. Importing this module starts
-// listening, so main.tsx imports it before the app renders.
-let state: InstallState = { prompt: null, installed: isStandalone() }
+// Chromium offers to install once, early, and only to a page listening then, so main.tsx starts listening
+// before the app renders.
+let state: InstallState = { prompt: null, installed: false }
 const listeners = new Set<() => void>()
 
 function isStandalone() {
@@ -14,12 +14,23 @@ function set(next: Partial<InstallState>) {
   listeners.forEach((listener) => listener())
 }
 
-window.addEventListener('beforeinstallprompt', (event) => {
+function holdPrompt(event: Event) {
   event.preventDefault()
   set({ prompt: event as BeforeInstallPromptEvent })
-})
+}
 
-window.addEventListener('appinstalled', () => set({ prompt: null, installed: true }))
+function markInstalled() {
+  set({ prompt: null, installed: true })
+}
+
+// Starts afresh each call, so tests can too.
+export function listenForInstallPrompt() {
+  state = { prompt: null, installed: isStandalone() }
+  window.removeEventListener('beforeinstallprompt', holdPrompt)
+  window.removeEventListener('appinstalled', markInstalled)
+  window.addEventListener('beforeinstallprompt', holdPrompt)
+  window.addEventListener('appinstalled', markInstalled)
+}
 
 export function subscribeToInstallState(listener: () => void) {
   listeners.add(listener)
@@ -36,5 +47,5 @@ export async function showInstallPrompt() {
   if (!prompt) return
 
   set({ prompt: null })
-  await prompt.prompt()
+  await prompt.prompt().catch(() => undefined)
 }

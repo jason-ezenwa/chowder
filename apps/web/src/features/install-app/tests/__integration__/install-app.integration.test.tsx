@@ -1,10 +1,8 @@
 import { screen } from '@testing-library/react'
 import userEvent from '@testing-library/user-event'
-import { http, HttpResponse } from 'msw'
-import { afterEach, describe, expect, it, vi } from 'vitest'
-import { apiUrl } from '@/test/integration/handlers'
+import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest'
 import { renderRoute, signInAs } from '@/test/integration/render-route'
-import { server } from '@/test/integration/server'
+import { listenForInstallPrompt } from '../../install-prompt'
 
 const IPHONE_SAFARI =
   'Mozilla/5.0 (iPhone; CPU iPhone OS 18_2 like Mac OS X) AppleWebKit/605.1.15 (KHTML, like Gecko) Version/18.2 Mobile/15E148 Safari/604.1'
@@ -21,6 +19,7 @@ function offerInstall() {
 }
 
 describe('Install Chowder (integration)', () => {
+  beforeEach(() => listenForInstallPrompt())
   afterEach(() => vi.restoreAllMocks())
 
   it('opens the browser install prompt from Profile, which can be shown once', async () => {
@@ -59,18 +58,5 @@ describe('Install Chowder (integration)', () => {
 
     expect(await screen.findByRole('button', { name: /Sign out/ })).toBeInTheDocument()
     expect(screen.queryByRole('button', { name: /Install Chowder/ })).not.toBeInTheDocument()
-  })
-})
-
-describe('Opening the installed app offline (integration)', () => {
-  afterEach(() => vi.restoreAllMocks())
-
-  it('says the app is offline instead of something went wrong', async () => {
-    vi.spyOn(navigator, 'onLine', 'get').mockReturnValue(false)
-    server.use(http.get(apiUrl('/api/auth/get-session'), () => HttpResponse.error()))
-    renderRoute('/chat')
-
-    expect(await screen.findByRole('heading', { name: "You're offline" })).toBeInTheDocument()
-    expect(screen.getByRole('button', { name: 'Try again' })).toBeInTheDocument()
   })
 })

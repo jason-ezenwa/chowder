@@ -1,6 +1,6 @@
-import type { InstallGuide } from './install-app.types'
+import type { InstallGuide, InstallGuideContent } from './install-app.types'
 
-export const INSTALL_GUIDES: Record<InstallGuide, { line: string; steps: string[] }> = {
+export const INSTALL_GUIDES: Record<InstallGuide, InstallGuideContent> = {
   ios: {
     line: 'Add it to your home screen to open it like any other app.',
     steps: ['Tap the Share button in the browser bar.', 'Scroll down and tap Add to Home Screen.', 'Tap Add.'],

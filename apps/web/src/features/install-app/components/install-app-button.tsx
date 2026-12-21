@@ -1,19 +1,13 @@
 import { Button } from '@/components/ui/button'
-import { useInstallApp } from '../hooks/use-install-app'
-import { InstallGuideSheet } from './install-guide-sheet'
+import { InstallApp } from './install-app'
 
-// The landing header's Install button. Hidden once Chowder is installed, and where it can't be.
+// The landing header's Install button.
 export function InstallAppButton() {
-  const { available, guide, guideOpen, setGuideOpen, startInstall } = useInstallApp()
-
-  if (!available) return null
-
   return (
-    <>
-      <Button variant="ghost" size="touch" onClick={startInstall}>
+    <InstallApp>
+      <Button variant="ghost" size="touch">
         Install app
       </Button>
-      {guide && <InstallGuideSheet guide={guide} open={guideOpen} onOpenChange={setGuideOpen} />}
-    </>
+    </InstallApp>
   )
 }

@@ -2,7 +2,7 @@
 import tailwindcss from '@tailwindcss/vite'
 import basicSsl from '@vitejs/plugin-basic-ssl'
 import react from '@vitejs/plugin-react'
-import { CHOWDECK_CLIENT_PATHS, chowdeckClientMetadata } from '@chowder/contracts'
+import { APP_CONFIG, CHOWDECK_CLIENT_PATHS, chowdeckClientMetadata } from '@chowder/contracts'
 import path from 'node:path'
 import { defineConfig, type Plugin, type ProxyOptions } from 'vite'
 import { VitePWA } from 'vite-plugin-pwa'
@@ -83,8 +83,8 @@ const pwa = VitePWA({
   injectRegister: 'script-defer',
   manifest: {
     id: '/',
-    name: 'Chowder',
-    short_name: 'Chowder',
+    name: APP_CONFIG.name,
+    short_name: APP_CONFIG.name,
     description: 'Tell Chowder what you feel like and it picks what to eat, then orders it.',
     start_url: '/chat',
     scope: '/',
@@ -103,9 +103,10 @@ const pwa = VitePWA({
     // The shell, Wisp and the fonts. The landing photos and fonts for other scripts load when needed.
     globPatterns: ['**/*.{js,css,html,svg,woff2}', 'assets/wisp-*.webp', 'pwa/*.png'],
     globIgnores: ['**/geist-{cyrillic,vietnamese}-*'],
-    // Every app route opens the cached shell. The Chowdeck client metadata is a real file, never the shell.
+    // Every app route opens the cached shell. The Chowdeck client metadata is a real file, and the dev tunnel
+    // proxies the API on this origin, so neither is ever the shell.
     navigateFallback: '/index.html',
-    navigateFallbackDenylist: [/^\/oauth\//],
+    navigateFallbackDenylist: [/^\/oauth\//, /^\/api\//],
   },
 })
 

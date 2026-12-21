@@ -9,13 +9,10 @@ export function useInstallApp() {
   const [guideOpen, setGuideOpen] = useState(false)
   const guide = installGuideFor(navigator)
 
-  const startInstall = () => (prompt ? void showInstallPrompt() : setGuideOpen(true))
-
-  return {
-    available: !installed && (prompt !== null || guide !== null),
-    guide,
-    guideOpen,
-    setGuideOpen,
-    startInstall,
+  const startInstall = () => {
+    if (prompt) void showInstallPrompt()
+    else setGuideOpen(true)
   }
+
+  return { available: !installed && (prompt !== null || guide !== null), guide, guideOpen, setGuideOpen, startInstall }
 }

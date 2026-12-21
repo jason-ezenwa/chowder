@@ -1,3 +1,5 @@
+import type { ReactNode } from 'react'
+
 // Where the browser has no install button of its own, so we show the steps instead.
 export type InstallGuide = 'ios' | 'mac-safari'
 
@@ -16,4 +18,13 @@ export interface InstallGuideSheetProps {
   guide: InstallGuide
   open: boolean
   onOpenChange: (open: boolean) => void
+}
+
+export interface InstallGuideContent {
+  line: string
+  steps: string[]
+}
+
+export interface InstallAppProps {
+  children: ReactNode
 }

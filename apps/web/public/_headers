@@ -5,5 +5,7 @@
 # The service worker and manifest decide which version runs, so browsers always check for a newer one.
 /sw.js
   Cache-Control: no-cache
+/registerSW.js
+  Cache-Control: no-cache
 /manifest.webmanifest
   Cache-Control: no-cache

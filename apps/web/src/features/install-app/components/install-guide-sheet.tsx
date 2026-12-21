@@ -1,3 +1,4 @@
+import { APP_CONFIG } from '@chowder/contracts'
 import { Sheet, SheetContent, SheetDescription, SheetTitle } from '@/components/ui/sheet'
 import { INSTALL_GUIDES } from '../install-app.constants'
 import type { InstallGuideSheetProps } from '../install-app.types'
@@ -9,7 +10,7 @@ export function InstallGuideSheet({ guide, open, onOpenChange }: InstallGuideShe
   return (
     <Sheet open={open} onOpenChange={onOpenChange}>
       <SheetContent side="bottom">
-        <SheetTitle className="text-doc-title">Install Chowder</SheetTitle>
+        <SheetTitle className="text-doc-title">Install {APP_CONFIG.name}</SheetTitle>
         <SheetDescription className="mt-1 text-caption">{line}</SheetDescription>
         <ol className="mt-4 flex list-decimal flex-col gap-2 pl-5 text-reading">
           {steps.map((step) => (
