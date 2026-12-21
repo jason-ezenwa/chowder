@@ -5,6 +5,7 @@ import { cn } from '@/lib/utils'
 import type { PageHeaderProps } from './app-frame.types'
 
 // The top bar: a surface back button, the centred title and the actions on the right.
+// Pinned, full width and opaque because iOS blurs the top of an installed app unless the bar there is all three.
 export function PageHeader({ title, sub, badge, crumbs = [], actions, back, floating = false }: PageHeaderProps) {
   const backTo = back ?? crumbs.at(-1)?.to
 
@@ -12,7 +13,9 @@ export function PageHeader({ title, sub, badge, crumbs = [], actions, back, floa
     <header
       className={cn(
         'flex shrink-0 items-center gap-2 px-4 pt-3',
-        floating && 'pointer-events-none absolute inset-x-0 top-0 z-10 [&_a,&_button]:pointer-events-auto',
+        floating
+          ? 'pointer-events-none absolute inset-x-0 top-0 z-10 [&_a,&_button]:pointer-events-auto'
+          : 'sticky top-0 z-10 bg-background',
       )}
     >
       <div className="flex min-h-11 min-w-fit flex-1 basis-0 items-center justify-start">
