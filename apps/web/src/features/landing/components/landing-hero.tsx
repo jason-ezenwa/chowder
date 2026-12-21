@@ -18,19 +18,19 @@ export function LandingHero() {
             <Mark />
             {APP_CONFIG.name}
           </span>
-          <div className="flex items-center">
-            <InstallAppButton />
-            <Button asChild variant="ghost" size="touch">
-              <Link to={PATHS.signIn}>Sign in</Link>
-            </Button>
-          </div>
+          <Button asChild variant="ghost" size="touch">
+            <Link to={PATHS.signIn}>Sign in</Link>
+          </Button>
         </header>
         {/* One centred column on a phone, held in the middle of the screen; headline left of the orbit when wide. */}
         <div className="flex flex-1 flex-col justify-center gap-8 py-4 lg:flex-row-reverse lg:items-center lg:justify-between lg:gap-16 lg:px-6 lg:py-0">
           <DishOrbit />
           <div className="flex flex-col gap-8 px-6 text-center lg:max-w-lg lg:gap-10 lg:px-0 lg:text-left">
             <RollingHeadline />
-            <GetStarted className="lg:w-80" />
+            <div className="flex flex-col gap-3 lg:w-80">
+              <GetStarted />
+              <InstallAppButton />
+            </div>
           </div>
         </div>
       </div>
