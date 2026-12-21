@@ -27,7 +27,7 @@ export function LandingHero() {
           <DishOrbit />
           <div className="flex flex-col gap-8 px-6 text-center lg:max-w-lg lg:gap-10 lg:px-0 lg:text-left">
             <RollingHeadline />
-            <div className="flex flex-col gap-3 lg:w-80">
+            <div className="grid grid-cols-2 gap-3 lg:w-96">
               <GetStarted />
               <InstallAppButton />
             </div>
