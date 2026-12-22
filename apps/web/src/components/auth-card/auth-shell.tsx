@@ -9,7 +9,7 @@ export function AuthShell({ back = PATHS.landing, backState, barTitle, children 
   return (
     <div className="flex min-h-svh justify-center">
       <div className="flex w-full max-w-md flex-col px-6 pb-[max(2rem,env(safe-area-inset-bottom))]">
-        <header className="-mx-2 flex shrink-0 items-center justify-between pt-3">
+        <header className="sticky top-0 z-10 -mx-6 flex shrink-0 items-center justify-between bg-background px-4 pt-3">
           {back === false ? (
             <span aria-hidden="true" className="size-11" />
           ) : (
