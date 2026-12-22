@@ -6,8 +6,8 @@ import { InstallApp } from './install-app'
 export function InstallAppButton() {
   return (
     <InstallApp>
-      {/* The usual hairline disappears on the mist ground, so this outline is a full pixel in a darker ink. */}
-      <Button variant="secondary" size="lg" className="w-full border-[1px] border-foreground/50">
+      {/* White, not the outline: a hairline alone gets lost on the mist ground. */}
+      <Button variant="surface" size="lg" className="w-full">
         Install {APP_CONFIG.name}
       </Button>
     </InstallApp>
