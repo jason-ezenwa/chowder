@@ -4,7 +4,7 @@ import { Button } from '@/components/ui/button'
 import { cn } from '@/lib/utils'
 import type { PageHeaderProps } from './app-frame.types'
 
-// The top bar: a surface back button, the centred title and the actions on the right.
+// The top bar: an outline back button, the centred title and the actions on the right.
 // Pinned, full width and opaque because iOS blurs the top of an installed app unless the bar there is all three.
 export function PageHeader({ title, sub, badge, crumbs = [], actions, back, floating = false }: PageHeaderProps) {
   const backTo = back ?? crumbs.at(-1)?.to
@@ -20,7 +20,7 @@ export function PageHeader({ title, sub, badge, crumbs = [], actions, back, floa
     >
       <div className="flex min-h-11 min-w-fit flex-1 basis-0 items-center justify-start">
         {backTo ? (
-          <Button asChild variant="surface" size="icon-touch">
+          <Button asChild variant="secondary" size="icon-touch">
             <Link to={backTo} aria-label="Back">
               <CaretLeftIcon aria-hidden="true" />
             </Link>

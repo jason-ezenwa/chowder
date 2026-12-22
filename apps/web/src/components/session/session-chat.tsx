@@ -76,7 +76,7 @@ function SessionChatEarlier({ className, ...props }: Omit<ComponentProps<typeof 
   return (
     <Button
       data-slot="session-chat-earlier"
-      variant="surface"
+      variant="secondary"
       size="sm"
       className={cn('self-center', className)}
       {...props}

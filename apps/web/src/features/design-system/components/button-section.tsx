@@ -11,7 +11,7 @@ export function ButtonSection() {
   return (
     <Section
       title="Buttons"
-      description="Primary: one per screen, the only blue fill, a 52px pill, never an icon. Secondary: a 44px outline pill. Ghost is the text button, for low stakes. Destructive is red text only. Icon buttons are 44px round white surfaces on a hairline."
+      description="Primary: one per screen, the only blue fill, a 52px pill, never an icon. Secondary: a 44px outline pill on a hairline. Secondary strong: the same with a 1px line, for the mist ground. Ghost is the text button, for low stakes. Destructive is red text only. Icon buttons are 44px round secondary buttons."
     >
       <div className="flex flex-col gap-8">
         <Specimen label="As on the board">
@@ -44,13 +44,20 @@ export function ButtonSection() {
             </div>
           </Specimen>
         ))}
-        <Specimen label='Icon buttons: variant="surface" in the top bar, primary for send, and the floating jump to latest'>
+        <Specimen label='On mist: variant="secondary-strong", as in the landing hero'>
+          <div className="flex w-fit rounded-2xl bg-mist p-6">
+            <Button variant="secondary-strong" size="lg">
+              Install Chowder
+            </Button>
+          </div>
+        </Specimen>
+        <Specimen label='Icon buttons: variant="secondary" in the top bar, primary for send, and the floating jump to latest'>
           <div className="flex flex-wrap items-center gap-3">
-            <Button variant="surface" size="icon-touch" aria-label="Back">
+            <Button size="icon-touch" aria-label="Back">
               <ArrowLeftIcon />
             </Button>
             {iconSizes.map((size) => (
-              <Button key={size} variant="surface" size={size} aria-label={`Add (${size})`}>
+              <Button key={size} size={size} aria-label={`Add (${size})`}>
                 <PlusIcon />
               </Button>
             ))}

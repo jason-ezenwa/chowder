@@ -13,7 +13,7 @@ export function AuthShell({ back = PATHS.landing, backState, barTitle, children 
           {back === false ? (
             <span aria-hidden="true" className="size-11" />
           ) : (
-            <Button asChild variant="surface" size="icon-touch">
+            <Button asChild variant="secondary" size="icon-touch">
               <Link to={back} state={backState} aria-label="Back">
                 <CaretLeftIcon aria-hidden="true" />
               </Link>

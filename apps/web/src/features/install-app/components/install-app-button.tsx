@@ -6,8 +6,7 @@ import { InstallApp } from './install-app'
 export function InstallAppButton() {
   return (
     <InstallApp>
-      {/* White, not the outline: a hairline alone gets lost on the mist ground. */}
-      <Button variant="surface" size="lg" className="w-full">
+      <Button variant="secondary-strong" size="lg" className="w-full">
         Install {APP_CONFIG.name}
       </Button>
     </InstallApp>
