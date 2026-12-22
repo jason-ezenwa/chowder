@@ -38,7 +38,7 @@ export const SPECIMEN_AREAS = [
   { value: 'yaba', label: 'Yaba' },
 ] as const
 
-export const variants = ['primary', 'secondary', 'ghost', 'destructive', 'link', 'brand', 'surface'] as const
+export const variants = ['primary', 'secondary', 'secondary-strong', 'ghost', 'destructive', 'link', 'brand'] as const
 export const sizes = ['sm', 'default', 'lg'] as const
 export const iconSizes = ['icon-sm', 'icon', 'icon-touch', 'icon-lg'] as const
 
@@ -46,7 +46,7 @@ export const iconSizes = ['icon-sm', 'icon', 'icon-touch', 'icon-lg'] as const
 export const palette = [
   { name: 'Ground', value: '#FFFFFF', role: 'Every screen, flat', swatch: 'bg-background border border-border' },
   { name: 'Mist', value: '#EAF4FB', role: 'Landing page hero and close, and the posters. Never inside the app', swatch: 'bg-mist' },
-  { name: 'Surface', value: '#FFFFFF', role: 'Cards, sheets, composer, back button, pills and fields, on a 0.5px Line', swatch: 'surface' },
+  { name: 'Surface', value: '#FFFFFF', role: 'Cards, sheets, composer, pills and fields, on a 0.5px Line', swatch: 'surface' },
   { name: 'Fill', value: '#E3ECF5', role: 'Selected tab, icon tiles, avatars', swatch: 'bg-fill' },
   { name: 'Brand tint', value: '#E3F3FC', role: 'Selected chips, segments and nav tab, ink #085A91', swatch: 'bg-brand-tint' },
   { name: 'Quiet', value: '#E9EEF4', role: 'Chip input tokens and loading placeholders', swatch: 'bg-quiet' },

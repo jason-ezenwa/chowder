@@ -15,6 +15,9 @@ const buttonVariants = cva(
         // Outline pill on a hairline.
         secondary:
           "border-border bg-secondary text-secondary-foreground hover:bg-secondary-hover aria-expanded:bg-secondary-hover",
+        // Secondary with a 1px line, for the mist ground, where the hairline gets lost.
+        "secondary-strong":
+          "border-[1px] border-border bg-secondary text-secondary-foreground hover:bg-secondary-hover aria-expanded:bg-secondary-hover",
         // The text button: low-stakes actions such as "Not now".
         ghost:
           "text-foreground hover:bg-accent aria-expanded:bg-accent",
@@ -24,8 +27,6 @@ const buttonVariants = cva(
         link: "text-foreground underline underline-offset-3 hover:text-primary",
         // Brand tint, as a selected chip reads. For a toggle that is on.
         brand: "bg-brand-tint text-brand-ink hover:bg-brand-tint/80",
-        // White on a hairline: icon buttons in the top bar and over content.
-        surface: "surface text-foreground hover:bg-secondary-hover",
         // A surface pill that offers something to say, such as the chat's suggestions. A bare icon is muted; one in an IconTile keeps its tone.
         suggestion: "surface text-reading text-foreground hover:bg-secondary-hover [&>svg]:text-muted-foreground",
       },

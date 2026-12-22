@@ -6,7 +6,7 @@ import { InstallApp } from './install-app'
 export function InstallAppButton() {
   return (
     <InstallApp>
-      <Button variant="secondary" size="lg" className="w-full">
+      <Button variant="secondary-strong" size="lg" className="w-full">
         Install {APP_CONFIG.name}
       </Button>
     </InstallApp>

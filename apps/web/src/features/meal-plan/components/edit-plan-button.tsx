@@ -11,7 +11,7 @@ export function EditPlanButton() {
   if (!data?.plan) return null
 
   return (
-    <Button asChild variant="surface" size="icon-touch">
+    <Button asChild variant="secondary" size="icon-touch">
       <Link to={PATHS.home} state={CHANGE_PLAN_STATE} aria-label="Edit plan">
         <PencilSimpleIcon aria-hidden="true" />
       </Link>
