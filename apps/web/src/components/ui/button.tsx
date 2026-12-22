@@ -15,9 +15,9 @@ const buttonVariants = cva(
         // Outline pill on a hairline.
         secondary:
           "border-border bg-secondary text-secondary-foreground hover:bg-secondary-hover aria-expanded:bg-secondary-hover",
-        // Secondary with a darker 1px line, for the mist ground, where the hairline gets lost.
+        // Secondary with a 1px line, for the mist ground, where the hairline gets lost.
         "secondary-strong":
-          "border-[1px] border-border-strong bg-secondary text-secondary-foreground hover:bg-secondary-hover aria-expanded:bg-secondary-hover",
+          "border-[1px] border-border bg-secondary text-secondary-foreground hover:bg-secondary-hover aria-expanded:bg-secondary-hover",
         // The text button: low-stakes actions such as "Not now".
         ghost:
           "text-foreground hover:bg-accent aria-expanded:bg-accent",

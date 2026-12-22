@@ -11,7 +11,7 @@ export function ButtonSection() {
   return (
     <Section
       title="Buttons"
-      description="Primary: one per screen, the only blue fill, a 52px pill, never an icon. Secondary: a 44px outline pill on a hairline. Secondary strong: the same with a darker 1px line, for the mist ground. Ghost is the text button, for low stakes. Destructive is red text only. Icon buttons are 44px round secondary buttons."
+      description="Primary: one per screen, the only blue fill, a 52px pill, never an icon. Secondary: a 44px outline pill on a hairline. Secondary strong: the same with a 1px line, for the mist ground. Ghost is the text button, for low stakes. Destructive is red text only. Icon buttons are 44px round secondary buttons."
     >
       <div className="flex flex-col gap-8">
         <Specimen label="As on the board">
