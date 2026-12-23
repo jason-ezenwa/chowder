@@ -10,11 +10,11 @@ import { HeroPlate } from './hero-plate'
 import { RollingHeadline } from './rolling-headline'
 
 // The first screen: the headline, the way in, and the app on a phone answering "what's for lunch?".
-// Wide screens add the dish beside the phone.
+// Wide screens add the dish beside the phone. Narrow ones run past the screen, which Safari's toolbar floats over.
 export function LandingHero() {
   return (
     <div className="overflow-clip bg-mist text-foreground">
-      <div className="mx-auto flex min-h-svh max-w-6xl flex-col">
+      <div className="mx-auto flex min-h-[calc(100lvh+4rem)] max-w-6xl flex-col lg:min-h-svh">
         <header className="flex h-16 shrink-0 items-center justify-between pr-4 pl-6">
           <span className="flex items-center gap-2 text-wordmark">
             <Mark />
@@ -24,14 +24,14 @@ export function LandingHero() {
             <Link to={PATHS.signIn}>Sign in</Link>
           </Button>
         </header>
-        <div className="flex flex-col items-center gap-5 px-6 pt-2 text-center lg:gap-6 lg:pt-4">
+        <div className="flex flex-col items-center gap-6 px-6 pt-2 text-center lg:pt-4">
           <RollingHeadline />
           <div className="grid w-full max-w-96 grid-cols-2 gap-3">
             <GetStarted className="only:col-span-2" />
             <InstallAppButton />
           </div>
         </div>
-        <div className="relative mx-auto flex w-full max-w-228 flex-1 justify-center px-6 pt-4 lg:justify-start lg:px-0 lg:pt-7">
+        <div className="relative mx-auto flex w-full max-w-228 flex-1 justify-center px-6 pt-8 lg:justify-start lg:px-0 lg:pt-7">
           <HeroPlate className="absolute top-22 right-0" />
           <HeroPhone />
         </div>

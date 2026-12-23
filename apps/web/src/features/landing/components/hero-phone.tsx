@@ -7,14 +7,13 @@ import { LUNCHES, WHICH_ONE } from '../landing.constants'
 import type { Lunch } from '../landing.types'
 import { PicksList } from './landing-demos'
 
-// The app on a phone, playing the chats. A picture, not controls. The whole phone is zoomed to fit, smaller on short
-// windows so your reply shows, and runs to the bottom of the hero, which cuts it off.
+// The app on a phone, playing the chats. A picture, not controls. It runs to the bottom of the hero, which cuts it off.
 export function HeroPhone() {
   return (
     <div
       role="img"
       aria-label="A chat where Chowder offers three lunches and you choose one"
-      className="relative flex w-full max-w-110 flex-col rounded-t-[52px] bg-card text-left shadow-[0_12px_40px_rgb(20_38_59/0.1)] [zoom:0.84] max-[374px]:[zoom:0.78] sm:max-w-97.5 lg:[zoom:0.95] lg:[@media(680px<=height<780px)]:[zoom:0.8] lg:[@media(height<680px)]:[zoom:0.7]"
+      className="relative flex w-full max-w-120 flex-col rounded-t-[52px] bg-card text-left shadow-[0_12px_40px_rgb(20_38_59/0.1)] zoom-hero-phone sm:max-w-97.5"
     >
       <div className="flex h-11 items-end justify-between pr-7 pl-10 text-tile">
         9:41
@@ -24,8 +23,8 @@ export function HeroPhone() {
           <BatteryFullIcon weight="fill" />
         </span>
       </div>
-      <div className="pt-2 pb-1 text-center text-bar-title">{APP_CONFIG.name}</div>
-      <div className="grid px-4 pt-1 pb-6">
+      <div className="pt-3 pb-2 text-center text-bar-title">{APP_CONFIG.name}</div>
+      <div className="grid px-4 pt-3 pb-8">
         {LUNCHES.map((lunch) => (
           <LunchChat key={lunch.word} lunch={lunch} />
         ))}
@@ -45,22 +44,25 @@ function SignalBars() {
   )
 }
 
-// The chats share one grid cell and take turns. Without motion only the first shows.
+// The chats share one grid cell and take turns. The picks and the question sit closer, as one reply.
+// Without motion only the first shows.
 function LunchChat({ lunch: { ask, picks, choice, turn } }: { lunch: Lunch }) {
   return (
     <div
       className={cn(
-        'col-start-1 row-start-1 flex min-w-0 flex-col gap-3 not-first:motion-reduce:invisible',
+        'col-start-1 row-start-1 flex min-w-0 flex-col gap-6 not-first:motion-reduce:invisible',
         turn
       )}
     >
       <MessageBubble from="user" className="max-w-none origin-bottom-right motion-safe:animate-lunch-ask">
         {ask}
       </MessageBubble>
-      <div className="motion-safe:animate-lunch-picks">
-        <PicksList picks={picks} />
+      <div className="flex flex-col gap-3">
+        <div className="motion-safe:animate-lunch-picks">
+          <PicksList picks={picks} />
+        </div>
+        <MessageBubble className="motion-safe:animate-lunch-question">{WHICH_ONE}</MessageBubble>
       </div>
-      <MessageBubble className="motion-safe:animate-lunch-question">{WHICH_ONE}</MessageBubble>
       <MessageBubble from="user" className="max-w-none origin-bottom-right motion-safe:animate-lunch-choice">
         {choice}
       </MessageBubble>

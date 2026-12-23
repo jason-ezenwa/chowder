@@ -713,6 +713,32 @@
   }
 }
 
+/* Marketing only: the phone in the landing hero, the app at its own type sizes scaled to fit. It shrinks on a narrow
+   phone or a short window, so the last message of the chat stays in view. */
+@utility zoom-hero-phone {
+  zoom: 0.82;
+
+  @media (width < 23.4375rem) or (height < 43.125rem) {
+    zoom: 0.75;
+  }
+
+  @media (width >= 64rem) {
+    zoom: 0.95;
+  }
+
+  @media (width >= 64rem) and (height < 54rem) {
+    zoom: 0.87;
+  }
+
+  @media (width >= 64rem) and (height < 48.75rem) {
+    zoom: 0.76;
+  }
+
+  @media (width >= 64rem) and (height < 42.5rem) {
+    zoom: 0.65;
+  }
+}
+
 /* Marketing only: a landing page section heading, 28 / 500 / -2.5%, in the hero's lighter weight. */
 @utility text-hero-section {
   font-size: 1.75rem;
