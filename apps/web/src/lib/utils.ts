@@ -18,6 +18,7 @@ export const cn = createCn({
             'display',
             'headline',
             'hero',
+            'hero-lead',
             'hero-section',
             'lede',
             'section',

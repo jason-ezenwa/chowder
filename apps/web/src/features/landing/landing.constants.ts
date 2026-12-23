@@ -8,32 +8,83 @@ import friedRicePhoto from './assets/fried-rice.webp'
 import jollofDodoPhoto from './assets/jollof-dodo.webp'
 import jollofGrillWidePhoto from './assets/jollof-grill-wide.webp'
 import jollofGrillPhoto from './assets/jollof-grill.webp'
+import pepperedChickenPhoto from './assets/peppered-chicken.webp'
+import egusiPlate from './assets/plate-egusi.webp'
+import friedRicePlate from './assets/plate-fried-rice.webp'
+import jollofDodoPlate from './assets/plate-jollof-dodo.webp'
+import pepperedChickenPlate from './assets/plate-peppered-chicken.webp'
+import shawarmaPlate from './assets/plate-shawarma.webp'
+import prawnRicePhoto from './assets/prawn-rice.webp'
+import riceStewPhoto from './assets/rice-stew.webp'
 import shawarmaPhoto from './assets/shawarma.webp'
-import type { LandingAsk, LandingDish, LandingDishKey, OrbitPlate, WeekPick } from './landing.types'
+import spaghettiPhoto from './assets/spaghetti.webp'
+import wingsPhoto from './assets/wings.webp'
+import type { LandingAsk, LandingDish, LandingDishKey, Lunch, WeekPick } from './landing.types'
 
 // Stock photos; sources in assets/CREDITS.md.
 export const DISHES: Record<LandingDishKey, LandingDish> = {
   'jollof-grill': { photo: jollofGrillPhoto, name: 'Jollof rice & chicken skewers', restaurant: 'Mama Tee’s Kitchen', price: '₦5,500' },
   'jollof-dodo': { photo: jollofDodoPhoto, name: 'Jollof rice & dodo', restaurant: 'The Jollof Spot', price: '₦4,800' },
-  'fried-rice': { photo: friedRicePhoto, name: 'Fried rice & beef', restaurant: 'Rice Republic', price: '₦5,200' },
-  egusi: { photo: egusiPhoto, name: 'Egusi soup & assorted meat', restaurant: 'Bukka Republic', price: '₦6,000' },
+  'fried-rice': { photo: friedRicePhoto, name: 'Fried rice', restaurant: 'Rice Republic', price: '₦4,500' },
+  egusi: { photo: egusiPhoto, name: 'Egusi & assorted', restaurant: 'Mama Tee’s Kitchen', price: '₦5,500' },
   shawarma: { photo: shawarmaPhoto, name: 'Chicken shawarma', restaurant: 'Grill Theory', price: '₦3,500' },
+  'peppered-chicken': { photo: pepperedChickenPhoto, name: 'Peppered chicken', restaurant: 'Grill Theory', price: '₦4,800' },
+  'rice-stew': { photo: riceStewPhoto, name: 'Rice & stew', restaurant: 'Bukka Republic', price: '₦4,200' },
+  'prawn-rice': { photo: prawnRicePhoto, name: 'Rice & prawns', restaurant: 'Wok This Way', price: '₦5,200' },
+  wings: { photo: wingsPhoto, name: 'Sticky wings', restaurant: 'Wok This Way', price: '₦4,500' },
+  spaghetti: { photo: spaghettiPhoto, name: 'Spaghetti & stew', restaurant: 'Pasta Yard', price: '₦4,600' },
 }
 
-// Clockwise from the top of the ring, a fifth of a turn apart. upright turns the plate back so the food
-// sits level.
-export const ORBIT: readonly OrbitPlate[] = [
-  { dish: 'jollof-grill', turn: 'rotate-0', upright: 'rotate-0' },
-  { dish: 'shawarma', turn: 'rotate-[72deg]', upright: '-rotate-[72deg]' },
-  { dish: 'egusi', turn: 'rotate-[144deg]', upright: '-rotate-[144deg]' },
-  { dish: 'fried-rice', turn: 'rotate-[216deg]', upright: '-rotate-[216deg]' },
-  { dish: 'jollof-dodo', turn: 'rotate-[288deg]', upright: '-rotate-[288deg]' },
+// The hero's chats. turn starts each 2.8s after the last in a 14s loop, set back 1.4s so the first opens answered.
+// The lunch-* keyframes in index.css are cut for five: retime them and every turn when adding or removing one.
+export const LUNCHES: readonly Lunch[] = [
+  {
+    word: 'jollof rice.',
+    ask: 'Something with rice, under ₦5k',
+    picks: ['rice-stew', 'jollof-dodo', 'fried-rice'],
+    choice: 'The jollof and dodo, please',
+    plate: jollofDodoPlate,
+    turn: '[--turn:-1.4s]',
+  },
+  {
+    word: 'shawarma.',
+    ask: 'Anything but rice today',
+    picks: ['shawarma', 'wings', 'spaghetti'],
+    choice: 'Shawarma, please',
+    plate: shawarmaPlate,
+    turn: '[--turn:-12.6s]',
+  },
+  {
+    word: 'fried rice.',
+    ask: 'Rice again, but not jollof',
+    picks: ['prawn-rice', 'rice-stew', 'fried-rice'],
+    choice: 'The fried rice, please',
+    plate: friedRicePlate,
+    turn: '[--turn:-9.8s]',
+  },
+  {
+    word: 'egusi.',
+    ask: 'I miss home food',
+    picks: ['jollof-dodo', 'egusi', 'rice-stew'],
+    choice: 'The egusi, please',
+    plate: egusiPlate,
+    turn: '[--turn:-7s]',
+  },
+  {
+    word: 'peppered chicken.',
+    ask: 'Make it spicy today',
+    picks: ['peppered-chicken', 'wings', 'jollof-dodo'],
+    choice: 'Peppered chicken, please',
+    plate: pepperedChickenPlate,
+    turn: '[--turn:-4.2s]',
+  },
 ]
 
-// The words "Today's lunch:" rolls through, ending on the one screen readers hear.
+export const WHICH_ONE = 'All about 25 minutes away. Which one?'
+
 export const HEADLINE_LEAD = 'Today’s lunch:'
-export const HEADLINE_WORDS = ['jollof.', 'fried rice.', 'egusi.', 'shawarma.', 'sorted.'] as const
-export const HEADLINE = `${HEADLINE_LEAD} ${HEADLINE_WORDS[HEADLINE_WORDS.length - 1]}`
+// What screen readers hear in place of the dishes rolling through.
+export const HEADLINE = `${HEADLINE_LEAD} sorted.`
 
 export const ASKS: readonly LandingAsk[] = [
   { label: 'Lunch under ₦5k', icon: CoinsIcon, tone: 'orange' },

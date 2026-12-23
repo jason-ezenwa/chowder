@@ -1,7 +1,17 @@
 import type { IconComponent } from '@/components/session/session.types'
 import type { IconTone } from '@/components/ui/icon-tile'
 
-export type LandingDishKey = 'jollof-grill' | 'jollof-dodo' | 'fried-rice' | 'egusi' | 'shawarma'
+export type LandingDishKey =
+  | 'jollof-grill'
+  | 'jollof-dodo'
+  | 'fried-rice'
+  | 'egusi'
+  | 'shawarma'
+  | 'peppered-chicken'
+  | 'rice-stew'
+  | 'prawn-rice'
+  | 'wings'
+  | 'spaghetti'
 
 // A dish the page shows, at a made-up restaurant and price.
 export type LandingDish = {
@@ -13,8 +23,18 @@ export type LandingDish = {
 
 export type LandingAsk = { label: string; icon: IconComponent; tone: IconTone }
 
-// A plate on the ring: where it sits (turn) and the turn back that keeps it level (upright), as classes.
-export type OrbitPlate = { dish: LandingDishKey; turn: string; upright: string }
+// One of the hero's chats: the request, the picks and the choice, with the headline's word and the plate it leads to.
+// turn sets when it starts in the loop, as a class.
+export type Lunch = {
+  word: string
+  ask: string
+  picks: readonly LandingDishKey[]
+  choice: string
+  plate: string
+  turn: string
+}
+
+export type PicksListProps = { picks: readonly LandingDishKey[] }
 
 // One day's card in the week fan; fan holds its stacking and resting angle as classes.
 export type WeekPick = { day: string; dish: LandingDishKey; fan: string }

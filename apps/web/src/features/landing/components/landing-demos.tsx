@@ -7,7 +7,8 @@ import { IconTile } from '@/components/ui/icon-tile'
 import { List, ListRow, ListRowContent, ListRowDescription, ListRowIcon, ListRowTitle, ListRowValue } from '@/components/ui/list'
 import { ChowdeckMark } from '@/features/chowdeck/components/chowdeck-mark'
 import { cn } from '@/lib/utils'
-import { ASKS, CONFIRM_DISH, CONFIRM_LINES, CONFIRM_TOTAL, DISHES, PICKS, WEEK } from '../landing.constants'
+import { ASKS, CONFIRM_DISH, CONFIRM_LINES, CONFIRM_TOTAL, DISHES, WEEK } from '../landing.constants'
+import type { PicksListProps } from '../landing.types'
 
 // The panels under each heading are pictures of the app, not controls. This one: things you can ask.
 export function AskChips() {
@@ -28,10 +29,10 @@ export function AskChips() {
   )
 }
 
-export function PicksList() {
+export function PicksList({ picks }: PicksListProps) {
   return (
     <List>
-      {PICKS.map((key) => {
+      {picks.map((key) => {
         const dish = DISHES[key]
 
         return (
