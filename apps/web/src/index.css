@@ -232,30 +232,34 @@
     }
   }
 
-  /* The headline's five rolls, one every 2.8s: through the dishes, then to its last word. */
+  /* The headline's six rolls, one every 2.8s: from nothing through the dishes, then to its last word. */
   @keyframes lunch-word {
     0% {
       translate: 0 0;
     }
-    2.4%,
-    20% {
+    2%,
+    16.67% {
       translate: 0 -1lh;
     }
-    22.4%,
-    40% {
+    18.67%,
+    33.33% {
       translate: 0 -2lh;
     }
-    42.4%,
-    60% {
+    35.33%,
+    50% {
       translate: 0 -3lh;
     }
-    62.4%,
-    80% {
+    52%,
+    66.67% {
       translate: 0 -4lh;
     }
-    82.4%,
-    100% {
+    68.67%,
+    83.33% {
       translate: 0 -5lh;
+    }
+    85.33%,
+    100% {
+      translate: 0 -6lh;
     }
   }
 
@@ -347,7 +351,7 @@
 
 @theme inline {
   /* The landing hero's five chats, 2.8s each, played once. Inline, so each part reads its own chat's --turn. */
-  --animate-lunch-word: lunch-word 14s cubic-bezier(0.77, 0, 0.175, 1) 2.27s backwards;
+  --animate-lunch-word: lunch-word 16.8s cubic-bezier(0.77, 0, 0.175, 1) 1.47s backwards;
   --animate-lunch-ask: lunch-message 0.28s cubic-bezier(0.23, 1, 0.32, 1) var(--turn) backwards;
   --animate-lunch-picks: lunch-reply 0.28s cubic-bezier(0.23, 1, 0.32, 1) calc(var(--turn) + 0.17s) backwards;
   --animate-lunch-question: lunch-reply 0.28s cubic-bezier(0.23, 1, 0.32, 1) calc(var(--turn) + 0.34s) backwards;

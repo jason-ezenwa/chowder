@@ -35,8 +35,8 @@ export const DISHES: Record<LandingDishKey, LandingDish> = {
   spaghetti: { photo: spaghettiPhoto, name: 'Spaghetti & stew', restaurant: 'Pasta Yard', price: '₦4,600' },
 }
 
-// The hero's chats, played once. turn starts each 2.8s after the last, the first 1.4s early so the page opens on it
-// answered. The lunch-word keyframes (index.css) and the headline's resting place are set for exactly five.
+// The hero's chats, played once. turn starts each 2.8s after the last. The lunch-word keyframes (index.css) and the
+// headline's resting place are set for exactly five.
 export const LUNCHES: readonly Lunch[] = [
   {
     word: 'jollof rice.',
@@ -44,7 +44,7 @@ export const LUNCHES: readonly Lunch[] = [
     picks: ['rice-stew', 'jollof-dodo', 'fried-rice'],
     choice: 'The jollof and dodo, please',
     plate: jollofDodoPlate,
-    turn: '[--turn:-1.4s]',
+    turn: '[--turn:0.6s]',
   },
   {
     word: 'shawarma.',
@@ -52,7 +52,7 @@ export const LUNCHES: readonly Lunch[] = [
     picks: ['shawarma', 'wings', 'spaghetti'],
     choice: 'Shawarma, please',
     plate: shawarmaPlate,
-    turn: '[--turn:1.4s]',
+    turn: '[--turn:3.4s]',
   },
   {
     word: 'fried rice.',
@@ -60,7 +60,7 @@ export const LUNCHES: readonly Lunch[] = [
     picks: ['prawn-rice', 'rice-stew', 'fried-rice'],
     choice: 'The fried rice, please',
     plate: friedRicePlate,
-    turn: '[--turn:4.2s]',
+    turn: '[--turn:6.2s]',
   },
   {
     word: 'egusi.',
@@ -68,7 +68,7 @@ export const LUNCHES: readonly Lunch[] = [
     picks: ['jollof-dodo', 'egusi', 'rice-stew'],
     choice: 'The egusi, please',
     plate: egusiPlate,
-    turn: '[--turn:7s]',
+    turn: '[--turn:9s]',
   },
   {
     word: 'peppered chicken.',
@@ -76,7 +76,7 @@ export const LUNCHES: readonly Lunch[] = [
     picks: ['peppered-chicken', 'wings', 'jollof-dodo'],
     choice: 'Peppered chicken, please',
     plate: pepperedChickenPlate,
-    turn: '[--turn:9.8s]',
+    turn: '[--turn:11.8s]',
   },
 ]
 
