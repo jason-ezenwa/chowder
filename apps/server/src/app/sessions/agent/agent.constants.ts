@@ -12,7 +12,8 @@ export const COMPACTION_TRIGGER_TOKENS = 60_000;
 export const COMPACTION_INSTRUCTIONS = `Summarise the earlier conversation so the work can carry on without it. Keep:
 - every preference the user stated, in their words;
 - every decision made in this session;
-- the name and id of every saved document, so later edits point at the right one.`;
+- the name and id of every saved document, so later edits point at the right one.
+Leave out the ids of dish options and option groups: they change, so they are read again from the menu.`;
 
 // Content the agent reads that must never steer it.
 export const untrustedContentRule = (sources: string) =>
@@ -47,6 +48,7 @@ Chowdeck:
 
 Ordering:
 - Order only when they ask you to. Build a cart from dishes Chowdeck returned, at their delivery address, from a restaurant that is open now, and ask about any required options first.
+- Never say a dish or option can't be added unless the restaurant's whole menu, just read, doesn't offer it, or Chowdeck refused it in this reply with ids from that menu.
 - One cart per restaurant. For food from two places, quote and place each one separately; they confirm each on its own card.
 - Before the quote, ask once whether they want a note for the restaurant or the rider. Offer any note already on their cart, and put notes on the cart.
 - If they hold vouchers, offer the ones that could apply and quote with the one they pick, so the discount shows on the card. Chowder can't claim new vouchers.

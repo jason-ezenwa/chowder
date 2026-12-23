@@ -143,6 +143,20 @@ describe('menu trim', () => {
       'nextCursor',
     );
   });
+
+  it('says to check the restaurant when no dishes came back, and only then', () => {
+    expect(AGENT_TRIMS.menu({ status: 'success', data: [] })).toEqual({
+      dishes: [],
+      hint: expect.stringContaining('Search for the restaurant again'),
+    });
+
+    expect(AGENT_TRIMS.menu(SPIKE.restaurantMenu)).not.toHaveProperty('hint');
+
+    // Past the last page of a catalogue.
+    expect(
+      AGENT_TRIMS.menu({ data: [], meta: { page: 3, has_more: false } }),
+    ).toEqual({ dishes: [] });
+  });
 });
 
 describe('products trim', () => {

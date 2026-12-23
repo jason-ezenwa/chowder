@@ -14,6 +14,7 @@ import {
 import {
   FAILED_TOOL_RESULT,
   fakeChowdeck,
+  refused,
 } from '../../../../test/integration/fake-chowdeck';
 import {
   runTools,
@@ -203,6 +204,20 @@ describe('Agent with Chowdeck (integration)', () => {
       });
     });
 
+    it('tells the model to read the menu again before building or changing a cart', async () => {
+      const { cookie } = await connectedUser();
+
+      await runTools(app, cookie, []);
+
+      for (const cartTool of ['create_cart', 'update_cart']) {
+        const sent = fakeAnthropicApi.requests[0].tools?.find(
+          ({ name }) => name === cartTool,
+        ) as { description?: string };
+
+        expect(sent.description).toContain("Read the restaurant's menu");
+      }
+    });
+
     it("answers a failed Chowdeck result with the fixed failure and Chowdeck's reason", async () => {
       const { cookie, userId } = await connectedUser();
       fakeChowdeck.tools.search_restaurants = () => FAILED_TOOL_RESULT;
@@ -220,6 +235,33 @@ describe('Agent with Chowdeck (integration)', () => {
           "Chowdeck couldn't complete that step; its reason, when it gave one, is in reason. Tell the user, and fix the request or suggest trying again.",
         note: "Chowdeck couldn't do that",
         reason: 'Address not found',
+      });
+    });
+
+    it('sends a refused cart back with the reason and a push to read the menu again', async () => {
+      const { cookie, userId } = await connectedUser();
+
+      fakeChowdeck.tools.create_cart = () =>
+        refused({ status: 'failed', message: 'Some group items do not exist' });
+
+      await runTools(app, cookie, [
+        {
+          name: 'create_cart',
+          input: {
+            vendor_id: 174948,
+            address_id: 501,
+            items: [{ item_id: 1, type: 'menu', quantity: 1 }],
+          },
+        },
+      ]);
+
+      const [part] = await storedToolParts(userId);
+
+      expect(part.output).toMatchObject({
+        ok: false,
+        code: 'chowdeck-request-failed',
+        reason: 'Some group items do not exist',
+        message: expect.stringContaining("read the restaurant's menu again"),
       });
     });
 

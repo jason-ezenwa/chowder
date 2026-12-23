@@ -31,6 +31,14 @@ const BUILDING_CART: ToolDisplayMetadata = {
   failed: "Couldn't build your cart",
 };
 
+// Option ids read in an earlier turn are often refused, and the chat still holds them.
+const FRESH_IDS_NOTE =
+  "Item and option ids change often. Read the restaurant's menu in this same reply before calling this, and copy every item, option and option group id from it, never from earlier messages, a summary or a past order.";
+
+// A refused cart's `message`, in place of the shared one, which says to tell the user.
+const CART_REFUSED_MESSAGE =
+  "Chowdeck refused the cart; its reason, when it gave one, is in reason. If it refused an item or option, read the restaurant's menu again and try once more with its ids before telling the user. Otherwise fix the request, or tell the user.";
+
 const CHECKING_ORDER: ToolDisplayMetadata = {
   icon: 'receipt',
   active: 'Checking your order',
@@ -78,10 +86,16 @@ export const ALLOWED_CHOWDECK_TOOLS: Record<string, AllowedChowdeckTool> = {
     trim: 'menu',
     metadata: READING_MENU,
   },
-  create_cart: { trim: 'cart', metadata: BUILDING_CART },
+  create_cart: {
+    trim: 'cart',
+    note: FRESH_IDS_NOTE,
+    refusedMessage: CART_REFUSED_MESSAGE,
+    metadata: BUILDING_CART,
+  },
   update_cart: {
     trim: 'cart',
-    note: 'A quantity of 0 removes the item.',
+    note: `${FRESH_IDS_NOTE} A quantity of 0 removes the item; to remove one, use its id from get_cart instead.`,
+    refusedMessage: CART_REFUSED_MESSAGE,
     metadata: BUILDING_CART,
   },
   get_cart: {
@@ -106,6 +120,11 @@ export const ALLOWED_CHOWDECK_TOOLS: Record<string, AllowedChowdeckTool> = {
   get_order_status: { trim: 'order', metadata: CHECKING_ORDER },
   get_order_timeline: { trim: 'order', metadata: CHECKING_ORDER },
 };
+
+// Sent with a menu that came back without dishes, so the model doesn't take it
+// for a restaurant that stopped selling them.
+export const EMPTY_MENU_HINT =
+  "No dishes came back. Treat this as a failed read, not as proof that a dish or option is gone. Search for the restaurant again to check its id, then read its whole menu, without a category. If that is empty too, tell the user the menu couldn't be read.";
 
 // What a Chowdeck tool is described as while Chowdeck can't be reached.
 export const OFFLINE_TOOL_DESCRIPTION =
