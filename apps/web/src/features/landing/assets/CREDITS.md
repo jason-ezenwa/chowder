@@ -12,7 +12,7 @@ shawarma on a drawn plate, because the photos crop their own.
 | shawarma.webp, plate-shawarma.webp | https://www.pexels.com/photo/40262789/ |
 | egusi.webp, plate-egusi.webp | https://unsplash.com/photos/0A03YQqU4CU (Tosan Dudun) |
 | peppered-chicken.webp, plate-peppered-chicken.webp | https://www.pexels.com/photo/16976648/ |
-| rice-stew.webp | https://www.pexels.com/photo/5333327/ |
+| rice-stew.webp | https://www.pexels.com/photo/11638817/ |
 | prawn-rice.webp | https://www.pexels.com/photo/37173662/ |
 | wings.webp | https://www.pexels.com/photo/7788312/ |
 | spaghetti.webp | https://www.pexels.com/photo/17499948/ |
