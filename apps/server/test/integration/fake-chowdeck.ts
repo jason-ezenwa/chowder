@@ -83,7 +83,8 @@ export function json(value: unknown): ToolResult {
   };
 }
 
-type ToolHandler = (args: Record<string, unknown>) => ToolResult;
+// A promise answers late, as a slow Chowdeck does.
+type ToolHandler = (args: Record<string, unknown>) => ToolResult | Promise<ToolResult>;
 
 type IssuedCode = { challenge: string; clientId: string; redirectUri: string };
 
@@ -392,11 +393,11 @@ export class FakeChowdeck {
     );
   }
 
-  private rpc(message: {
+  private async rpc(message: {
     id?: number;
     method: string;
     params?: Record<string, unknown>;
-  }): Response {
+  }): Promise<Response> {
     if (message.id === undefined)
       return new HttpResponse(null, { status: 202 });
 
@@ -429,7 +430,7 @@ export class FakeChowdeck {
         const handler = this.tools[name];
 
         return handler
-          ? reply(handler(args))
+          ? reply(await handler(args))
           : HttpResponse.json({
               jsonrpc: '2.0',
               id: message.id,

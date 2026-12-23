@@ -11,7 +11,10 @@ import type { SessionContext } from '../../common/common.types';
 import { errorName } from '../../common/error-name';
 import { toSavedAddresses } from '../addresses/addresses.utils';
 import { chowdeckError, chowdeckRefusal } from '../chowdeck-errors';
-import { CHOWDECK_TOOLS } from '../chowdeck.constants';
+import {
+  CHOWDECK_TOOLS,
+  CONFIRM_CHECKOUT_TIMEOUT_MS,
+} from '../chowdeck.constants';
 import { ChowdeckService } from '../chowdeck.service';
 import type { ChowdeckTool } from '../chowdeck.types';
 import { chowdeckFailureCode } from '../chowdeck.utils';
@@ -61,7 +64,12 @@ export class McpClientService {
     await this.chowdeckService.requireConnected(userId);
 
     const startedAt = Date.now();
-    const tracked = trackedFetch(this.chowdeckService.config.timeoutMs);
+    const { timeoutMs } = this.chowdeckService.config;
+    const tracked = trackedFetch(
+      name === CHOWDECK_TOOLS.confirmCheckout
+        ? Math.max(timeoutMs, CONFIRM_CHECKOUT_TIMEOUT_MS)
+        : timeoutMs,
+    );
     const authProvider = this.authProvider(userId);
     let client: MCPClient | null = null;
 

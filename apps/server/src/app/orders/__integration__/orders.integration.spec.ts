@@ -1,3 +1,4 @@
+import { setTimeout as sleep } from 'node:timers/promises';
 import { INestApplication } from '@nestjs/common';
 import { Types } from 'mongoose';
 import request from 'supertest';
@@ -6,6 +7,7 @@ import {
   CHECKOUT_FAILED,
   CHOWDECK_ORDER_ID,
   CARD_REFUSED,
+  CONFIRMED,
   ORDER_CARD_ID,
   ORDER_CART_ID,
   ORDER_VENDOR_ID,
@@ -339,6 +341,22 @@ describe('Ordering (integration)', () => {
 
       expect(calls('confirm_checkout')).toHaveLength(1);
       expect(results.map(({ status }) => status).sort()).toEqual(['placed', 'unknown']);
+    });
+
+    it('waits for a slow confirm past the usual time limit, so the order is saved', async () => {
+      const user = await connectedUser();
+      const { approvalId } = await quoteAndAsk(user);
+      fakeChowdeck.tools.confirm_checkout = async () => {
+        // The tests' limit for every other call is one second.
+        await sleep(1500);
+        return json(CONFIRMED);
+      };
+
+      await confirm(user, approvalId, 'Your zobo is coming.');
+
+      expect(calls('confirm_checkout')).toHaveLength(1);
+      const place = partOf(await lastReplyParts(user.userId), 'place_order');
+      expect(place?.output).toMatchObject({ ok: true, status: 'placed' });
     });
 
     it("leaves the outcome unknown and never retries when Chowdeck can't be reached at confirm", async () => {

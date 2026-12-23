@@ -30,7 +30,10 @@ export const GRANT_LIFETIME_MS = 30 * 24 * 60 * 60 * 1000;
 export const PENDING_SIGN_IN_TTL_MS = 10 * 60 * 1000;
 
 // Each request to Chowdeck, discovery and tokens included. CHOWDECK_TIMEOUT_MS overrides it.
-export const CHOWDECK_TIMEOUT_MS = 15_000;
+export const CHOWDECK_TIMEOUT_MS = 30_000;
+
+// Placing an order takes Chowdeck longer, and giving up on it loses the order's id.
+export const CONFIRM_CHECKOUT_TIMEOUT_MS = 60_000;
 
 // Production until a sandbox account is provisioned; CHOWDECK_MCP_URL switches it.
 export const DEFAULT_CHOWDECK_MCP_URL = 'https://api.chowdeck.com/mcp';
