@@ -16,6 +16,7 @@ import { ChowdeckService } from '../chowdeck.service';
 import type { ChowdeckTool } from '../chowdeck.types';
 import { chowdeckFailureCode } from '../chowdeck.utils';
 import { MongoOAuthProvider } from '../oauth/mongo-oauth-provider';
+import { toNumber } from '../raw-values';
 import {
   ALLOWED_CHOWDECK_TOOLS,
   TOOL_DEFINITIONS_TTL_MS,
@@ -78,6 +79,7 @@ export class McpClientService {
       this.logToolCall(userId, name, startedAt, {
         ok: true,
         bytes: byteSize(data),
+        ...loggedIds(args),
       });
 
       return data;
@@ -88,6 +90,7 @@ export class McpClientService {
         ok: false,
         code,
         error: errorName(error),
+        ...loggedIds(args),
       });
 
       throw chowdeckError(code, chowdeckRefusal(error) ?? undefined);
@@ -261,6 +264,7 @@ export class McpClientService {
     { tracked, authProvider, abortSignal }: AgentToolCallContext,
   ) {
     const startedAt = Date.now();
+    const logged = { sessionId: context.sessionId, ...loggedIds(args) };
     tracked.reset();
     let result: CallToolResult | undefined;
 
@@ -281,7 +285,7 @@ export class McpClientService {
         ok: true,
         bytes: byteSize(data),
         trimmedBytes: byteSize(trimmed),
-        sessionId: context.sessionId,
+        ...logged,
       });
 
       return { ok: true as const, data: trimmed };
@@ -292,7 +296,7 @@ export class McpClientService {
         ok: false,
         code,
         error: errorName(error),
-        sessionId: context.sessionId,
+        ...logged,
       });
 
       // Chowdeck's own reason goes along, as it would to any MCP client.
@@ -301,7 +305,11 @@ export class McpClientService {
           ? refusalMessage(result)
           : null;
 
-      return chowdeckToolFailure(code, reason);
+      const failure = chowdeckToolFailure(code, reason);
+
+      return code === 'chowdeck-request-failed' && allowed.refusedMessage
+        ? { ...failure, message: allowed.refusedMessage }
+        : failure;
     }
   }
 
@@ -379,6 +387,17 @@ export class McpClientService {
       durationMs: Date.now() - startedAt,
     });
   }
+}
+
+// The restaurant a call was for, so an empty menu can be explained later.
+function loggedIds(args: Record<string, unknown>) {
+  const vendorId = toNumber(args.vendor_id);
+  const menuCategoryId = toNumber(args.menu_category_id);
+
+  return {
+    ...(vendorId === null ? {} : { vendorId }),
+    ...(menuCategoryId === null ? {} : { menuCategoryId }),
+  };
 }
 
 function byteSize(value: unknown): number {

@@ -23,6 +23,8 @@ export type AllowedChowdeckTool = {
   fixedArgs?: Record<string, unknown>;
   // A line added to Chowdeck's description where we change its behaviour.
   note?: string;
+  // What the model is told when Chowdeck refuses the call, if not the shared text.
+  refusedMessage?: string;
 };
 
 // What the agent gets from Chowdeck for one turn.

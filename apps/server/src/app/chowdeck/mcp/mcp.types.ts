@@ -17,7 +17,11 @@ export type TrackedFetch = {
 };
 
 // What a call's log line carries: sizes on success, the mapped code on failure.
-export type ToolCallOutcome = { sessionId?: string } & (
+export type ToolCallOutcome = {
+  sessionId?: string;
+  vendorId?: number;
+  menuCategoryId?: number;
+} & (
   | { ok: true; bytes: number; trimmedBytes?: number }
   | { ok: false; code: string; error: string }
 );

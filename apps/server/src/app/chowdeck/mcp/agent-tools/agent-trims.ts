@@ -10,7 +10,7 @@ import {
   toNumber,
   toText,
 } from '../../raw-values';
-import { DAY_NAMES } from './agent-tools.constants';
+import { DAY_NAMES, EMPTY_MENU_HINT } from './agent-tools.constants';
 import type {
   AgentAddOnGroup,
   AgentAddress,
@@ -186,6 +186,12 @@ function nextPage(result: unknown): { nextCursor?: unknown } {
     : {};
 }
 
+// A page past the last one is empty too, which says nothing about the menu.
+function isFirstPage(result: unknown): boolean {
+  const meta = isRecord(result) && isRecord(result.meta) ? result.meta : null;
+  return (toNumber(meta?.page) ?? 1) <= 1;
+}
+
 // The trim for each allowlisted tool's structured result.
 export function toAgentAddresses(result: unknown): AgentAddress[] {
   return dataList(result).map(toAgentAddress);
@@ -225,10 +231,14 @@ export const AGENT_TRIMS: Record<AgentTrim, (result: unknown) => unknown> = {
   restaurants: (result) => ({
     restaurants: dataList(result).map(toAgentRestaurant),
   }),
-  menu: (result) => ({
-    dishes: listedDishes(dataList(result)),
-    ...nextPage(result),
-  }),
+  menu: (result) => {
+    const dishes = listedDishes(dataList(result));
+    const next = nextPage(result);
+    const isEmpty =
+      dishes.length === 0 && next.nextCursor === undefined && isFirstPage(result);
+
+    return { dishes, ...next, ...(isEmpty ? { hint: EMPTY_MENU_HINT } : {}) };
+  },
   // Restaurants with the matching products they sell, often none: most
   // matches are on the restaurant's name.
   products: (result) => ({
