@@ -78,7 +78,7 @@ export function FeedbackSection() {
             <Skeleton className="h-4 w-full max-w-56" />
           </div>
         </Specimen>
-        <Specimen label="Wisp (first chat, slow first load, error screen and landing orbit only)">
+        <Specimen label="Wisp (first chat, slow first load, error screen and landing page only)">
           <div className="flex flex-wrap items-end gap-10">
             <Wisp pose="hungry" />
             <WispLoader />

@@ -4,16 +4,18 @@ import { Mark } from '@/components/brand/mark'
 import { Button } from '@/components/ui/button'
 import { InstallAppButton } from '@/features/install-app/components/install-app-button'
 import { PATHS } from '@/lib/auth/auth.constants'
-import { DishOrbit } from './dish-orbit'
 import { GetStarted } from './get-started'
+import { HeroPhone } from './hero-phone'
+import { HeroPlate } from './hero-plate'
 import { RollingHeadline } from './rolling-headline'
 
-// The first screen: the orbit of dishes, the headline, and the way in. Side by side on a wide screen.
+// The first screen: the headline, the way in, and the app on a phone answering "what's for lunch?".
+// Wide screens add the dish beside the phone.
 export function LandingHero() {
   return (
-    <div className="overflow-x-clip bg-mist text-foreground">
-      <div className="mx-auto flex min-h-svh max-w-6xl flex-col pb-[max(1.5rem,env(safe-area-inset-bottom))]">
-        <header className="flex h-16 items-center justify-between pr-4 pl-6">
+    <div className="overflow-clip bg-mist text-foreground">
+      <div className="mx-auto flex min-h-svh max-w-6xl flex-col">
+        <header className="flex h-16 shrink-0 items-center justify-between pr-4 pl-6">
           <span className="flex items-center gap-2 text-wordmark">
             <Mark />
             {APP_CONFIG.name}
@@ -22,16 +24,16 @@ export function LandingHero() {
             <Link to={PATHS.signIn}>Sign in</Link>
           </Button>
         </header>
-        {/* One centred column on a phone, held in the middle of the screen; headline left of the orbit when wide. */}
-        <div className="flex flex-1 flex-col justify-center gap-8 py-4 lg:flex-row-reverse lg:items-center lg:justify-between lg:gap-16 lg:px-6 lg:py-0">
-          <DishOrbit />
-          <div className="flex flex-col gap-8 px-6 text-center lg:max-w-lg lg:gap-10 lg:px-0 lg:text-left">
-            <RollingHeadline />
-            <div className="grid grid-cols-2 gap-3 lg:w-96">
-              <GetStarted />
-              <InstallAppButton />
-            </div>
+        <div className="flex flex-col items-center gap-5 px-6 pt-2 text-center lg:gap-6 lg:pt-4">
+          <RollingHeadline />
+          <div className="grid w-full max-w-96 grid-cols-2 gap-3">
+            <GetStarted className="only:col-span-2" />
+            <InstallAppButton />
           </div>
+        </div>
+        <div className="relative mx-auto flex w-full max-w-228 flex-1 justify-center px-6 pt-4 lg:justify-start lg:px-0 lg:pt-7">
+          <HeroPlate className="absolute top-22 right-0" />
+          <HeroPhone />
         </div>
       </div>
     </div>

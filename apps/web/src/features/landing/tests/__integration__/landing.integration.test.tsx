@@ -18,6 +18,7 @@ describe('Landing (integration)', () => {
     const router = renderRoute('/')
 
     expect(await screen.findByRole('heading', { level: 1, name: HEADLINE })).toBeInTheDocument()
+    expect(screen.getByRole('img', { name: /Chowder offers three lunches and you choose one/ })).toBeInTheDocument()
     expectTheWayIn()
     expect(router.state.location.pathname).toBe('/')
   })

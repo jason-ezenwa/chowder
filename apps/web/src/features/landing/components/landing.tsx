@@ -1,5 +1,6 @@
 import { Wisp } from '@/components/brand/wisp'
 import { useMistChrome } from '@/features/landing/hooks/use-mist-chrome'
+import { PICKS } from '../landing.constants'
 import { GetStarted } from './get-started'
 import { AskChips, ConfirmPreview, ConnectPreview, PicksList, TrackPreview, WeekFan } from './landing-demos'
 import { LandingHero } from './landing-hero'
@@ -17,7 +18,7 @@ export function Landing() {
           <AskChips />
         </LandingSection>
         <LandingSection title="Get a few good picks." mascot={<Wisp pose="wink" />}>
-          <PicksList />
+          <PicksList picks={PICKS} />
         </LandingSection>
         <LandingSection title="Or plan the whole week.">
           <WeekFan />
