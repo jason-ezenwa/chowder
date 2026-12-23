@@ -35,8 +35,8 @@ export const DISHES: Record<LandingDishKey, LandingDish> = {
   spaghetti: { photo: spaghettiPhoto, name: 'Spaghetti & stew', restaurant: 'Pasta Yard', price: '₦4,600' },
 }
 
-// The hero's chats. turn starts each 2.8s after the last in a 14s loop, set back 1.4s so the first opens answered.
-// The lunch-* keyframes in index.css are cut for five: retime them and every turn when adding or removing one.
+// The hero's chats, played once. turn starts each 2.8s after the last, the first 1.4s early so the page opens on it
+// answered. The lunch-word keyframes (index.css) and the headline's resting place are set for exactly five.
 export const LUNCHES: readonly Lunch[] = [
   {
     word: 'jollof rice.',
@@ -52,7 +52,7 @@ export const LUNCHES: readonly Lunch[] = [
     picks: ['shawarma', 'wings', 'spaghetti'],
     choice: 'Shawarma, please',
     plate: shawarmaPlate,
-    turn: '[--turn:-12.6s]',
+    turn: '[--turn:1.4s]',
   },
   {
     word: 'fried rice.',
@@ -60,7 +60,7 @@ export const LUNCHES: readonly Lunch[] = [
     picks: ['prawn-rice', 'rice-stew', 'fried-rice'],
     choice: 'The fried rice, please',
     plate: friedRicePlate,
-    turn: '[--turn:-9.8s]',
+    turn: '[--turn:4.2s]',
   },
   {
     word: 'egusi.',
@@ -68,7 +68,7 @@ export const LUNCHES: readonly Lunch[] = [
     picks: ['jollof-dodo', 'egusi', 'rice-stew'],
     choice: 'The egusi, please',
     plate: egusiPlate,
-    turn: '[--turn:-7s]',
+    turn: '[--turn:7s]',
   },
   {
     word: 'peppered chicken.',
@@ -76,15 +76,16 @@ export const LUNCHES: readonly Lunch[] = [
     picks: ['peppered-chicken', 'wings', 'jollof-dodo'],
     choice: 'Peppered chicken, please',
     plate: pepperedChickenPlate,
-    turn: '[--turn:-4.2s]',
+    turn: '[--turn:9.8s]',
   },
 ]
 
 export const WHICH_ONE = 'All about 25 minutes away. Which one?'
 
 export const HEADLINE_LEAD = 'Today’s lunch:'
-// What screen readers hear in place of the dishes rolling through.
-export const HEADLINE = `${HEADLINE_LEAD} sorted.`
+// Where the headline stops after the last dish, and all that screen readers hear.
+export const HEADLINE_END = 'sorted.'
+export const HEADLINE = `${HEADLINE_LEAD} ${HEADLINE_END}`
 
 export const ASKS: readonly LandingAsk[] = [
   { label: 'Lunch under ₦5k', icon: CoinsIcon, tone: 'orange' },

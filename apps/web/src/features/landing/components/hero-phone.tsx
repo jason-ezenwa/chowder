@@ -45,12 +45,12 @@ function SignalBars() {
 }
 
 // The chats share one grid cell and take turns. The picks and the question sit closer, as one reply.
-// Without motion only the first shows.
+// The last one stays, and is all that shows without motion.
 function LunchChat({ lunch: { ask, picks, choice, turn } }: { lunch: Lunch }) {
   return (
     <div
       className={cn(
-        'col-start-1 row-start-1 flex min-w-0 flex-col gap-6 not-first:motion-reduce:invisible',
+        'col-start-1 row-start-1 flex min-w-0 flex-col gap-6 not-last:motion-reduce:invisible not-last:motion-safe:animate-lunch-leave',
         turn
       )}
     >

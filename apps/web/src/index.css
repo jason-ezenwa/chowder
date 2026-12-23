@@ -232,135 +232,67 @@
     }
   }
 
-  /* Six lines: the last dish, then all five. It moves on just after each choice. */
+  /* The headline's five rolls, one every 2.8s: through the dishes, then to its last word. */
   @keyframes lunch-word {
-    0%,
-    6.2% {
+    0% {
       translate: 0 0;
     }
-    8.6%,
-    26.2% {
+    2.4%,
+    20% {
       translate: 0 -1lh;
     }
-    28.6%,
-    46.2% {
+    22.4%,
+    40% {
       translate: 0 -2lh;
     }
-    48.6%,
-    66.2% {
+    42.4%,
+    60% {
       translate: 0 -3lh;
     }
-    68.6%,
-    86.2% {
+    62.4%,
+    80% {
       translate: 0 -4lh;
     }
-    88.6%,
+    82.4%,
     100% {
       translate: 0 -5lh;
     }
   }
 
-  @keyframes lunch-ask {
-    0% {
+  @keyframes lunch-message {
+    from {
       opacity: 0;
       translate: 0 24px;
       scale: 0.92;
     }
-    2%,
-    18.6% {
-      opacity: 1;
-      translate: 0 0;
-      scale: 1;
-    }
-    19.8%,
-    100% {
-      opacity: 0;
-      translate: 0 -14px;
-    }
   }
 
-  @keyframes lunch-picks {
-    0%,
-    1.2% {
+  @keyframes lunch-reply {
+    from {
       opacity: 0;
       translate: 0 24px;
     }
-    3.2%,
-    18.6% {
-      opacity: 1;
-      translate: 0 0;
-    }
-    19.8%,
-    100% {
+  }
+
+  @keyframes lunch-leave {
+    to {
       opacity: 0;
       translate: 0 -14px;
     }
   }
 
-  @keyframes lunch-question {
-    0%,
-    2.4% {
-      opacity: 0;
-      translate: 0 16px;
-    }
-    4.4%,
-    18.6% {
-      opacity: 1;
-      translate: 0 0;
-    }
-    19.8%,
-    100% {
-      opacity: 0;
-      translate: 0 -14px;
-    }
-  }
-
-  @keyframes lunch-choice {
-    0%,
-    5.4% {
-      opacity: 0;
-      translate: 0 24px;
-      scale: 0.92;
-    }
-    7.4%,
-    18.6% {
-      opacity: 1;
-      translate: 0 0;
-      scale: 1;
-    }
-    19.8%,
-    100% {
-      opacity: 0;
-      translate: 0 -14px;
-    }
-  }
-
-  /* A plate comes up over the last one, rests for its turn, then waits underneath until the next has landed. */
+  /* A plate comes up over the last one, which goes once it's covered so their shadows don't add up. */
   @keyframes lunch-plate {
-    0% {
-      visibility: visible;
-      z-index: 2;
+    from {
+      visibility: hidden;
       translate: 0 105%;
       rotate: 80deg;
     }
-    4.8%,
-    20% {
-      visibility: visible;
-      z-index: 2;
-      translate: 0 0;
-      rotate: 0deg;
-    }
-    20.01%,
-    24.8% {
-      visibility: visible;
-      z-index: 1;
-      translate: 0 0;
-      rotate: 0deg;
-    }
-    24.81%,
-    100% {
+  }
+
+  @keyframes lunch-covered {
+    to {
       visibility: hidden;
-      z-index: 1;
     }
   }
 
@@ -414,13 +346,15 @@
 }
 
 @theme inline {
-  /* The landing hero's five chats, each a 2.8s turn of one 14s loop. Inline, so each part reads its own chat's --turn. */
-  --animate-lunch-word: lunch-word 14s cubic-bezier(0.77, 0, 0.175, 1) -1.4s infinite;
-  --animate-lunch-ask: lunch-ask 14s cubic-bezier(0.23, 1, 0.32, 1) var(--turn) infinite;
-  --animate-lunch-picks: lunch-picks 14s cubic-bezier(0.23, 1, 0.32, 1) var(--turn) infinite;
-  --animate-lunch-question: lunch-question 14s cubic-bezier(0.23, 1, 0.32, 1) var(--turn) infinite;
-  --animate-lunch-choice: lunch-choice 14s cubic-bezier(0.23, 1, 0.32, 1) var(--turn) infinite;
-  --animate-lunch-plate: lunch-plate 14s cubic-bezier(0.23, 1, 0.32, 1) calc(var(--turn) + 0.84s) infinite;
+  /* The landing hero's five chats, 2.8s each, played once. Inline, so each part reads its own chat's --turn. */
+  --animate-lunch-word: lunch-word 14s cubic-bezier(0.77, 0, 0.175, 1) 2.27s backwards;
+  --animate-lunch-ask: lunch-message 0.28s cubic-bezier(0.23, 1, 0.32, 1) var(--turn) backwards;
+  --animate-lunch-picks: lunch-reply 0.28s cubic-bezier(0.23, 1, 0.32, 1) calc(var(--turn) + 0.17s) backwards;
+  --animate-lunch-question: lunch-reply 0.28s cubic-bezier(0.23, 1, 0.32, 1) calc(var(--turn) + 0.34s) backwards;
+  --animate-lunch-choice: lunch-message 0.28s cubic-bezier(0.23, 1, 0.32, 1) calc(var(--turn) + 0.76s) backwards;
+  --animate-lunch-leave: lunch-leave 0.17s cubic-bezier(0.23, 1, 0.32, 1) calc(var(--turn) + 2.6s) forwards;
+  --animate-lunch-plate: lunch-plate 0.67s cubic-bezier(0.23, 1, 0.32, 1) calc(var(--turn) + 0.84s) backwards;
+  --animate-lunch-covered: lunch-covered 0.01s calc(var(--turn) + 4.31s) forwards;
 
   --color-background: var(--background);
   --color-foreground: var(--foreground);
@@ -714,7 +648,7 @@
 }
 
 /* Marketing only: the phone in the landing hero, the app at its own type sizes scaled to fit. It shrinks on a narrow
-   phone or a short window, so the last message of the chat stays in view. */
+   phone or a short window, so the chat's last message stays in view on all but the smallest screens. */
 @utility zoom-hero-phone {
   zoom: 0.82;
 

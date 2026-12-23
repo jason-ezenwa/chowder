@@ -10,11 +10,11 @@ import { HeroPlate } from './hero-plate'
 import { RollingHeadline } from './rolling-headline'
 
 // The first screen: the headline, the way in, and the app on a phone answering "what's for lunch?".
-// Wide screens add the dish beside the phone. Narrow ones run past the screen, which Safari's toolbar floats over.
+// Wide screens add the dish beside the phone. Narrow ones run behind Safari's floating toolbar.
 export function LandingHero() {
   return (
     <div className="overflow-clip bg-mist text-foreground">
-      <div className="mx-auto flex min-h-[calc(100lvh+4rem)] max-w-6xl flex-col lg:min-h-svh">
+      <div className="mx-auto flex min-h-lvh max-w-6xl flex-col lg:min-h-svh">
         <header className="flex h-16 shrink-0 items-center justify-between pr-4 pl-6">
           <span className="flex items-center gap-2 text-wordmark">
             <Mark />

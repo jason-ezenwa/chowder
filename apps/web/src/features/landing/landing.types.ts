@@ -24,7 +24,7 @@ export type LandingDish = {
 export type LandingAsk = { label: string; icon: IconComponent; tone: IconTone }
 
 // One of the hero's chats: the request, the picks and the choice, with the headline's word and the plate it leads to.
-// turn sets when it starts in the loop, as a class.
+// turn sets when it starts, as a class.
 export type Lunch = {
   word: string
   ask: string

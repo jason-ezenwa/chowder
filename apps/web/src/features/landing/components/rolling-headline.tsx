@@ -1,10 +1,9 @@
-import { HEADLINE, HEADLINE_LEAD, LUNCHES } from '../landing.constants'
+import { HEADLINE, HEADLINE_END, HEADLINE_LEAD, LUNCHES } from '../landing.constants'
 
-// The last dish leads the reel too, so the loop closes without a jump.
-const WORDS = [LUNCHES[LUNCHES.length - 1], ...LUNCHES].map(({ word }) => word)
+const WORDS = [...LUNCHES.map(({ word }) => word), HEADLINE_END]
 
-// "Today's lunch:" over a one-line window that rolls to each dish as it's chosen in the phone below.
-// Without motion the window rests on the first chat's dish.
+// "Today's lunch:" over a one-line window that rolls to each dish as it's chosen in the phone below,
+// then stops on the last word. Without motion it starts there.
 export function RollingHeadline() {
   return (
     <h1 className="text-hero-lead">
@@ -13,9 +12,9 @@ export function RollingHeadline() {
         {HEADLINE_LEAD}
       </span>
       <span aria-hidden="true" className="block h-[1lh] overflow-hidden whitespace-nowrap">
-        <span className="block -translate-y-[1lh] motion-safe:animate-lunch-word">
-          {WORDS.map((word, index) => (
-            <span key={index} className="block h-[1lh]">
+        <span className="block -translate-y-[5lh] motion-safe:animate-lunch-word">
+          {WORDS.map((word) => (
+            <span key={word} className="block h-[1lh]">
               {word}
             </span>
           ))}
