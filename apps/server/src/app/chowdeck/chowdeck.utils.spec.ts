@@ -165,7 +165,7 @@ describe('timeoutSetting', () => {
 
   it('falls back to the default for a missing, blank or invalid value', () => {
     for (const value of [undefined, '', '0', '-5', 'soon', '1.5']) {
-      expect(timeoutSetting(value)).toBe(15_000);
+      expect(timeoutSetting(value)).toBe(30_000);
     }
   });
 });
