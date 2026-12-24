@@ -131,6 +131,14 @@ describe('messageBlocks cards', () => {
     expect(blocks[1]).toMatchObject({ meals: [meal] })
   })
 
+  it('draws the meals with the photos the server added, once the tool has answered', () => {
+    const image = 'https://files.chowdeck.com/images/1.jpg'
+    const output = { ok: true, meals: [{ ...meal, image }] }
+    const blocks = messageBlocks(assistant('m', [part('tool-recommend_meals', '1', 'output-available', { meals: [meal] }, output)]))
+
+    expect(blocks[1]).toMatchObject({ kind: 'recommendation', meals: [{ ...meal, image }] })
+  })
+
   it('draws no card while the meals are still streaming in', () => {
     const blocks = messageBlocks(assistant('m', [part('tool-recommend_meals', '1', 'input-streaming', { meals: [{ title: 'Jol' }] })]), true)
 

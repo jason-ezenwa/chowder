@@ -58,10 +58,7 @@ export const mealSchema = z.object({
     .int()
     .nonnegative()
     .describe("The dish's price in kobo, copied exactly from Chowdeck"),
-  image: z
-    .url()
-    .optional()
-    .describe("The dish's image URL from Chowdeck, if it has one"),
+  image: z.url().optional(),
   vendorId: z
     .number()
     .int()
@@ -72,18 +69,27 @@ export const mealSchema = z.object({
 
 export type Meal = z.infer<typeof mealSchema>;
 
+// A dish as the agent names it. The server adds the photo, so the model never
+// copies a long link.
+const agentMealSchema = mealSchema.omit({ image: true });
+
 export const recommendMealsInputSchema = z.object({
-  meals: z.array(mealSchema).min(1).max(MEAL_LIMITS.recommendMax),
+  meals: z.array(agentMealSchema).min(1).max(MEAL_LIMITS.recommendMax),
 });
 
 export type RecommendMealsInput = z.infer<typeof recommendMealsInputSchema>;
 
-export const mealPlanEntrySchema = z.object({
-  day: z.enum(MEAL_PLAN_DAYS),
-  meal: mealSchema,
+// The dishes a recommendation card shows, with their photos.
+export const recommendedMealsSchema = z.object({
+  meals: z.array(mealSchema).min(1).max(MEAL_LIMITS.recommendMax),
 });
 
-export type MealPlanEntry = z.infer<typeof mealPlanEntrySchema>;
+const agentMealPlanEntrySchema = z.object({
+  day: z.enum(MEAL_PLAN_DAYS),
+  meal: agentMealSchema,
+});
+
+export type MealPlanEntry = { day: MealPlanDay; meal: Meal };
 
 export const saveMealPlanInputSchema = z.object({
   weekOf: z
@@ -91,7 +97,7 @@ export const saveMealPlanInputSchema = z.object({
     .refine(isMondayDate, "weekOf must be a Monday, as YYYY-MM-DD")
     .describe("The Monday the plan's week starts on, as YYYY-MM-DD"),
   days: z
-    .array(mealPlanEntrySchema)
+    .array(agentMealPlanEntrySchema)
     .min(1)
     .max(MEAL_PLAN_DAYS.length)
     .refine(
@@ -99,8 +105,6 @@ export const saveMealPlanInputSchema = z.object({
       "Each day may appear only once",
     ),
 });
-
-export type SaveMealPlanInput = z.infer<typeof saveMealPlanInputSchema>;
 
 export const CHOWDECK_CONNECT_REASONS = ["connect", "reconnect"] as const;
 

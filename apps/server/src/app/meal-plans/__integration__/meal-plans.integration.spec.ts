@@ -20,7 +20,6 @@ const jollof: Meal = {
   title: 'Jollof rice and chicken',
   restaurant: 'Mama Put Lekki',
   price: 450000,
-  image: 'https://files.chowdeck.com/images/2026/2026-12-01/1.jpg',
   vendorId: 77,
   itemId: 9001,
 };
@@ -188,7 +187,7 @@ describe('Meal plans and recommendations (integration)', () => {
     expect(await lastToolPart(userId)).toMatchObject({
       type: 'tool-recommend_meals',
       input: { meals: [jollof, amala] },
-      output: { ok: true },
+      output: { ok: true, meals: [jollof, amala] },
       toolMetadata: { icon: 'bowl' },
     });
 
