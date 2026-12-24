@@ -11,10 +11,6 @@ import { tool, type ToolSet } from 'ai';
 import type { SessionContext } from '../../common/common.types';
 import { errorName } from '../../common/error-name';
 import { chowdeckErrorCode, chowdeckRefusal } from '../../chowdeck/chowdeck-errors';
-import {
-  dishPhotos,
-  withPhoto,
-} from '../../chowdeck/mcp/agent-tools/dish-photos';
 import { chowdeckToolFailure } from '../../chowdeck/mcp/agent-tools/agent-tools.utils';
 import { MealPlansService } from '../../meal-plans/meal-plans.service';
 import { QuotesService } from '../../orders/quotes.service';
@@ -43,7 +39,7 @@ export class AgentToolsFactory {
       ...chowdeckTools,
       recommend_meals: tool({
         description:
-          'Shows dishes found on Chowdeck to the user as a card: one row per dish, with its photo, restaurant and price. Use it whenever you present dishes, even one. Every dish must come from a Chowdeck result in this chat, with its real name, restaurant, price in kobo, restaurant id and item id copied exactly. Chowder adds the photos itself. Saves nothing. Write one short line before calling it and nothing after; the card shows the details.',
+          'Shows dishes found on Chowdeck to the user as a card: one row per dish, with its photo, restaurant and price. Use it whenever you present dishes, even one. Every dish must come from a Chowdeck result in this chat, with its real name, restaurant, price in kobo, image URL, restaurant id and item id copied exactly. Always include the image URL when Chowdeck gave one, however long it is: without it the card has no photo. Saves nothing. Write one short line before calling it and nothing after; the card shows the details.',
         inputSchema: recommendMealsInputSchema,
         metadata: {
           icon: 'bowl',
@@ -51,23 +47,11 @@ export class AgentToolsFactory {
           done: 'Picked dishes',
           failed: "Couldn't show the dishes",
         } satisfies ToolDisplayMetadata,
-        execute: ({ meals }, { abortSignal, messages }) =>
+        execute: (_input, { abortSignal }) =>
           this.guarded(context, abortSignal, 'recommend_meals', async () => {
-            const photos = dishPhotos(messages);
-            const shown = meals.map((meal) => withPhoto(meal, photos));
-
-            this.logToolCall(context, 'recommend_meals', true, {
-              dishes: shown.length,
-              photos: shown.filter(({ image }) => image).length,
-            });
-
-            return { ok: true as const, meals: shown };
+            this.logToolCall(context, 'recommend_meals', true);
+            return { ok: true as const };
           }),
-        // The card's dishes are for the app; the model already knows them.
-        toModelOutput: ({ output }) => ({
-          type: 'json',
-          value: output.ok ? { ok: true } : output,
-        }),
       }),
       save_meal_plan: tool({
         description:
@@ -79,17 +63,13 @@ export class AgentToolsFactory {
           done: 'Saved your meal plan',
           failed: "Couldn't save your meal plan",
         } satisfies ToolDisplayMetadata,
-        execute: ({ weekOf, days }, { abortSignal, messages }) =>
+        execute: (input, { abortSignal }) =>
           this.guarded(context, abortSignal, 'save_meal_plan', async () => {
-            const photos = dishPhotos(messages);
-
-            const plan = await this.mealPlansService.save(context, messageId, {
-              weekOf,
-              days: days.map(({ day, meal }) => ({
-                day,
-                meal: withPhoto(meal, photos),
-              })),
-            });
+            const plan = await this.mealPlansService.save(
+              context,
+              messageId,
+              input,
+            );
 
             this.logToolCall(context, 'save_meal_plan', true);
 

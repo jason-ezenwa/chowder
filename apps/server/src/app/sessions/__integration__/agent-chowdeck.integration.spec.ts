@@ -1,5 +1,4 @@
 import { INestApplication } from '@nestjs/common';
-import request from 'supertest';
 import { afterAll, beforeAll, describe, expect, it } from 'vitest';
 import {
   connectChowdeck,
@@ -26,7 +25,7 @@ import {
   findMessages,
   seedOnboarded,
 } from '../../../../test/integration/session-fixtures';
-import { signUp, TEST_ORIGIN } from '../../../lib/__integration__/sign-up.fixture';
+import { signUp } from '../../../lib/__integration__/sign-up.fixture';
 
 const OUR_TOOLS = [
   'place_order',
@@ -178,131 +177,6 @@ describe('Agent with Chowdeck (integration)', () => {
         expect(stored).not.toContain('commission_percent');
         expect(stored).not.toContain('menu_group_ids');
       }
-    });
-
-    describe('dish photos', () => {
-      const suyaRice = {
-        title: 'Suya Rice',
-        restaurant: 'Rice & Co. -  Lekki',
-        price: 750000,
-        vendorId: 174948,
-        itemId: 5943241,
-      };
-      const suyaRicePhoto =
-        'https://files.chowdeck.com/images/2026/2026-10-20/0rvb952NfH5L7Lises0ee.PNG';
-
-      const jollof = {
-        title: 'Jollof',
-        restaurant: 'Mori Alase',
-        price: 80000,
-        vendorId: 145228,
-        itemId: 4606891,
-      };
-      const jollofPhoto =
-        'https://files.chowdeck.com/images/2026/2026-06-21/mDYAkuOAGe45dKtT1qquI.png';
-
-      const unknown = { ...jollof, title: 'Not on a menu', itemId: 1 };
-
-      it('puts each photo Chowdeck sent on the card, from this turn or an earlier one', async () => {
-        const { cookie, userId } = await connectedUser();
-        await runTools(app, cookie, [
-          { name: 'get_restaurant_menu', input: { vendor_id: 174948 } },
-        ]);
-
-        await runSteps(cookie, [
-          { name: 'search_products', input: { query: 'jollof' } },
-          {
-            name: 'recommend_meals',
-            input: { meals: [suyaRice, jollof, unknown] },
-          },
-        ]);
-
-        const card = (await storedToolParts(userId)).at(-1);
-
-        expect(card.output).toEqual({
-          ok: true,
-          meals: [
-            { ...suyaRice, image: suyaRicePhoto },
-            { ...jollof, image: jollofPhoto },
-            unknown,
-          ],
-        });
-      });
-
-      it('never asks the model for a photo, and ignores one it sends', async () => {
-        const { cookie, userId } = await connectedUser();
-
-        await runSteps(cookie, [
-          { name: 'get_restaurant_menu', input: { vendor_id: 174948 } },
-          {
-            name: 'recommend_meals',
-            input: {
-              meals: [suyaRice, unknown].map((meal) => ({
-                ...meal,
-                image: 'https://files.chowdeck.com/miscopied.png',
-              })),
-            },
-          },
-        ]);
-
-        const card = (await storedToolParts(userId)).at(-1);
-        expect(card.output.meals).toEqual([
-          { ...suyaRice, image: suyaRicePhoto },
-          unknown,
-        ]);
-
-        for (const name of ['recommend_meals', 'save_meal_plan']) {
-          const sent = fakeAnthropicApi.requests[0].tools?.find(
-            (sentTool) => sentTool.name === name,
-          ) as { input_schema?: object };
-
-          expect(JSON.stringify(sent.input_schema)).toContain('itemId');
-          expect(JSON.stringify(sent.input_schema)).not.toContain('image');
-        }
-      });
-
-      it("keeps the card's dishes out of what the model reads back", async () => {
-        const { cookie } = await connectedUser();
-
-        // The leftover closing line answers the next turn.
-        await runTools(app, cookie, [
-          { name: 'recommend_meals', input: { meals: [suyaRice] } },
-        ]);
-        const nextTurn = fakeAnthropicApi.requests.length;
-        await runTools(app, cookie, []);
-
-        const results = fakeAnthropicApi.requests[nextTurn].messages
-          .flatMap(({ content }) => (Array.isArray(content) ? content : []))
-          .filter(({ type }) => type === 'tool_result');
-
-        expect(results).toHaveLength(1);
-        expect(JSON.stringify(results[0])).toContain('{\\"ok\\":true}');
-      });
-
-      it('saves the photos with a meal plan', async () => {
-        const { cookie } = await connectedUser();
-
-        await runSteps(cookie, [
-          { name: 'get_restaurant_menu', input: { vendor_id: 174948 } },
-          {
-            name: 'save_meal_plan',
-            input: {
-              weekOf: '2026-12-14',
-              days: [{ day: 'mon', meal: suyaRice }],
-            },
-          },
-        ]);
-
-        const response = await request(app.getHttpServer())
-          .get('/api/meal-plans/current')
-          .set('Origin', TEST_ORIGIN)
-          .set('Cookie', cookie)
-          .expect(200);
-
-        expect(response.body.plan.days).toEqual([
-          { day: 'mon', meal: { ...suyaRice, image: suyaRicePhoto } },
-        ]);
-      });
     });
 
     it('searches restaurants only, whatever the model asks', async () => {

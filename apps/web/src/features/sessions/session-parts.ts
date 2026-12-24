@@ -1,7 +1,7 @@
 import {
   isOneOf,
   placeOrderInputSchema,
-  recommendedMealsSchema,
+  recommendMealsInputSchema,
   showChowdeckConnectInputSchema,
   TOOL_ICONS,
   type SessionMessage,
@@ -77,10 +77,8 @@ function savedPlanFrom(output: unknown): SavedMealPlan | null {
 // The card a tool part draws once its input has arrived, or once it has finished for a saved plan.
 function cardFrom(part: ToolPart, key: string): CardBlock | null {
   if (part.type === CARD_TOOL_PARTS.recommendMeals && part.state !== 'input-streaming') {
-    // The output has the photos. A running call, or one from before the server added them, has only its input.
-    const output = recommendedMealsSchema.safeParse(part.output)
-    const shown = output.success ? output : recommendedMealsSchema.safeParse(part.input)
-    return shown.success ? { kind: 'recommendation', key, meals: shown.data.meals } : null
+    const input = recommendMealsInputSchema.safeParse(part.input)
+    return input.success ? { kind: 'recommendation', key, meals: input.data.meals } : null
   }
 
   if (part.type === CARD_TOOL_PARTS.showChowdeckConnect && part.state !== 'input-streaming') {

@@ -3,6 +3,7 @@ import { InjectModel } from '@nestjs/mongoose';
 import {
   MEAL_PLAN_CURRENCY,
   type MealPlanResponse,
+  type SaveMealPlanInput,
 } from '@chowder/contracts';
 import { Model, Types } from 'mongoose';
 import type { SessionContext } from '../common/common.types';
@@ -30,7 +31,7 @@ export class MealPlansService {
   async save(
     { userId, sessionId }: SessionContext,
     messageId: string,
-    input: Pick<MealPlan, 'weekOf' | 'days'>,
+    input: SaveMealPlanInput,
   ): Promise<{ weekOf: string; total: number }> {
     const days = inWeekOrder(input.days);
     const total = planTotal(days);
