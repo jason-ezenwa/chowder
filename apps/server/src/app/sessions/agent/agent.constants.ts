@@ -10,6 +10,7 @@ export const AGENT_MAX_STEPS = 10;
 export const COMPACTION_TRIGGER_TOKENS = 60_000;
 
 export const COMPACTION_INSTRUCTIONS = `Summarise the earlier conversation so the work can carry on without it. Keep:
+- at least the user's last 5 messages, word for word;
 - every preference the user stated, in their words;
 - every decision made in this session;
 - the name and id of every saved document, so later edits point at the right one.

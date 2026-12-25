@@ -9,6 +9,7 @@ import { server } from '@/test/integration/server'
 import { setViewport } from '@/test/integration/viewport'
 import {
   chatResponse,
+  droppedUiStream,
   FIRST_MESSAGE,
   history,
   openUiStream,
@@ -362,7 +363,7 @@ describe('Chat: the conversation (integration)', () => {
     expect(turnsSent).toBe(0)
   })
 
-  it('puts a message the server never stored back in the composer when Retry finds nothing to answer', async () => {
+  it('puts a message the server never stored back in the composer when the connection drops', async () => {
     signInAs()
     serveChat(storedChat())
     const turns: unknown[] = []
@@ -370,18 +371,16 @@ describe('Chat: the conversation (integration)', () => {
     server.use(
       http.post(TURNS_URL, async ({ request }) => {
         turns.push(await request.json())
-        if (turns.length === 1) return HttpResponse.error()
-        return HttpResponse.json({ statusCode: 400, code: 'nothing-to-answer', message: 'Nothing to answer' }, { status: 400 })
+        return HttpResponse.error()
       }),
     )
 
     renderRoute('/chat')
 
     await send('Make it shorter')
-    await userEvent.click(await screen.findByRole('button', { name: 'Retry' }))
 
     await waitFor(() => expect(screen.getByRole('textbox', { name: 'Message' })).toHaveValue('Make it shorter'))
-    expect(turns).toEqual([{ message: { id: expect.any(String), text: 'Make it shorter' } }, {}])
+    expect(turns).toEqual([{ message: { id: expect.any(String), text: 'Make it shorter' } }])
     expect(screen.queryByRole('button', { name: 'Retry' })).not.toBeInTheDocument()
   })
 
@@ -534,6 +533,52 @@ describe('Chat: the conversation (integration)', () => {
     // In one check: the streamed reply is redrawn from the stored chat once it lands.
     await waitFor(() => expect(screen.getByText(REPLY_TEXT)).toBeInTheDocument())
     expect(turns).toEqual([{ message: { id: expect.any(String), text: FIRST_MESSAGE } }, {}])
+  })
+})
+
+describe('Losing the connection mid-reply (integration)', () => {
+  // A new chat whose turn stores the message, then drops its stream. `status`: the server's from then on.
+  function serveDropped(status: StoredChat['status']) {
+    const state = { chat: newChat() }
+    serveChatState(() => state.chat)
+
+    server.use(
+      http.post(TURNS_URL, async ({ request }) => {
+        const { message } = (await request.json()) as RunTurnRequest
+        state.chat = storedChat({ status, messages: [userMessage(message?.id ?? '', FIRST_MESSAGE)] })
+        return droppedUiStream(searchTurnChunks().slice(0, 3))
+      }),
+    )
+
+    return state
+  }
+
+  it('waits for a reply the server is still writing, then shows it, with no error', async () => {
+    signInAs()
+    const state = serveDropped('working')
+
+    renderRoute('/chat')
+    await send(FIRST_MESSAGE)
+
+    expect(await screen.findByText('Thinking')).toBeInTheDocument()
+    await waitFor(() => expect(state.chat.messages).toHaveLength(1))
+    expect(screen.queryByRole('button', { name: 'Retry' })).not.toBeInTheDocument()
+
+    state.chat = storedChat({ messages: [...state.chat.messages, searchReplyMessage('msg-streamed')] })
+
+    expect(await screen.findByText(REPLY_TEXT, {}, { timeout: 5000 })).toBeInTheDocument()
+    expect(screen.queryByText('Something went wrong. Try again.')).not.toBeInTheDocument()
+  })
+
+  it('offers a retry when the server lost the reply too', async () => {
+    signInAs()
+    serveDropped('ready')
+
+    renderRoute('/chat')
+    await send(FIRST_MESSAGE)
+
+    expect(await screen.findByText("This message hasn't been answered.")).toBeInTheDocument()
+    expect(screen.getByRole('button', { name: 'Retry' })).toBeInTheDocument()
   })
 })
 
