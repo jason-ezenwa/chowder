@@ -39,7 +39,7 @@ export class AgentToolsFactory {
       ...chowdeckTools,
       recommend_meals: tool({
         description:
-          'Shows dishes found on Chowdeck to the user as a card: one row per dish, with its photo, restaurant and price. Use it whenever you present dishes, even one. Every dish must come from a Chowdeck result in this chat, with its real name, restaurant, price in kobo, image URL, restaurant id and item id copied exactly. Saves nothing. Write one short line before calling it and nothing after; the card shows the details.',
+          'Shows dishes found on Chowdeck to the user as a card: one row per dish, with its photo, restaurant and price. Use it whenever you present dishes, even one. Every dish must come from a Chowdeck result in this chat, with its real name, restaurant, price in kobo, image URL, restaurant id and item id copied exactly. Always include the image URL when Chowdeck gave one, however long it is: without it the card has no photo. Saves nothing. Write one short line before calling it and nothing after; the card shows the details.',
         inputSchema: recommendMealsInputSchema,
         metadata: {
           icon: 'bowl',
