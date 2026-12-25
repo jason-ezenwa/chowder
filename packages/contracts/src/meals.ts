@@ -61,9 +61,7 @@ export const mealSchema = z.object({
   image: z
     .url()
     .optional()
-    .describe(
-      "The dish's image URL, copied exactly from Chowdeck. Always send it when the dish has one, however long it is; leave it out only when Chowdeck gave none",
-    ),
+    .describe("The dish's image URL from Chowdeck, if it has one"),
   vendorId: z
     .number()
     .int()
