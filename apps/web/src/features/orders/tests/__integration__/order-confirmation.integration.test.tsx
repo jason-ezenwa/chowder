@@ -4,7 +4,7 @@ import { describe, expect, it } from 'vitest'
 import type { SessionMessage } from '@chowder/contracts'
 import type { UIMessageChunk } from 'ai'
 import { http, HttpResponse } from 'msw'
-import { chatResponse, serveChat, storedChat, uiStream, userMessage } from '@/features/sessions/tests/__integration__/session-fixtures'
+import { chatResponse, droppedUiStream, serveChat, storedChat, uiStream, userMessage } from '@/features/sessions/tests/__integration__/session-fixtures'
 import { apiUrl } from '@/test/integration/handlers'
 import { renderRoute, signInAs } from '@/test/integration/render-route'
 import { server } from '@/test/integration/server'
@@ -82,6 +82,28 @@ describe('Chat: order confirmation card (integration)', () => {
     // The reply re-renders once the chat reloads after the stream, so look it up again rather than hold the first node.
     await waitFor(() => expect(screen.getByText(PLACED_TEXT)).toBeInTheDocument())
     expect(turns).toEqual([{ approval: { id: APPROVAL_ID, approved: true } }])
+    expect(screen.queryByRole('region', { name: 'Order quote' })).not.toBeInTheDocument()
+  })
+
+  it('shows the outcome when the connection drops after Confirm, without saying it failed', async () => {
+    serveQuote(quote())
+    signInAs()
+    const asked = awaitingConfirmationMessage()
+    let chat = storedChat({ messages: [userMessage('msg-1', 'Order the zobo.'), asked] })
+    server.use(
+      http.get(apiUrl('/api/chat'), () => HttpResponse.json(chatResponse(chat))),
+      http.post(apiUrl('/api/chat/turns'), () => {
+        chat = { ...chat, messages: [chat.messages[0], placedMessage(asked)] }
+        return droppedUiStream(PLACED_CHUNKS.slice(0, 2))
+      }),
+    )
+    renderRoute('/chat')
+
+    const card = await screen.findByRole('region', { name: 'Order quote' })
+    await userEvent.click(within(card).getByRole('button', { name: 'Confirm order' }))
+
+    expect(await screen.findByText(PLACED_TEXT)).toBeInTheDocument()
+    expect(screen.queryByText("Couldn't confirm your order. Try again.")).not.toBeInTheDocument()
     expect(screen.queryByRole('region', { name: 'Order quote' })).not.toBeInTheDocument()
   })
 

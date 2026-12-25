@@ -164,6 +164,22 @@ export function openUiStream(chunks: UIMessageChunk[]) {
   return new HttpResponse(body, { headers: STREAM_HEADERS })
 }
 
+// A turn whose connection drops after `chunks`, as when a phone suspends the app.
+export function droppedUiStream(chunks: UIMessageChunk[]) {
+  const encoder = new TextEncoder()
+  const pending = chunks.map((chunk) => encoder.encode(`data: ${JSON.stringify(chunk)}\n\n`))
+
+  const body = new ReadableStream<Uint8Array>({
+    pull(controller) {
+      const next = pending.shift()
+      if (next) controller.enqueue(next)
+      else controller.error(new TypeError('Load failed'))
+    },
+  })
+
+  return new HttpResponse(body, { headers: STREAM_HEADERS })
+}
+
 // `earlierReads` holds each `before` asked for, in order.
 type Recorded = { turns: unknown[]; chatReads: number; earlierReads: string[] }
 
